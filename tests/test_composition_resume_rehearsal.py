@@ -4,13 +4,12 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
-from typing import Any
 import unittest
-
+from pathlib import Path
+from typing import Any
 
 SCRIPT = Path(__file__).resolve()
 FIXTURE = SCRIPT.with_name("fixtures") / "composition-resume-rehearsal.json"
@@ -30,7 +29,11 @@ def _adapter(value: str) -> dict[str, str]:
 def boundary(phase: str, payload: dict[str, Any]) -> dict[str, Any]:
     """One disposable process either applies a fixture effect or reads its evidence."""
     if phase == "apply":
-        return {"effect": _adapter(payload["value"]), "adapter_calls": 1, "acknowledged": False}
+        return {
+            "effect": _adapter(payload["value"]),
+            "adapter_calls": 1,
+            "acknowledged": False,
+        }
     expected = payload["expected"]
     receipt = payload["receipt"]
     if receipt is None:
@@ -75,7 +78,11 @@ def _once(fixture: dict[str, Any], case: str, directory: Path) -> dict[str, Any]
     ledger = directory / "effect.json"
     ledger.write_text(json.dumps(attempt["effect"]), encoding="utf-8")
     if attempt["acknowledged"]:
-        return {"component": component, "integration": "bad_fixture", "calls": attempt["adapter_calls"]}
+        return {
+            "component": component,
+            "integration": "bad_fixture",
+            "calls": attempt["adapter_calls"],
+        }
     # Read the effect ledger independently. The frozen observer fixture simulates
     # a separate readback channel that can lose or corrupt its receipt.
     written = json.loads(ledger.read_text(encoding="utf-8"))
@@ -105,10 +112,20 @@ def rehearse(case: str) -> dict[str, Any]:
     teardown = not root.exists()
     stable = results[0] == results[1]
     first = results[0]
-    aggregate = stable and teardown and first == {
-        "component": "passed", "integration": "verified_fixture", "calls": 1, "resume_calls": 0
-    }
-    actual = first["integration"] if first["component"] == "passed" else first["component"]
+    aggregate = (
+        stable
+        and teardown
+        and first
+        == {
+            "component": "passed",
+            "integration": "verified_fixture",
+            "calls": 1,
+            "resume_calls": 0,
+        }
+    )
+    actual = (
+        first["integration"] if first["component"] == "passed" else first["component"]
+    )
     exact_calls = (
         first["calls"] == first.get("resume_calls", 0) == 0
         if case in {"incompatible-pin", "missing-adapter"}
@@ -125,7 +142,11 @@ def rehearse(case: str) -> dict[str, Any]:
         "effect_calls_per_replay": first["calls"],
         "resume_calls_per_replay": first.get("resume_calls", 0),
         "teardown_cleared": teardown,
-        "passed": teardown and stable and exact_calls and actual == CASES[case] and aggregate == (case == "verified"),
+        "passed": teardown
+        and stable
+        and exact_calls
+        and actual == CASES[case]
+        and aggregate == (case == "verified"),
     }
 
 
@@ -142,7 +163,9 @@ class CompositionResumeRehearsalTests(unittest.TestCase):
                 self.assertFalse(result["live_adapters_verified"])
                 self.assertTrue(result["teardown_cleared"])
                 self.assertEqual(result["resume_calls_per_replay"], 0)
-                self.assertEqual(result["aggregate_fixture_verified"], case == "verified")
+                self.assertEqual(
+                    result["aggregate_fixture_verified"], case == "verified"
+                )
                 if case in {"incompatible-pin", "missing-adapter"}:
                     self.assertEqual(result["component"], CASES[case])
                     self.assertEqual(result["effect_calls_per_replay"], 0)
@@ -155,7 +178,9 @@ class CompositionResumeRehearsalTests(unittest.TestCase):
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scenario", nargs="?", choices=CASES)
-    parser.add_argument("--boundary", choices=("apply", "readback"), help=argparse.SUPPRESS)
+    parser.add_argument(
+        "--boundary", choices=("apply", "readback"), help=argparse.SUPPRESS
+    )
     args = parser.parse_args()
     if args.boundary and args.scenario is None:
         print(json.dumps(boundary(args.boundary, json.load(sys.stdin)), sort_keys=True))
