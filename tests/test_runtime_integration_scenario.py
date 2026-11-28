@@ -11,7 +11,7 @@ import sqlite3
 import tempfile
 import types
 import unittest
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from contextlib import closing
 from typing import Any
 
@@ -32,7 +32,7 @@ B = {
 
 
 @contextlib.contextmanager
-def database(root: pathlib.Path, name: str):
+def database(root: pathlib.Path, name: str) -> Iterator[sqlite3.Connection]:
     with closing(sqlite3.connect(root / name)) as db, db:
         yield db
 
@@ -144,7 +144,7 @@ def delivery_fixture(root: pathlib.Path, before: bool = False) -> dict[str, Any]
     return {"request": request, "before": before}
 
 
-def host_fixture(root, before=False):
+def host_fixture(root: pathlib.Path, before: bool = False) -> dict[str, Any]:
     race_binding = dict(B, operation_id="race-operation")
     snap = {
         "binding": B,
@@ -177,7 +177,7 @@ def host_fixture(root, before=False):
         else [(a, B) for a in ("launch", "discover", "cancel")]
         + [(a, race_binding) for a in ("launch", "discover")]
     )
-    rows = [
+    rows: list[tuple[str, tuple[Any, ...]]] = [
         ("INSERT INTO calls(action,binding) VALUES(?,?)", (a, json.dumps(b)))
         for a, b in calls
     ]
@@ -225,7 +225,9 @@ def host_fixture(root, before=False):
     )
     for prefix in ("reconcile-ready", "reconcile-returned"):
         (root / (prefix + "-race-operation.json")).write_text(json.dumps(held))
-    (root / "reconcile-release-race-operation.json").write_text(json.dumps(race_binding))
+    (root / "reconcile-release-race-operation.json").write_text(
+        json.dumps(race_binding)
+    )
     return {
         "request": {"admission": B},
         "before": before,
@@ -317,13 +319,16 @@ class Oracles(unittest.TestCase):
                 with self.assertRaises(AssertionError):
                     scenario.observe_host(root, context)
 
-    def test_race_receipt_must_keep_its_durable_key_and_observation(self):
+    def test_race_receipt_must_keep_its_durable_key_and_observation(self) -> None:
         for column, value in (
             ("operation", "other-operation"),
             ("sequence", 3),
             ("observed_at_ms", 102),
         ):
-            with self.subTest(column=column), tempfile.TemporaryDirectory() as directory:
+            with (
+                self.subTest(column=column),
+                tempfile.TemporaryDirectory() as directory,
+            ):
                 root = pathlib.Path(directory)
                 context = host_fixture(root)
                 with database(root, "native-peer.sqlite") as db:
@@ -340,9 +345,14 @@ class Oracles(unittest.TestCase):
                 with self.assertRaisesRegex(AssertionError, "independent receipt"):
                     scenario.observe_host(root, context)
 
-    def test_race_barrier_must_return_durable_host_snapshot_and_use_exact_pin(self):
+    def test_race_barrier_must_return_durable_host_snapshot_and_use_exact_pin(
+        self,
+    ) -> None:
         for mutation in ("held_and_returned", "release"):
-            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
+            with (
+                self.subTest(mutation=mutation),
+                tempfile.TemporaryDirectory() as directory,
+            ):
                 root = pathlib.Path(directory)
                 context = host_fixture(root)
                 baseline = scenario.observe_host(root, context)
@@ -361,28 +371,36 @@ class Oracles(unittest.TestCase):
                 with self.assertRaisesRegex(AssertionError, "terminal barrier"):
                     scenario.observe_host(root, context)
 
-    def test_race_core_cannot_change_terminal_observation_or_reorder_history(self):
+    def test_race_core_cannot_change_terminal_observation_or_reorder_history(
+        self,
+    ) -> None:
         for mutation in ("core_binding", "core_sequence", "empty_history", "reorder"):
-            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
+            with (
+                self.subTest(mutation=mutation),
+                tempfile.TemporaryDirectory() as directory,
+            ):
                 root = pathlib.Path(directory)
                 context = host_fixture(root)
                 race = context["terminal_race"]
                 if mutation == "core_binding":
-                    race["core"]["binding"] = dict(race["core"]["binding"], lease_epoch=2)
+                    race["core"]["binding"] = dict(
+                        race["core"]["binding"], lease_epoch=2
+                    )
                 elif mutation == "core_sequence":
                     race["core"]["last_sequence"] += 1
                 elif mutation == "empty_history":
                     race["completed_events"] = []
                 else:
                     race["completed_events"] = [9]
-                with self.assertRaisesRegex(
-                    AssertionError, "core lost|terminal reply"
-                ):
+                with self.assertRaisesRegex(AssertionError, "core lost|terminal reply"):
                     scenario.observe_host(root, context)
 
-    def test_race_rejects_reordered_discovery_and_unknown_peer_actions(self):
+    def test_race_rejects_reordered_discovery_and_unknown_peer_actions(self) -> None:
         for mutation in ("reorder", "unknown_action"):
-            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
+            with (
+                self.subTest(mutation=mutation),
+                tempfile.TemporaryDirectory() as directory,
+            ):
                 root = pathlib.Path(directory)
                 context = host_fixture(root)
                 with database(root, "native-peer.sqlite") as db:

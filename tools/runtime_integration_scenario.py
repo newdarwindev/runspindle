@@ -38,7 +38,7 @@ class Blocked(RuntimeError):
     pass
 
 
-def check(value, message):
+def check(value: Any, message: str) -> None:
     if not value:
         raise AssertionError(message)
 
