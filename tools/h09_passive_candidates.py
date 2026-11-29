@@ -113,6 +113,7 @@ def build(core: Path, target: Path) -> Path:
             "h09-passive-worker",
             "--target-dir",
             str(target),
+            "--message-format=json-render-diagnostics",
         ],
         cwd=core,
         text=True,
@@ -120,7 +121,15 @@ def build(core: Path, target: Path) -> Path:
         timeout=300,
     )
     check(result.returncode == 0, f"candidate Core build failed:\n{result.stderr}")
-    return target / "debug/h09-passive-worker"
+    executables = {
+        str(message["executable"])
+        for line in result.stdout.splitlines()
+        if (message := json.loads(line)).get("reason") == "compiler-artifact"
+        and message.get("target", {}).get("name") == "h09-passive-worker"
+        and message.get("executable")
+    }
+    check(len(executables) == 1, "candidate Core executable was not identified")
+    return Path(executables.pop())
 
 
 def worker(command: list[str], request: dict[str, Any], cwd: Path) -> dict[str, Any]:
