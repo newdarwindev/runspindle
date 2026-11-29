@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import signal
 import sqlite3
 import subprocess
@@ -110,14 +109,31 @@ def stage_source(directory: Path, expected: dict[str, str]) -> dict[str, Any]:
 def build(source: Path) -> Path:
     # Resolve only the staged Cargo.lock using an already prepared registry.
     result = subprocess.run(
-        ["cargo", "build", "--offline", "--locked", "--bin", "h09-host-session"],
+        [
+            "cargo",
+            "build",
+            "--offline",
+            "--locked",
+            "--bin",
+            "h09-host-session",
+            "--message-format=json-render-diagnostics",
+        ],
         cwd=source,
         text=True,
         capture_output=True,
         timeout=180,
     )
     require(result.returncode == 0, f"offline Host build failed:\n{result.stderr}")
-    return source / "target/debug/h09-host-session"
+    executables = [
+        Path(message["executable"])
+        for line in result.stdout.splitlines()
+        if (message := json.loads(line)).get("reason") == "compiler-artifact"
+        and message.get("target", {}).get("name") == "h09-host-session"
+        and message.get("executable")
+    ]
+    require(len(executables) == 1, "offline Host build emitted no unique executable")
+    require(executables[0].is_file(), "offline Host executable is missing")
+    return executables[0]
 
 
 def binding(identity: str) -> dict[str, Any]:
