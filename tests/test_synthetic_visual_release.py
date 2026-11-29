@@ -5,12 +5,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import subprocess
 import sys
-from typing import Any
 import unittest
-
+from pathlib import Path
+from typing import Any
 
 SCRIPT = Path(__file__).resolve()
 FIXTURE = SCRIPT.with_name("fixtures") / "synthetic-visual-release.json"
@@ -25,7 +24,10 @@ CASES = {
 def decision(pin: dict[str, str], observed: dict[str, str]) -> str:
     if observed.get("evidence_class") != pin["evidence_class"]:
         return "evidence_class_mismatch"
-    if hashlib.sha256(observed.get("bytes", "").encode("utf-8")).hexdigest() != pin["digest"]:
+    if (
+        hashlib.sha256(observed.get("bytes", "").encode("utf-8")).hexdigest()
+        != pin["digest"]
+    ):
         return "bytes_changed"
     if not observed.get("notice"):
         return "required_notice_missing"
@@ -57,10 +59,14 @@ def rehearse(scenario: str) -> dict[str, Any]:
     elif scenario == "missing-notice":
         del next(row for row in rows if row["key"] == "deck")["notice"]
     elif scenario == "wrong-class":
-        next(row for row in rows if row["key"] == "storyboard")["evidence_class"] = "actual_application_evidence"
+        next(row for row in rows if row["key"] == "storyboard")["evidence_class"] = (
+            "actual_application_evidence"
+        )
 
     results = review(fixture["baseline"], rows)
-    rejected = {key: reason for key, reason in results.items() if reason != "mock_allowed"}
+    rejected = {
+        key: reason for key, reason in results.items() if reason != "mock_allowed"
+    }
     allow = sorted(key for key, reason in results.items() if reason == "mock_allowed")
     return {
         "synthetic_only": True,
@@ -69,7 +75,8 @@ def rehearse(scenario: str) -> dict[str, Any]:
         "scenario": scenario,
         "mock_allowlist": allow,
         "decisions": results,
-        "passed": rejected == CASES[scenario] and len(allow) + len(rejected) == len(fixture["baseline"]),
+        "passed": rejected == CASES[scenario]
+        and len(allow) + len(rejected) == len(fixture["baseline"]),
     }
 
 
@@ -86,7 +93,8 @@ class SyntheticVisualReleaseTests(unittest.TestCase):
                 self.assertFalse(result["actual_ui_evidence_verified"])
                 self.assertFalse(result["publication_authorized"])
                 self.assertEqual(
-                    result["mock_allowlist"], sorted({"storyboard", "mock-image", "deck"} - expected.keys())
+                    result["mock_allowlist"],
+                    sorted({"storyboard", "mock-image", "deck"} - expected.keys()),
                 )
                 for key, reason in expected.items():
                     self.assertEqual(result["decisions"][key], reason)
@@ -94,7 +102,9 @@ class SyntheticVisualReleaseTests(unittest.TestCase):
     def test_duplicates_and_unknown_artifacts_stay_out(self) -> None:
         fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
         first = fixture["artifacts"][0]
-        decisions = review(fixture["baseline"], [first, first, {**first, "key": "unknown"}])
+        decisions = review(
+            fixture["baseline"], [first, first, {**first, "key": "unknown"}]
+        )
         self.assertEqual(
             decisions,
             {
