@@ -179,8 +179,10 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          # The aggregate reads root manifests and exact receipt identities, not components.
+          ref: ${{ github.sha }}
           persist-credentials: false
-          submodules: recursive
-          fetch-depth: 0
+          submodules: false
+          fetch-depth: 1
       - name: Verify exact partition coverage and image binding
         run: python3 tools/partition_validation.py aggregate
