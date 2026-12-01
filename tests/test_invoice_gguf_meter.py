@@ -138,6 +138,7 @@ class GGUFAccountingTests(unittest.TestCase):
         from pathlib import Path
         from tempfile import TemporaryDirectory
         from unittest.mock import patch
+
         from tools import invoice_gguf_preflight as pilot
 
         if sys.platform != "darwin":
@@ -169,6 +170,7 @@ class GGUFAccountingTests(unittest.TestCase):
     def test_v3_receipt_matches_frozen_inputs_limits_and_thresholds(self) -> None:
         from hashlib import sha256
         from pathlib import Path
+
         from tools.invoice_instruction_gate import qualify
 
         root = Path(__file__).resolve().parents[1] / "docs/experiments"
