@@ -1,0 +1,18 @@
+{
+  "version": "runspindle.invoice-recovery.v1",
+  "invoice": {"account": "fictional-books", "invoice": 107, "amount_cents": 4075, "currency": "USD"},
+  "operation": "K",
+  "strategies": ["native", "journal"],
+  "scenarios": [
+    {"id":"api-replay","target":"api","fault":"lost_ack","worker":"original","grant":"read_write","observations":"exact","expected":["Verified"]},
+    {"id":"browser-committed","target":"browser","fault":"lost_ack","worker":"original","grant":"read_write","observations":"exact","expected":["Verified"]},
+    {"id":"before-dispatch","target":"browser","fault":"before_dispatch","worker":"replacement","grant":"read_write","observations":"exact","expected":["Verified"]},
+    {"id":"late-settlement","target":"browser","fault":"pending","worker":"replacement","grant":"read_write","observations":"exact","expected":["Unknown","Verified"]},
+    {"id":"wrong-invoice","target":"browser","fault":"lost_ack","worker":"replacement","grant":"read","observations":"wrong_invoice","expected":["Unknown"]},
+    {"id":"unreadable","target":"browser","fault":"lost_ack","worker":"replacement","grant":"read","observations":"unreadable","expected":["Unknown"]},
+    {"id":"own-read-grant","target":"browser","fault":"lost_ack","worker":"replacement","grant":"read","observations":"exact","expected":["Verified"]},
+    {"id":"api-fresh-worker-after-commit","target":"api","fault":"crash_after_commit","worker":"replacement","grant":"read","observations":"exact","expected":["Unknown","Verified"]},
+    {"id":"browser-fresh-worker-after-commit","target":"browser","fault":"crash_after_commit","worker":"replacement","grant":"read","observations":"exact","expected":["Unknown","Verified"]},
+    {"id":"no-grant","target":"browser","fault":"lost_ack","worker":"replacement","grant":"none","observations":"exact","expected":["Unknown"]}
+  ]
+}
