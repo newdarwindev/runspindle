@@ -1,0 +1,173 @@
+{
+  "bindings": {
+    "fixture_unchanged": true,
+    "new_schema": "runspindle.paired-native-efficacy.v3",
+    "old_schema": "runspindle.paired-native-efficacy.v2",
+    "packages": {
+      "jinja2": "3.1.6",
+      "markupsafe": "3.0.4",
+      "tokenizers": "0.23.3"
+    },
+    "prior_preregistration_matches": false,
+    "reference_files": {
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+    },
+    "runtime_manifest_sha256": "7b1333789ae8d673e3626edb2960d35a8d58814d3c799c2d72fcea2099c89924",
+    "source_files": {
+      "tools/invoice_cpu_trial.py": "634e69f80346e13393f0ef3b1521893c99850ad2c20e044e3d07bdfb55545e25",
+      "tools/invoice_gguf_meter.py": "63e98c74f925308630a11809b1e18d2e6ba587eadff6cca505ccb7d0c3e1b381",
+      "tools/invoice_gguf_preflight.py": "7e9dcc5dc9ad9566adda4827f26be4bc89027ce1b34e22fc4d1981514f966568",
+      "tools/invoice_paired_native.py": "f4811b8cc78f45d32733cb57ef97a5edae4735b156125f3f5a52e689d35b0f9e",
+      "tools/invoice_runtime_snapshot.py": "3aed84424ad78d6d4609a3c807f8ca0e2dc3ee6919654f158b2d1e325a28c438"
+    },
+    "template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "write_denials": [
+      "tokenizer.json",
+      "tokenizer_config.json",
+      "sandbox.py",
+      "__init__.py",
+      "__init__.py",
+      "tokenizers.abi3.so"
+    ]
+  },
+  "candidate_source_commit": "b5c3f81e7518d96003dc89c4d747c717a62052e6",
+  "historical_preregistration_sha256": "0cd56dab33e7ef716d32ca4fbdbb8ea1f1c3373de051bc1ba1ef2aef34c5e12a",
+  "historical_source_commit": "09ae51f294a7b1758b89be37e4418a255966d5e9",
+  "matched_process_rows": [
+    [
+      {
+        "loaded": [
+          "torch",
+          "transformers",
+          "tokenizers",
+          "jinja2"
+        ],
+        "peak_bytes": 370802688,
+        "prompt_and_token_rows_sha256": "099dcf250afb232dfce8bd73de19732b6fb34007b5b932bc6b4f602418c7af46",
+        "reference": "historical",
+        "requests": 31,
+        "resident_after_init_bytes": 369885184,
+        "resident_after_render_bytes": 370802688,
+        "resident_before_bytes": 35766272
+      },
+      {
+        "loaded": [
+          "tokenizers",
+          "jinja2"
+        ],
+        "peak_bytes": 114933760,
+        "prompt_and_token_rows_sha256": "099dcf250afb232dfce8bd73de19732b6fb34007b5b932bc6b4f602418c7af46",
+        "reference": "candidate",
+        "requests": 31,
+        "resident_after_init_bytes": 113852416,
+        "resident_after_render_bytes": 114933760,
+        "resident_before_bytes": 36634624
+      }
+    ],
+    [
+      {
+        "loaded": [
+          "torch",
+          "transformers",
+          "tokenizers",
+          "jinja2"
+        ],
+        "peak_bytes": 372310016,
+        "prompt_and_token_rows_sha256": "099dcf250afb232dfce8bd73de19732b6fb34007b5b932bc6b4f602418c7af46",
+        "reference": "historical",
+        "requests": 31,
+        "resident_after_init_bytes": 371507200,
+        "resident_after_render_bytes": 372310016,
+        "resident_before_bytes": 35831808
+      },
+      {
+        "loaded": [
+          "tokenizers",
+          "jinja2"
+        ],
+        "peak_bytes": 122273792,
+        "prompt_and_token_rows_sha256": "099dcf250afb232dfce8bd73de19732b6fb34007b5b932bc6b4f602418c7af46",
+        "reference": "candidate",
+        "requests": 31,
+        "resident_after_init_bytes": 113819648,
+        "resident_after_render_bytes": 114982912,
+        "resident_before_bytes": 36372480
+      }
+    ],
+    [
+      {
+        "loaded": [
+          "torch",
+          "transformers",
+          "tokenizers",
+          "jinja2"
+        ],
+        "peak_bytes": 371458048,
+        "prompt_and_token_rows_sha256": "099dcf250afb232dfce8bd73de19732b6fb34007b5b932bc6b4f602418c7af46",
+        "reference": "historical",
+        "requests": 31,
+        "resident_after_init_bytes": 370393088,
+        "resident_after_render_bytes": 371458048,
+        "resident_before_bytes": 36126720
+      },
+      {
+        "loaded": [
+          "tokenizers",
+          "jinja2"
+        ],
+        "peak_bytes": 120619008,
+        "prompt_and_token_rows_sha256": "099dcf250afb232dfce8bd73de19732b6fb34007b5b932bc6b4f602418c7af46",
+        "reference": "candidate",
+        "requests": 31,
+        "resident_after_init_bytes": 113229824,
+        "resident_after_render_bytes": 114409472,
+        "resident_before_bytes": 35995648
+      }
+    ]
+  ],
+  "model_generations": 0,
+  "observed_efficacy_arms": 0,
+  "paired_resident_reduction_bytes": [
+    255868928,
+    257327104,
+    257048576
+  ],
+  "probe_sha256": "f0a2f6bf70be2cc6308862e1ee53d53486e0d3b10aa1806cb97225ff5db514cd",
+  "reference_requests": {
+    "cohort_sha256": "099dcf250afb232dfce8bd73de19732b6fb34007b5b932bc6b4f602418c7af46",
+    "full_history_lengths": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "retained_actual_paired_turns": 19,
+    "wrapper_inputs": 4
+  },
+  "resource_limits": {
+    "worker_admission_bytes": 3758096384,
+    "worker_rss_ceiling_bytes": 2415919104
+  },
+  "runtime_after_sha256": "7b1333789ae8d673e3626edb2960d35a8d58814d3c799c2d72fcea2099c89924",
+  "runtime_before_sha256": "7b1333789ae8d673e3626edb2960d35a8d58814d3c799c2d72fcea2099c89924",
+  "sample_order": [
+    [
+      "historical",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "historical"
+    ],
+    [
+      "historical",
+      "candidate"
+    ]
+  ],
+  "schema": "runspindle.paired-reference-rss.v1"
+}
