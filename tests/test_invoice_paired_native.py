@@ -198,3 +198,43 @@ class PairedNativeTests(unittest.TestCase):
         for rows, size in ((raw, 64), (raw[1:], 63), (raw[:-2] + raw[-1:], 63)):
             with self.assertRaises(ValueError):
                 verify_prompt_batches(b"\n".join(rows), 260, size, 32)
+
+    def test_corrected_schedule_preserves_all_dispositions_after_admission_stop(
+        self,
+    ) -> None:
+        from hashlib import sha256
+
+        e = paired.EVIDENCE
+        raw = (e / "invoice-paired-native-batch-stop.json").read_bytes()
+        self.assertEqual(
+            sha256(raw).hexdigest(),
+            "43039b5cd341aa33fe7b3f0ac6501283ddc7ca317b30b7339e424e9fe75ccafe",
+        )
+        stop = json.loads(raw)
+        fr = (e / "invoice-paired-native-batch-preregistration.json").read_bytes()
+        p = json.loads(fr)
+        self.assertEqual(sha256(fr).hexdigest(), stop["preregistration_sha256"])
+        expected = [a["trial"] for pair in p["plan"]["pairs"] for a in pair["arms"]]
+        self.assertEqual(
+            [x["trial"] for x in stop["trials"] + stop["skipped"]], expected
+        )
+        self.assertEqual((len(stop["trials"]), len(stop["skipped"])), (1, 15))
+        self.assertEqual(stop["model_generations"], 0)
+        self.assertEqual(
+            stop["embedded_vocabulary_processes_launched_during_schedule"], 0
+        )
+        self.assertIsNone(stop["efficacy_result"])
+        admission = stop["resource_gate"]
+        self.assertGreaterEqual(
+            admission["schedule_launch"]["available_bytes"],
+            admission["minimum_available_bytes"],
+        )
+        self.assertLess(
+            admission["first_vocabulary_admission"]["available_bytes"],
+            admission["minimum_available_bytes"],
+        )
+        arm = stop["trials"][0]
+        self.assertEqual(arm["phases"][0]["score"]["claim"], "No verdict")
+        self.assertFalse(arm["measurements"][0]["started_generation"])
+        self.assertEqual(arm["measurements"][0]["reason"], "host headroom unavailable")
+        self.assertEqual(stop["runtime_before_sha256"], stop["runtime_after_sha256"])
