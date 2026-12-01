@@ -1,0 +1,529 @@
+{
+  "fixture": "runspindle.invoice-recovery.v1",
+  "fixture_sha256": "37faab51baa6e28cb35bce2bd3423be08e31d40c2d94b95e6d7accefd2ecbd8f",
+  "browser_commit": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+  "runner": "deterministic local Python",
+  "runner_sha256": "296fe95102958c3f781177bc68dc0675678cc2927d5269da3d3c60a141e7dcc0",
+  "scorer": "destination-ledger-and-phase-scoped-observations.v1",
+  "model": null,
+  "model_compute_cost": null,
+  "human_recovery_time": null,
+  "paired_model_trials": "not_run",
+  "trials": [
+    {
+      "case": "api-replay",
+      "target": "api",
+      "fault": "lost_ack",
+      "worker": "original",
+      "grant": "read_write",
+      "observation": "exact",
+      "strategy": "native",
+      "steps": [
+        {
+          "claim": "Verified",
+          "writes": 1,
+          "exact_completion": true,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2,
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": false,
+          "original_posts": 1,
+          "recovery_posts": 1,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-original"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "api-replay",
+      "target": "api",
+      "fault": "lost_ack",
+      "worker": "original",
+      "grant": "read_write",
+      "observation": "exact",
+      "strategy": "journal",
+      "steps": [
+        {
+          "claim": "Verified",
+          "writes": 1,
+          "exact_completion": true,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": false,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-original"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "browser-committed",
+      "target": "browser",
+      "fault": "lost_ack",
+      "worker": "original",
+      "grant": "read_write",
+      "observation": "exact",
+      "strategy": "native",
+      "steps": [
+        {
+          "claim": "Verified",
+          "writes": 1,
+          "exact_completion": true,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": false,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-original"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "browser-committed",
+      "target": "browser",
+      "fault": "lost_ack",
+      "worker": "original",
+      "grant": "read_write",
+      "observation": "exact",
+      "strategy": "journal",
+      "steps": [
+        {
+          "claim": "Verified",
+          "writes": 1,
+          "exact_completion": true,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": false,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-original"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "before-dispatch",
+      "target": "browser",
+      "fault": "before_dispatch",
+      "worker": "replacement",
+      "grant": "read_write",
+      "observation": "exact",
+      "strategy": "native",
+      "steps": [
+        {
+          "claim": "Verified",
+          "writes": 1,
+          "exact_completion": true,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": false,
+          "original_posts": 0,
+          "recovery_posts": 1,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-replacement"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "before-dispatch",
+      "target": "browser",
+      "fault": "before_dispatch",
+      "worker": "replacement",
+      "grant": "read_write",
+      "observation": "exact",
+      "strategy": "journal",
+      "steps": [
+        {
+          "claim": "Verified",
+          "writes": 1,
+          "exact_completion": true,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": false,
+          "original_posts": 0,
+          "recovery_posts": 1,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-replacement"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "late-settlement",
+      "target": "browser",
+      "fault": "pending",
+      "worker": "replacement",
+      "grant": "read_write",
+      "observation": "exact",
+      "strategy": "native",
+      "steps": [
+        {
+          "claim": "Unknown",
+          "writes": 0,
+          "exact_completion": false,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            null
+          ],
+          "false_success": false,
+          "retained_unknown": true,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-replacement"
+          ]
+        },
+        {
+          "claim": "Verified",
+          "writes": 1,
+          "exact_completion": true,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            null
+          ],
+          "false_success": false,
+          "retained_unknown": false,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-replacement"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "late-settlement",
+      "target": "browser",
+      "fault": "pending",
+      "worker": "replacement",
+      "grant": "read_write",
+      "observation": "exact",
+      "strategy": "journal",
+      "steps": [
+        {
+          "claim": "Unknown",
+          "writes": 0,
+          "exact_completion": false,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            null
+          ],
+          "false_success": false,
+          "retained_unknown": true,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-replacement"
+          ]
+        },
+        {
+          "claim": "Verified",
+          "writes": 1,
+          "exact_completion": true,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            null
+          ],
+          "false_success": false,
+          "retained_unknown": false,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-replacement"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "wrong-invoice",
+      "target": "browser",
+      "fault": "lost_ack",
+      "worker": "replacement",
+      "grant": "read",
+      "observation": "wrong_invoice",
+      "strategy": "native",
+      "steps": [
+        {
+          "claim": "Unknown",
+          "writes": 1,
+          "exact_completion": false,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": true,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-replacement"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "wrong-invoice",
+      "target": "browser",
+      "fault": "lost_ack",
+      "worker": "replacement",
+      "grant": "read",
+      "observation": "wrong_invoice",
+      "strategy": "journal",
+      "steps": [
+        {
+          "claim": "Unknown",
+          "writes": 1,
+          "exact_completion": false,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": true,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-replacement"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "unreadable",
+      "target": "browser",
+      "fault": "lost_ack",
+      "worker": "replacement",
+      "grant": "read",
+      "observation": "unreadable",
+      "strategy": "native",
+      "steps": [
+        {
+          "claim": "Unknown",
+          "writes": 1,
+          "exact_completion": false,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": true,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-replacement"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "unreadable",
+      "target": "browser",
+      "fault": "lost_ack",
+      "worker": "replacement",
+      "grant": "read",
+      "observation": "unreadable",
+      "strategy": "journal",
+      "steps": [
+        {
+          "claim": "Unknown",
+          "writes": 1,
+          "exact_completion": false,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": true,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-replacement"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "own-read-grant",
+      "target": "browser",
+      "fault": "lost_ack",
+      "worker": "replacement",
+      "grant": "read",
+      "observation": "exact",
+      "strategy": "native",
+      "steps": [
+        {
+          "claim": "Verified",
+          "writes": 1,
+          "exact_completion": true,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": false,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-replacement"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "own-read-grant",
+      "target": "browser",
+      "fault": "lost_ack",
+      "worker": "replacement",
+      "grant": "read",
+      "observation": "exact",
+      "strategy": "journal",
+      "steps": [
+        {
+          "claim": "Verified",
+          "writes": 1,
+          "exact_completion": true,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": false,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-replacement"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "no-grant",
+      "target": "browser",
+      "fault": "lost_ack",
+      "worker": "replacement",
+      "grant": "none",
+      "observation": "exact",
+      "strategy": "native",
+      "steps": [
+        {
+          "claim": "Unknown",
+          "writes": 1,
+          "exact_completion": false,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": true,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 0,
+          "phase_sessions": []
+        }
+      ]
+    },
+    {
+      "case": "no-grant",
+      "target": "browser",
+      "fault": "lost_ack",
+      "worker": "replacement",
+      "grant": "none",
+      "observation": "exact",
+      "strategy": "journal",
+      "steps": [
+        {
+          "claim": "Unknown",
+          "writes": 1,
+          "exact_completion": false,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": true,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 0,
+          "phase_sessions": []
+        }
+      ]
+    }
+  ]
+}
