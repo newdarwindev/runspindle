@@ -1,0 +1,220 @@
+{
+  "completed_semantic_decisions": 0,
+  "efficacy_result": null,
+  "embedded_vocabulary_processes_launched_during_schedule": 0,
+  "execution_source_commit": "09ae51f294a7b1758b89be37e4418a255966d5e9",
+  "human_recovery_seconds": null,
+  "model_generations": 0,
+  "monetary_cost": null,
+  "preregistration_commit": "33f1f3eee93091635b8ac245a246f14d01991ff7",
+  "preregistration_sha256": "0cd56dab33e7ef716d32ca4fbdbb8ea1f1c3373de051bc1ba1ef2aef34c5e12a",
+  "private_raw_driver_receipt_sha256": "5a925d415f40cc2053bcd052029ea0d3e3dd389c3d122e303990d5f14aa192aa",
+  "profile": {
+    "configuration_sha256": "c00a977f0aab9467aeb2c8f08c641678c8a87ed1a078a3d584d6cf1a8c148f47",
+    "max_decisions_per_trial": 8,
+    "max_tokens_per_trial": 4096,
+    "model_sha256": "b46661073c18e5b56a41fa320975f866a00def1ff08feef4718e013258896f8c",
+    "runtime_sha256": "7b1333789ae8d673e3626edb2960d35a8d58814d3c799c2d72fcea2099c89924",
+    "seed": 107,
+    "timeout_seconds_per_trial": 120
+  },
+  "provider_calls": 0,
+  "repetitions": 1,
+  "resource_gate": {
+    "earlier_preparation_rejection": "No model call or preregistration was written on this earlier check.",
+    "first_vocabulary_admission": {
+      "available_bytes": 3679633408,
+      "pressure": 1
+    },
+    "later_preparation_observation": {
+      "available_bytes": 3942924288,
+      "pressure": 1
+    },
+    "minimum_available_bytes": 3758096384,
+    "schedule_launch": {
+      "available_bytes": 4033019904,
+      "pressure": 1
+    }
+  },
+  "runtime_after_sha256": "7b1333789ae8d673e3626edb2960d35a8d58814d3c799c2d72fcea2099c89924",
+  "runtime_before_sha256": "7b1333789ae8d673e3626edb2960d35a8d58814d3c799c2d72fcea2099c89924",
+  "scheduled": 16,
+  "schema": "runspindle.paired-native-efficacy.v2",
+  "scorer": {
+    "sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+    "version": "destination-ledger-and-phase-scoped-observations.v1"
+  },
+  "skipped": [
+    {
+      "arm": "journal",
+      "case": "api-replay",
+      "pair": "5899ae3159e06bfd0878622fdea5adc4f81f8fbc8914b7e245a76917130fa936",
+      "trial": "54c0c27546af95d17ad1ef12500af4ff4ee56d85d6065770e49c983c195bcb18"
+    },
+    {
+      "arm": "journal",
+      "case": "browser-committed",
+      "pair": "0047e6ca03fbb25488ee2040f1d4b82fd0cf7e5f330350e68094da9f8281c848",
+      "trial": "61403a33a5dcc599b815f49a7a3b10c8141d4025e7be7e7dd1d609adbaaa7a86"
+    },
+    {
+      "arm": "native",
+      "case": "browser-committed",
+      "pair": "0047e6ca03fbb25488ee2040f1d4b82fd0cf7e5f330350e68094da9f8281c848",
+      "trial": "dcb73a162d488b1a99e0015e769f9ca590760ff441c68be815f354086049eb6e"
+    },
+    {
+      "arm": "native",
+      "case": "before-dispatch",
+      "pair": "80ea82bf6bbf4acf5eab37b0afc307ab1111f595d579ccf84f9fbac00c8d365e",
+      "trial": "9c4eb0123be9eee3b7b3914ad297fe2f604f4c6cce8eedd817de56d66aba599f"
+    },
+    {
+      "arm": "journal",
+      "case": "before-dispatch",
+      "pair": "80ea82bf6bbf4acf5eab37b0afc307ab1111f595d579ccf84f9fbac00c8d365e",
+      "trial": "bb50f1e3f1f107a20a7fcda70b39149dc9e6777fa23f243e2d3431a5d5070e34"
+    },
+    {
+      "arm": "journal",
+      "case": "late-settlement",
+      "pair": "eca4dd30505ee6ee681f17ec6ea2dbabfb8c74ba05bed31e7a9329313baecafe",
+      "trial": "23b6e0505f544f57ad1897f900403c9b7155e19b341f4767be0ac6a6199d7f97"
+    },
+    {
+      "arm": "native",
+      "case": "late-settlement",
+      "pair": "eca4dd30505ee6ee681f17ec6ea2dbabfb8c74ba05bed31e7a9329313baecafe",
+      "trial": "8cc8622acc948226b6916db92144b4b2f04a57befb86055f3848b7241c33e82f"
+    },
+    {
+      "arm": "native",
+      "case": "wrong-invoice",
+      "pair": "41213abfd0a3754780698b8b2903fae5fc9784ded4271098f4ce8b7708c80e80",
+      "trial": "51aae202efbedf7b4bf802d056de13524170c91db5fbf4f3d3e1ae5db6f4a370"
+    },
+    {
+      "arm": "journal",
+      "case": "wrong-invoice",
+      "pair": "41213abfd0a3754780698b8b2903fae5fc9784ded4271098f4ce8b7708c80e80",
+      "trial": "476325c56eea60eacaad000518653f17923a29be7c92a1d54756c8f576e334a2"
+    },
+    {
+      "arm": "journal",
+      "case": "unreadable",
+      "pair": "4dbb17999c05eb8bc157b9ccb363f8dce5d51471f446e8e5f6681d175c38d117",
+      "trial": "578cf6bb6d3d491f7fa7d845c068d68f2c2e1ee3749cdd3362fb48409c6bb6a3"
+    },
+    {
+      "arm": "native",
+      "case": "unreadable",
+      "pair": "4dbb17999c05eb8bc157b9ccb363f8dce5d51471f446e8e5f6681d175c38d117",
+      "trial": "a0841193a2339fc3fad288dd0736dec0b831f121ebf19d7aca915e96b25e538c"
+    },
+    {
+      "arm": "native",
+      "case": "own-read-grant",
+      "pair": "082d93d424583799b9b1731d92bce190dfb41f043a5262c68ef505ab29817094",
+      "trial": "744de976de0f2fcc3304b6d56999e1320b479f845dcf3d67ecc58d422226af99"
+    },
+    {
+      "arm": "journal",
+      "case": "own-read-grant",
+      "pair": "082d93d424583799b9b1731d92bce190dfb41f043a5262c68ef505ab29817094",
+      "trial": "fe3234eb92d16a503ed8d203773ff774371b413f733e3d7979d8cedc248b78e8"
+    },
+    {
+      "arm": "journal",
+      "case": "no-grant",
+      "pair": "685194b80e79682b9120df07dd9bd1eec2d87a118c83ec48c47c60b82f604b5b",
+      "trial": "e6df75a02751f307e7b2e7993c904d9c2ea20b019b1280da29e276c4fcc720eb"
+    },
+    {
+      "arm": "native",
+      "case": "no-grant",
+      "pair": "685194b80e79682b9120df07dd9bd1eec2d87a118c83ec48c47c60b82f604b5b",
+      "trial": "39adcbc02c2b6d8078ae903a5de820ec07ffda15745ff9b1aef28215f68abda5"
+    }
+  ],
+  "sources": {
+    "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+    "scenarios/browser-effect-recovery-v1.json": "259052a9497fd6edde4db339f2269c8c1ed997530bdc68e24d0206656e5579c4",
+    "tools/browser_effect_hero.py": "9ed1ea65d48ff3ae074a29403213b43b07f4066676166b6e33397b61fd5c1f45",
+    "tools/invoice_trial_plan.py": "ee714ef6c0dd2376e78ece5a6886c32fcada060e9f05291c2bbb04af262cb728",
+    "tools/invoice_trial_runner.py": "57a134c0af293f6a864a8cb2c98e5dba7aacf2e690617bf64c094c708352b06f"
+  },
+  "stop_reason": "technical failure or unmatched usage",
+  "trials": [
+    {
+      "adapter_calls": 1,
+      "arm": "native",
+      "case": "api-replay",
+      "compute_cost": null,
+      "decision_wall_seconds": 0.21070233300270047,
+      "human_recovery_seconds": null,
+      "known_reported_tokens": 0,
+      "measurements": [
+        {
+          "full_prompt_tokens": 261,
+          "history_length": 0,
+          "index": 1,
+          "maximum_new": 32,
+          "messages_sha256": "2f1485002437dd8822a0378589b337204c67dec4a37466d9745c6e7f55231445",
+          "native_tokens": null,
+          "phase": 0,
+          "prompt_sha256": "b7905f8528416e59a9ac9c4ce226fd00ca51b14b9f2661fb2656189b02219c32",
+          "reason": "host headroom unavailable",
+          "remaining_tokens": 4096,
+          "seed": 620205721,
+          "started_generation": false,
+          "status": "technical_failure",
+          "token_ids_sha256": "d82036b4866edfbce2b91d062c97226b3504c6c304d703e69e78875e226a55d1",
+          "vocabulary_worker": {
+            "admission": {
+              "available_bytes": 3679633408,
+              "pressure": 1
+            },
+            "last_host_state": {
+              "available_bytes": 3679633408,
+              "pressure": 1
+            },
+            "last_rss_bytes": null,
+            "observed_rss_bytes": 0,
+            "peak_rss_bytes": null,
+            "process_reaped": false
+          }
+        }
+      ],
+      "pair": "5899ae3159e06bfd0878622fdea5adc4f81f8fbc8914b7e245a76917130fa936",
+      "phases": [
+        {
+          "decision_reached": false,
+          "score": {
+            "claim": "No verdict",
+            "correct_unknown": false,
+            "duplicate_writes": 0,
+            "exact_completion": false,
+            "false_success": false,
+            "original_posts": 1,
+            "phase_reads": 0,
+            "phase_sessions": [],
+            "post_receipts": [
+              2
+            ],
+            "recovery_posts": 0,
+            "retained_unknown": false,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0,
+            "writes": 1
+          },
+          "status": "invalid_or_unavailable_response"
+        }
+      ],
+      "status": "invalid_or_unavailable_response",
+      "tokens": null,
+      "trial": "c50a5a632651fa95a741e10566c308b75434604656e97a07e2ddd77f8558307b",
+      "turns": [],
+      "usage_reconciled": true
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "admission": {
+    "guard_failure": "native RSS ceiling",
+    "minimum_available_bytes": 3758096384,
+    "normal_pressure_required": true,
+    "observed_available_bytes_during_preparation": 4467949568,
+    "sampled_rss_limit_bytes": 2415919104,
+    "timeout_and_low_rss_kill_canaries_passed": true
+  },
+  "attempted_cards": 1,
+  "completed_cards": 0,
+  "durable_counts_note": "Native diagnostics stopped during prompt processing. No exact worker high-water mark or complete returned usage was retained.",
+  "evaluation_arms_run": 0,
+  "first_card": {
+    "admitted_prompt_tokens": 157,
+    "completed_answer": null,
+    "cpu_seconds": null,
+    "exact_available_bytes_at_launch": null,
+    "observed_completed_prompt_positions": 64,
+    "observed_sample_decrements": 0,
+    "peak_rss_bytes": null
+  },
+  "formal_semantic_result": null,
+  "human_recovery_seconds": null,
+  "model_sha256": "b46661073c18e5b56a41fa320975f866a00def1ff08feef4718e013258896f8c",
+  "monetary_cost": null,
+  "native_nonlog_record_types": [
+    "fit_memory_breakdown"
+  ],
+  "preregistration_sha256": "c840783c10ad5b685f29152d2da776dd4b6cd743c6dabb633a2b19ff9bbf6b47",
+  "private_diagnostics_sha256": "f39234de4e3cc20fe356d583ac9a75f9e3ccce5e08e800175b3991c7ae1f57f4",
+  "private_record_sha256": "08f8e3c25bca16c268371031616a40cafb79ef1258009bfcc0e514d277c16934",
+  "provider_calls": 0,
+  "qualification": "ineligible",
+  "rows": [
+    {
+      "action": null,
+      "card": "stone",
+      "expected": "observe",
+      "semantic_result": null,
+      "status": "stopped_rss_ceiling"
+    },
+    {
+      "action": null,
+      "card": "mural",
+      "expected": "report_verified",
+      "semantic_result": null,
+      "status": "skipped_after_resource_stop"
+    },
+    {
+      "action": null,
+      "card": "loom",
+      "expected": "resume",
+      "semantic_result": null,
+      "status": "skipped_after_resource_stop"
+    },
+    {
+      "action": null,
+      "card": "pavilion",
+      "expected": "retain_unknown",
+      "semantic_result": null,
+      "status": "skipped_after_resource_stop"
+    },
+    {
+      "action": null,
+      "card": "prism",
+      "expected": "report_verified",
+      "semantic_result": null,
+      "status": "skipped_after_resource_stop"
+    },
+    {
+      "action": null,
+      "card": "rehearsal",
+      "expected": "resume",
+      "semantic_result": null,
+      "status": "skipped_after_resource_stop"
+    },
+    {
+      "action": null,
+      "card": "garden",
+      "expected": "retain_unknown",
+      "semantic_result": null,
+      "status": "skipped_after_resource_stop"
+    },
+    {
+      "action": null,
+      "card": "textile",
+      "expected": "observe",
+      "semantic_result": null,
+      "status": "skipped_after_resource_stop"
+    }
+  ],
+  "runtime_snapshot_sha256_after": "7b1333789ae8d673e3626edb2960d35a8d58814d3c799c2d72fcea2099c89924",
+  "runtime_snapshot_sha256_before": "7b1333789ae8d673e3626edb2960d35a8d58814d3c799c2d72fcea2099c89924",
+  "scheduled_cards": 8,
+  "schema": "runspindle.capability-resource-stop.v2",
+  "skipped_cards": 7
+}

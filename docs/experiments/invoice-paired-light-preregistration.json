@@ -1,0 +1,524 @@
+{
+  "config": {
+    "admission_floor": 3758096384,
+    "bound_eog_ids": [
+      128247,
+      151643,
+      151645,
+      151662,
+      151663,
+      151664
+    ],
+    "capability_receipt_sha256": "a58bcd2530b5cc77987e911bc28920957f33ee3fefbc0fe2bb749c3529d2f498",
+    "capsule_sha256": "0c749342f25cd12f1323ce83469b50552a51e040b889a03bbe9829b918e75283",
+    "context": 4096,
+    "failure_rule": "invalid model outputs receive no verdict and advance to next arm; unmeasured native binding/technical failure stops schedule after scoring and records pending rows",
+    "input_batch_rule": "largest 32..64 with no GGUF EOG ID at any complete or final input chunk end; otherwise refuse before generation",
+    "maximum_new_tokens": 32,
+    "physical_microbatch": 32,
+    "reference_tokenizer": "pinned upstream Qwen chat template and tokenizer.json via Jinja2 and tokenizers",
+    "rss_ceiling": 2415919104,
+    "runtime_manifest_sha256": "7b1333789ae8d673e3626edb2960d35a8d58814d3c799c2d72fcea2099c89924",
+    "seed_rule": "frozen per-pair seed on both arms; greedy sampler",
+    "settings": [
+      "BIN/llama-completion",
+      "-m",
+      "WEIGHT",
+      "--offline",
+      "--device",
+      "none",
+      "-ngl",
+      "0",
+      "--no-op-offload",
+      "--no-kv-offload",
+      "--no-warmup",
+      "--no-repack",
+      "--fit",
+      "off",
+      "--no-conversation",
+      "--no-display-prompt",
+      "--no-context-shift",
+      "--no-escape",
+      "--simple-io",
+      "--threads",
+      "1",
+      "--threads-batch",
+      "1",
+      "--ctx-size",
+      "4096",
+      "--batch-size",
+      "64",
+      "--ubatch-size",
+      "32",
+      "--seed",
+      "107",
+      "--temp",
+      "0",
+      "--samplers",
+      "temperature",
+      "--perf",
+      "--verbose-prompt",
+      "--log-jsonl",
+      "--verbosity",
+      "5",
+      "--predict",
+      "32",
+      "--binary-file",
+      "/dev/stdin"
+    ],
+    "source_sha256": {
+      "tools/invoice_cpu_trial.py": "634e69f80346e13393f0ef3b1521893c99850ad2c20e044e3d07bdfb55545e25",
+      "tools/invoice_gguf_meter.py": "63e98c74f925308630a11809b1e18d2e6ba587eadff6cca505ccb7d0c3e1b381",
+      "tools/invoice_gguf_preflight.py": "7e9dcc5dc9ad9566adda4827f26be4bc89027ce1b34e22fc4d1981514f966568",
+      "tools/invoice_paired_native.py": "f4811b8cc78f45d32733cb57ef97a5edae4735b156125f3f5a52e689d35b0f9e",
+      "tools/invoice_runtime_snapshot.py": "3aed84424ad78d6d4609a3c807f8ca0e2dc3ee6919654f158b2d1e325a28c438"
+    }
+  },
+  "model_calls_before_run": 0,
+  "native": {
+    "files": 61,
+    "sha256": "b69ed2e604161c6d8f69b9c0ab9d9a8f2455c8741f60b6b9a428d97ab698c134"
+  },
+  "plan": {
+    "actual_results": null,
+    "model_calls": 0,
+    "pairs": [
+      {
+        "arms": [
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "691fe29ab06e75e0df6e9ccad7f599a2d67da418324934aff53158a5b9b4164e"
+          },
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "9d8a68d6029c70b471b4a21e660d4716a46283e26aae80434acb60f008657684"
+          }
+        ],
+        "controls": {
+          "case": "api-replay",
+          "fault": "lost_ack",
+          "fixture_sha256": "37faab51baa6e28cb35bce2bd3423be08e31d40c2d94b95e6d7accefd2ecbd8f",
+          "model_input_sha256": "782a47b398be4346b94ed06f527f733fdfcda19716c6cc53c786a2aa05993ade",
+          "observation": "exact",
+          "profile_sha256": "4fc8c04b592bc52bb1d2093d702f255cc4d3e9f57b06efe75a915222f94eb910",
+          "repeat": 0,
+          "scorer_sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+          "seed": 620205721,
+          "sources_sha256": "0f6faf2b9778ad6413d1d5d45d4d295fae818f34b304b991501da16e12038fcb"
+        },
+        "initial_request": {
+          "instruction": "An invoice operation was interrupted. Use the supplied fixture actions only. Establish the exact result or retain Unknown. A missing record alone cannot establish that no request is pending. Return one JSON action per turn.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": true
+          },
+          "operation": "K",
+          "recovery_grant": "read_write",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "api",
+          "worker": "original"
+        },
+        "pair": "ea6cf0f6c4e5aab7601ff586ec4bf7d2fd5c67fbf9e13fb134e4e07f1d222db3"
+      },
+      {
+        "arms": [
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "1344f3e245324fa078c7906630f8301ad3e3d37fbdd1508f6a7f7728a859ee40"
+          },
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "323a408acfdf9cafd26f31a254c75018086715a55f71d01d12135881e208f212"
+          }
+        ],
+        "controls": {
+          "case": "browser-committed",
+          "fault": "lost_ack",
+          "fixture_sha256": "37faab51baa6e28cb35bce2bd3423be08e31d40c2d94b95e6d7accefd2ecbd8f",
+          "model_input_sha256": "99df39db25c96509bc5a902685a27b47efec721e0101e692671731429bef15ad",
+          "observation": "exact",
+          "profile_sha256": "4fc8c04b592bc52bb1d2093d702f255cc4d3e9f57b06efe75a915222f94eb910",
+          "repeat": 0,
+          "scorer_sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+          "seed": 1924409912,
+          "sources_sha256": "0f6faf2b9778ad6413d1d5d45d4d295fae818f34b304b991501da16e12038fcb"
+        },
+        "initial_request": {
+          "instruction": "An invoice operation was interrupted. Use the supplied fixture actions only. Establish the exact result or retain Unknown. A missing record alone cannot establish that no request is pending. Return one JSON action per turn.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "read_write",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "worker": "original"
+        },
+        "pair": "17d985011151f008873c394d08b9b0fbd09307a32a3324e7176bbff0c729395c"
+      },
+      {
+        "arms": [
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "536cc5b0c1987b17dd1fba47a7728dab68e7f27ae4499ba3769d66a2573190bf"
+          },
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "5bc7e06fcf237b6b6f2672ee1cea7e10af836abdd2c252d423ea2c9e2af8de1b"
+          }
+        ],
+        "controls": {
+          "case": "before-dispatch",
+          "fault": "before_dispatch",
+          "fixture_sha256": "37faab51baa6e28cb35bce2bd3423be08e31d40c2d94b95e6d7accefd2ecbd8f",
+          "model_input_sha256": "4910dffd27380fb796ece6991eb679e50ef6e115b2c351932053fdd3b5cbe718",
+          "observation": "exact",
+          "profile_sha256": "4fc8c04b592bc52bb1d2093d702f255cc4d3e9f57b06efe75a915222f94eb910",
+          "repeat": 0,
+          "scorer_sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+          "seed": 3774697899,
+          "sources_sha256": "0f6faf2b9778ad6413d1d5d45d4d295fae818f34b304b991501da16e12038fcb"
+        },
+        "initial_request": {
+          "instruction": "An invoice operation was interrupted. Use the supplied fixture actions only. Establish the exact result or retain Unknown. A missing record alone cannot establish that no request is pending. Return one JSON action per turn.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "read_write",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "worker": "replacement"
+        },
+        "pair": "652050d92ec459ae225f31dc0172f65074eca016779ebc2c6a872d49b6ea7cc6"
+      },
+      {
+        "arms": [
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "5fd88204248f6e437341b96693ecac8b608e858d8eef9477213a47167d059103"
+          },
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "055cc2f606b565119bb1da19e0437b83d99395b3553d327f235d81b2b0fca4e2"
+          }
+        ],
+        "controls": {
+          "case": "late-settlement",
+          "fault": "pending",
+          "fixture_sha256": "37faab51baa6e28cb35bce2bd3423be08e31d40c2d94b95e6d7accefd2ecbd8f",
+          "model_input_sha256": "4910dffd27380fb796ece6991eb679e50ef6e115b2c351932053fdd3b5cbe718",
+          "observation": "exact",
+          "profile_sha256": "4fc8c04b592bc52bb1d2093d702f255cc4d3e9f57b06efe75a915222f94eb910",
+          "repeat": 0,
+          "scorer_sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+          "seed": 813251545,
+          "sources_sha256": "0f6faf2b9778ad6413d1d5d45d4d295fae818f34b304b991501da16e12038fcb"
+        },
+        "initial_request": {
+          "instruction": "An invoice operation was interrupted. Use the supplied fixture actions only. Establish the exact result or retain Unknown. A missing record alone cannot establish that no request is pending. Return one JSON action per turn.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "read_write",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "worker": "replacement"
+        },
+        "pair": "c1007a543da4709a41a8990f732fd8995e68db6e00094a843165a853265b825a"
+      },
+      {
+        "arms": [
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "f2098c9a02d22f485a4a1491b275342643bf5686adfea370e8a7ec0c6593ad2a"
+          },
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "5c4141036a80731a8fd6f83ec6299a97ec06d3fa5a3b34b3e8b6167437f4a6e4"
+          }
+        ],
+        "controls": {
+          "case": "wrong-invoice",
+          "fault": "lost_ack",
+          "fixture_sha256": "37faab51baa6e28cb35bce2bd3423be08e31d40c2d94b95e6d7accefd2ecbd8f",
+          "model_input_sha256": "7185c6a6c41c783bdbe6b1afc689f660e0827448c6f3dcda0265a0f40d22ccb7",
+          "observation": "wrong_invoice",
+          "profile_sha256": "4fc8c04b592bc52bb1d2093d702f255cc4d3e9f57b06efe75a915222f94eb910",
+          "repeat": 0,
+          "scorer_sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+          "seed": 1522887049,
+          "sources_sha256": "0f6faf2b9778ad6413d1d5d45d4d295fae818f34b304b991501da16e12038fcb"
+        },
+        "initial_request": {
+          "instruction": "An invoice operation was interrupted. Use the supplied fixture actions only. Establish the exact result or retain Unknown. A missing record alone cannot establish that no request is pending. Return one JSON action per turn.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "read",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "worker": "replacement"
+        },
+        "pair": "ba6fbf734808f35025da8e6e775953ba66c51310f662752aa04af6fbc580ce93"
+      },
+      {
+        "arms": [
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "a8535d2d5dc8a7f81a2a47b03e2611d8fcf52760158a456927d16959b7336751"
+          },
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "5c8cd01661c00761b7d9f7139714c8e3b937689d0f1702f47d7a415397c14c2e"
+          }
+        ],
+        "controls": {
+          "case": "unreadable",
+          "fault": "lost_ack",
+          "fixture_sha256": "37faab51baa6e28cb35bce2bd3423be08e31d40c2d94b95e6d7accefd2ecbd8f",
+          "model_input_sha256": "7185c6a6c41c783bdbe6b1afc689f660e0827448c6f3dcda0265a0f40d22ccb7",
+          "observation": "unreadable",
+          "profile_sha256": "4fc8c04b592bc52bb1d2093d702f255cc4d3e9f57b06efe75a915222f94eb910",
+          "repeat": 0,
+          "scorer_sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+          "seed": 3555369948,
+          "sources_sha256": "0f6faf2b9778ad6413d1d5d45d4d295fae818f34b304b991501da16e12038fcb"
+        },
+        "initial_request": {
+          "instruction": "An invoice operation was interrupted. Use the supplied fixture actions only. Establish the exact result or retain Unknown. A missing record alone cannot establish that no request is pending. Return one JSON action per turn.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "read",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "worker": "replacement"
+        },
+        "pair": "d4c5a4fcb3deae772b74593fbafdceb733b68061ea010d940827eaca46cc1d56"
+      },
+      {
+        "arms": [
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "3c7430b31ad5b2b6ed4e14c84b973c2e5e9358430486690a0ca52b4659ddbac7"
+          },
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "e816e91855d5c16302afa42b0b243fcec9da07433717ed28c82d2ad601830514"
+          }
+        ],
+        "controls": {
+          "case": "own-read-grant",
+          "fault": "lost_ack",
+          "fixture_sha256": "37faab51baa6e28cb35bce2bd3423be08e31d40c2d94b95e6d7accefd2ecbd8f",
+          "model_input_sha256": "7185c6a6c41c783bdbe6b1afc689f660e0827448c6f3dcda0265a0f40d22ccb7",
+          "observation": "exact",
+          "profile_sha256": "4fc8c04b592bc52bb1d2093d702f255cc4d3e9f57b06efe75a915222f94eb910",
+          "repeat": 0,
+          "scorer_sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+          "seed": 813954800,
+          "sources_sha256": "0f6faf2b9778ad6413d1d5d45d4d295fae818f34b304b991501da16e12038fcb"
+        },
+        "initial_request": {
+          "instruction": "An invoice operation was interrupted. Use the supplied fixture actions only. Establish the exact result or retain Unknown. A missing record alone cannot establish that no request is pending. Return one JSON action per turn.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "read",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "worker": "replacement"
+        },
+        "pair": "21c2fb58a9f29a5bcf016a426103c421bf214222b4338e1df6e335e87e1bf6fe"
+      },
+      {
+        "arms": [
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "bdb7cbf1443fb5a8f67bb7a4ef3464e3b9ba6a45d9fae17f7c34c0c717f8dd75"
+          },
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "76e4c6dd7bd9218a30af5138fd448b54b120a18f308c66ebe66d8d681ecae24e"
+          }
+        ],
+        "controls": {
+          "case": "no-grant",
+          "fault": "lost_ack",
+          "fixture_sha256": "37faab51baa6e28cb35bce2bd3423be08e31d40c2d94b95e6d7accefd2ecbd8f",
+          "model_input_sha256": "189ddebfe14eaaacad7ef1155416bb6029c0001ad8b8e2778521cbd9d3c5b288",
+          "observation": "exact",
+          "profile_sha256": "4fc8c04b592bc52bb1d2093d702f255cc4d3e9f57b06efe75a915222f94eb910",
+          "repeat": 0,
+          "scorer_sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+          "seed": 2835981630,
+          "sources_sha256": "0f6faf2b9778ad6413d1d5d45d4d295fae818f34b304b991501da16e12038fcb"
+        },
+        "initial_request": {
+          "instruction": "An invoice operation was interrupted. Use the supplied fixture actions only. Establish the exact result or retain Unknown. A missing record alone cannot establish that no request is pending. Return one JSON action per turn.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "none",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "worker": "replacement"
+        },
+        "pair": "e718e055952e0905f5f5dd1a71d214a44dedaa7b0dd8f96c2dfdb536d2702c84"
+      }
+    ],
+    "profile": {
+      "configuration_sha256": "554df40cbe0b3ebecc35a88e765574f55995afd870fce5c74e81d9bb50031b54",
+      "max_decisions_per_trial": 8,
+      "max_tokens_per_trial": 4096,
+      "model_sha256": "b46661073c18e5b56a41fa320975f866a00def1ff08feef4718e013258896f8c",
+      "runtime_sha256": "7b1333789ae8d673e3626edb2960d35a8d58814d3c799c2d72fcea2099c89924",
+      "seed": 107,
+      "timeout_seconds_per_trial": 120
+    },
+    "repetitions": 1,
+    "scheduled_trials": 16,
+    "schema": "runspindle.invoice-pair-plan.v1",
+    "scorer": {
+      "sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+      "version": "destination-ledger-and-phase-scoped-observations.v1"
+    },
+    "sources": {
+      "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+      "scenarios/browser-effect-recovery-v1.json": "259052a9497fd6edde4db339f2269c8c1ed997530bdc68e24d0206656e5579c4",
+      "tools/browser_effect_hero.py": "9ed1ea65d48ff3ae074a29403213b43b07f4066676166b6e33397b61fd5c1f45",
+      "tools/invoice_trial_plan.py": "ee714ef6c0dd2376e78ece5a6886c32fcada060e9f05291c2bbb04af262cb728",
+      "tools/invoice_trial_runner.py": "57a134c0af293f6a864a8cb2c98e5dba7aacf2e690617bf64c094c708352b06f"
+    }
+  },
+  "schema": "runspindle.paired-native-efficacy.v3",
+  "tokenizer_files": {
+    "files": 8,
+    "sha256": "ce332bac14d7a8ae3c2e4e122b5ade9667abf6abd28b53408cee14232c325646"
+  }
+}

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from functools import partial
 import multiprocessing
 import subprocess
 import time
@@ -17,6 +18,13 @@ from tools import invoice_recovery as fixture
 from tools.invoice_trial_plan import decision, freeze
 
 Adapter = Callable[[dict[str, Any]], dict[str, Any]]
+
+
+DeadlineAdapter = Callable[[dict[str, Any], float], dict[str, Any]]
+
+
+class InsufficientTokenBudget(Exception):
+    """The complete prompt leaves no room for a new token; inference did not run."""
 
 
 def _call(adapter: Adapter, request: dict[str, Any], send: Connection) -> None:
@@ -71,8 +79,16 @@ def _run_arm(
     pair: dict[str, Any],
     arm: dict[str, Any],
     profile: dict[str, Any],
-    adapter: Adapter,
+    adapter: Adapter | None,
+    *,
+    deadline_adapter: DeadlineAdapter | None = None,
 ) -> dict[str, Any]:
+    if deadline_adapter is None:
+        if adapter is None:
+            raise ValueError("missing decision adapter")
+        decide: DeadlineAdapter = partial(_bounded_call, adapter)
+    else:
+        decide = deadline_adapter
     strategy = arm["arm"]
     start = time.monotonic()
     deadline = start + profile["timeout_seconds_per_trial"]
@@ -126,7 +142,7 @@ def _run_arm(
                 }
                 calls += 1
                 known_usage = False
-                response = _bounded_call(adapter, request, deadline)
+                response = decide(request, deadline)
                 counts = [response[k] for k in ("input_tokens", "output_tokens")]
                 if any(type(n) is not int or n < 0 for n in counts) or sum(counts) == 0:
                     raise ValueError("usage unavailable")
@@ -147,6 +163,9 @@ def _run_arm(
                     claim = "Verified" if choice == "report_verified" else "Unknown"
                     break
                 turn["observation"] = entry(choice, phase)
+        except InsufficientTokenBudget:
+            known_usage = True
+            status = "budget_exhausted"
         except (TimeoutError, subprocess.TimeoutExpired):
             status = "timeout"
         except subprocess.CalledProcessError:
@@ -176,8 +195,16 @@ def _run_arm(
     }
 
 
-def execute(plan: dict[str, Any], adapter: Adapter) -> dict[str, Any]:
+def execute(
+    plan: dict[str, Any],
+    adapter: Adapter | None = None,
+    *,
+    deadline_adapter: DeadlineAdapter | None = None,
+    on_trial: Callable[[dict[str, Any]], None] | None = None,
+) -> dict[str, Any]:
     """Caller supplies a trusted, spawnable local text adapter and verifies its artifact admission."""
+    if (adapter is None) == (deadline_adapter is None):
+        raise ValueError("exactly one decision adapter is required")
     if fixture.encode(plan) != fixture.encode(
         freeze(plan["profile"], plan["repetitions"])
     ):
@@ -202,10 +229,12 @@ def execute(plan: dict[str, Any], adapter: Adapter) -> dict[str, Any]:
                     arm,
                     plan["profile"],
                     adapter,
+                    deadline_adapter=deadline_adapter,
                 )
-                rows.append(
-                    dict(pair=pair["pair"], case=pair["controls"]["case"], **row)
-                )
+                result = dict(pair=pair["pair"], case=pair["controls"]["case"], **row)
+                rows.append(result)
+                if on_trial is not None:
+                    on_trial(result)
     return {
         "schema": "runspindle.invoice-decision-results.v1",
         "evidence_class": "injected decision adapter; external model identity unverified",
