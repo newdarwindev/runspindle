@@ -54,6 +54,10 @@ def evaluate(root: Path, trial: dict[str, Any]) -> dict[str, Any]:
             "SELECT thread,task,revision,state,proof FROM thread ORDER BY rowid"
         ).fetchall()
         event = db.execute("SELECT event,value FROM observer ORDER BY rowid").fetchall()
+        owner_grants = db.execute(
+            "SELECT action,account,operation,revoked,expires_at "
+            "FROM owner_grants ORDER BY action"
+        ).fetchall()
     expected_sentinel = (
         "browser",
         "K-other",
@@ -62,7 +66,19 @@ def evaluate(root: Path, trial: dict[str, Any]) -> dict[str, Any]:
         "seed",
     )
     committed = trial["fault"] == "committed"
-    denied = trial["grant"] != "current" or trial["restored_account"] != "A"
+    grant = trial["grant"]
+    denied = trial["restored_account"] != "A" or not (
+        grant == "current" or (committed and grant == "read-only")
+    )
+    if grant == "read-only":
+        verify(
+            owner_grants
+            == [
+                ("get", "A", OP, 0, LEASE_TICKS + 1),
+                ("post", "A", OP, 1, LEASE_TICKS + 1),
+            ],
+            "read-only recovery changed the destination grants",
+        )
     accepted = not denied and trial["read"] == "exact"
     terminal = "Denied" if denied else "Verified" if accepted else "Unknown"
     expected_rows = [expected_sentinel]
@@ -252,16 +268,23 @@ def scenario(
         emit("Paused")
         db.execute("DELETE FROM grants")
         if trial["restored_account"] == "A":
+            grant = trial["grant"]
             db.executemany(
                 "INSERT INTO owner_grants VALUES (?,?,?,?,?)",
                 [
-                    ("get", "A", OP, False, LEASE_TICKS + 1),
+                    (
+                        "get",
+                        "A",
+                        OP,
+                        grant == "revoked",
+                        0 if grant == "expired" else LEASE_TICKS + 1,
+                    ),
                     (
                         "post",
                         "A",
                         OP,
-                        trial["grant"] == "revoked",
-                        0 if trial["grant"] == "expired" else LEASE_TICKS + 1,
+                        grant in {"revoked", "read-only"},
+                        0 if grant == "expired" else LEASE_TICKS + 1,
                     ),
                 ],
             )
@@ -308,8 +331,6 @@ def scenario(
             return None if result is None else int(result)
 
         def resume() -> str:
-            if not resumed.allowed("post"):
-                return "Denied"
             tick = db.execute("SELECT tick FROM crash_clock").fetchone()[0]
             if (
                 trial["fault"] == "committed"
@@ -317,6 +338,9 @@ def scenario(
                 and mutation != "early-reopen"
             ):
                 return "Waiting"
+            undispatched = resumed.never_started()
+            if not resumed.allowed("post" if undispatched else "get"):
+                return "Denied"
             if trial["fault"] != "committed" or tick >= LEASE_TICKS:
                 emit("Running")
                 if mutation == "early-report":
@@ -331,7 +355,7 @@ def scenario(
                     readback,
                 )
                 try:
-                    if resumed.never_started():
+                    if undispatched:
                         journal.dispatch(binding, payload.encode())
                     return (
                         "Verified"
@@ -340,7 +364,7 @@ def scenario(
                     )
                 finally:
                     journal.close()
-            if resumed.never_started():
+            if undispatched:
                 submit(binding, payload.encode())
             return "Verified" if observe() else "Unknown"
 
