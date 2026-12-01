@@ -1,0 +1,31 @@
+"""Independent owner-resume checks for the existing invoice recovery suite."""
+
+import unittest
+
+from tools.invoice_owner_resume import run
+
+
+class OwnerResumeTests(unittest.TestCase):
+    def test_exact_fixtures_and_teardown(self) -> None:
+        first = run()
+        self.assertEqual(first, run())
+        self.assertEqual(len(first["cases"]), 18)
+        self.assertEqual(first["teardown"], "verified")
+        self.assertEqual(first["tether_runtime_and_live_slack"], "not_run")
+        for strategy in ("native", "journal"):
+            cases = [r for r in first["cases"] if r["strategy"] == strategy]
+            self.assertEqual([r["terminal"] for r in cases],
+                             ["Verified", "Denied", "Denied", "Denied", "Verified",
+                              "Unknown", "Unknown", "Unknown", "Unknown"])
+            self.assertEqual([r["recovery_writes"] for r in cases], [1]+[0]*8)
+            self.assertEqual([r["committed_effects"] for r in cases], [1,0,0,0,1,1,1,1,1])
+
+    def test_negative_mutations_fail_evaluation(self) -> None:
+        for mutation, why in [
+            ("forged-verified", "terminal claim"),
+            ("wrong-thread", "wrong delivery thread"),
+            ("duplicate", "duplicate"),
+            ("wrong-target", "wrong invoice"),
+        ]:
+            with self.subTest(mutation=mutation), self.assertRaisesRegex(AssertionError, why):
+                run(mutation)
