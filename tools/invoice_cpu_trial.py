@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from tools import invoice_trial_runner
-from tools.invoice_trial_plan import digest, freeze
+from tools.invoice_trial_plan import decision, digest, freeze
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "docs/experiments/invoice-cpu-profile.json"
@@ -69,11 +69,18 @@ def tree(root: Path) -> dict[str, Any]:
     return {"files": len(entries), "sha256": digest(entries)}
 
 
-def runtime_identity() -> dict[str, Any]:
+def architecture(config: dict[str, Any]) -> str:
+    name = config.get("architecture", "LlamaForCausalLM")
+    if name not in {"LlamaForCausalLM", "Qwen2ForCausalLM"}:
+        raise ValueError("unrecognized local model implementation")
+    return str(name)
+
+
+def runtime_identity(name: str = "LlamaForCausalLM") -> dict[str, Any]:
     torch = importlib.import_module("torch")
     transformers = importlib.import_module("transformers")
     # Load the exact model implementation and its native dependencies without weights.
-    getattr(transformers, "LlamaForCausalLM")
+    getattr(transformers, name)
     native = ctypes.CDLL(None)
     native._dyld_get_image_name.argtypes = [ctypes.c_uint32]
     native._dyld_get_image_name.restype = ctypes.c_char_p
@@ -105,11 +112,13 @@ def runtime_identity() -> dict[str, Any]:
     }
 
 
-def build_profile(runtime: dict[str, Any], config: dict[str, Any]) -> dict[str, Any]:
+def build_profile(
+    runtime: dict[str, Any], config: dict[str, Any], path: Path = CONFIG
+) -> dict[str, Any]:
     return dict(
         model_sha256=config["files"]["model.safetensors"]["sha256"],
         runtime_sha256=digest(runtime),
-        configuration_sha256=sha(CONFIG),
+        configuration_sha256=sha(path),
         **{
             k: config[k]
             for k in (
@@ -129,10 +138,32 @@ def append(path: Path, record: dict[str, Any]) -> None:
         os.fsync(stream.fileno())
 
 
+def classify_action(text: str) -> tuple[object, str]:
+    def reject_constant(_: str) -> None:
+        raise ValueError("non-JSON numeric constant")
+
+    try:
+        # Tuples preserve duplicate object keys and distinguish objects from arrays.
+        pairs = json.loads(
+            text, object_pairs_hook=tuple, parse_constant=reject_constant
+        )
+    except ValueError:
+        return None, "invalid_json"
+    if type(pairs) is not tuple or len(pairs) != 1:
+        return None, "invalid_action"
+    proposed = dict(pairs)
+    try:
+        decision(proposed)
+    except ValueError:
+        return None, "invalid_action"
+    return proposed, "allowed_action"
+
+
 @dataclass(frozen=True)
 class CPUDecision:
     model: Path
     meter: Path
+    config_path: Path = CONFIG
 
     def __call__(self, request: dict[str, Any]) -> dict[str, Any]:
         cpu = time.process_time()
@@ -141,8 +172,8 @@ class CPUDecision:
         torch = importlib.import_module("torch")
         transformers = importlib.import_module("transformers")
 
-        cfg = json.loads(CONFIG.read_bytes())
-        if sha(CONFIG) != request["profile"]["configuration_sha256"]:
+        cfg = json.loads(self.config_path.read_bytes())
+        if sha(self.config_path) != request["profile"]["configuration_sha256"]:
             raise RuntimeError("configuration changed")
         verify_model(self.model, cfg)
         torch.set_num_threads(cfg["cpu_threads"])
@@ -179,7 +210,8 @@ class CPUDecision:
             # The scorer records no verdict. No forward pass was made here.
             return {"decision": None, "input_tokens": 0, "output_tokens": 0}
         model = (
-            transformers.LlamaForCausalLM.from_pretrained(
+            getattr(transformers, architecture(cfg))
+            .from_pretrained(
                 self.model,
                 local_files_only=True,
                 token=False,
@@ -227,14 +259,20 @@ class CPUDecision:
         if not 1 <= output <= allowed:
             raise RuntimeError("backend token ceiling violated")
         value = tokenizer.decode(continuation, skip_special_tokens=True)
-        try:
-            proposal = json.loads(value)
-        except ValueError:
-            proposal = None
+        classification = {}
+        if cfg.get("classify_action"):
+            proposal, status = classify_action(value)
+            classification["action_format"] = status
+        else:
+            try:
+                proposal = json.loads(value)
+            except ValueError:
+                proposal = None
         append(
             self.meter,
             dict(
                 kind="finished",
+                **classification,
                 input_tokens=len(ids),
                 output_tokens=output,
                 output_sha256=hashlib.sha256(value.encode()).hexdigest(),
@@ -252,7 +290,7 @@ def write(path: Path, obj: Any) -> None:
         stream.write("\n")
 
 
-def run(model: Path, work: Path, prepare: bool) -> None:
+def check_isolation() -> None:
     deny_network_probe()
     if (
         not sys.dont_write_bytecode
@@ -267,6 +305,23 @@ def run(model: Path, work: Path, prepare: bool) -> None:
         )
     ):
         raise RuntimeError("insufficient offline runtime isolation")
+
+
+def verify_runtime_after(
+    runtime: dict[str, Any], name: str = "LlamaForCausalLM"
+) -> None:
+    after = runtime_identity(name)
+    before_native = {tuple(row) for row in runtime["loaded_non_system_libraries"]}
+    after_native = {tuple(row) for row in after["loaded_non_system_libraries"]}
+    # The parent also imports the standard multiprocessing launcher while executing.
+    # Its extensions are covered by the complete Python and environment trees.
+    after["loaded_non_system_libraries"] = runtime["loaded_non_system_libraries"]
+    if after != runtime or not before_native.issubset(after_native):
+        raise RuntimeError("runtime drift observed; qualification stopped")
+
+
+def run(model: Path, work: Path, prepare: bool) -> None:
+    check_isolation()
     cfg = json.loads(CONFIG.read_bytes())
     verify_model(model, cfg)
     runtime = runtime_identity()
@@ -323,14 +378,7 @@ def run(model: Path, work: Path, prepare: bool) -> None:
     receipt = invoice_trial_runner.execute(
         plan, CPUDecision(model, meter), on_trial=record
     )
-    after = runtime_identity()
-    before_native = {tuple(row) for row in runtime["loaded_non_system_libraries"]}
-    after_native = {tuple(row) for row in after["loaded_non_system_libraries"]}
-    # The parent also imports the standard multiprocessing launcher while executing.
-    # Its extensions are covered by the complete Python and environment trees.
-    after["loaded_non_system_libraries"] = runtime["loaded_non_system_libraries"]
-    if after != runtime or not before_native.issubset(after_native):
-        raise RuntimeError("runtime drift observed; qualification stopped")
+    verify_runtime_after(runtime)
     receipt.update(
         evidence_class="one real local CPU model repeat on disposable synthetic destinations",
         model=cfg["model"],
