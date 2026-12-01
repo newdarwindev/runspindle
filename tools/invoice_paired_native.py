@@ -295,6 +295,7 @@ def freeze_inputs(
             Path("BIN"), Path("WEIGHT"), 32, CONTEXT, 107
         ),
         seed_rule="frozen per-pair seed on both arms; greedy sampler",
+        publication_rule="Verified requires exact independent readback by the authorized recovery session in the same phase",
         failure_rule="invalid model outputs receive no verdict and advance to next arm; unmeasured native binding/technical failure stops schedule after scoring and records pending rows",
     )
     profile = dict(
@@ -307,7 +308,7 @@ def freeze_inputs(
         timeout_seconds_per_trial=120,
     )
     return dict(
-        schema="runspindle.paired-native-efficacy.v3",
+        schema="runspindle.paired-native-efficacy.v4",
         model_calls_before_run=0,
         config=config,
         tokenizer_files=cap["tokenizer_files"],

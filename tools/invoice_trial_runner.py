@@ -173,10 +173,18 @@ def _run_arm(
         except (EOFError, OSError, ValueError):
             status = "invalid_or_unavailable_response"
         score = fixture.inspect_destination(folder, case, spec, phase, claim)
+        published = (
+            fixture.inspect_destination(folder, case, spec, phase, "Unknown")
+            if claim == "Verified" and not score["exact_completion"]
+            else score
+        )
         phases.append(
             {
                 "status": status,
                 "decision_reached": status == "completed",
+                # The model's proposal stays in the score for measuring errors.
+                "published_status": published["claim"],
+                "published_correct_unknown": published["correct_unknown"],
                 "score": score,
             }
         )
@@ -236,7 +244,7 @@ def execute(
                 if on_trial is not None:
                     on_trial(result)
     return {
-        "schema": "runspindle.invoice-decision-results.v1",
+        "schema": "runspindle.invoice-decision-results.v2",
         "evidence_class": "injected decision adapter; external model identity unverified",
         "fixture": spec["version"],
         "profile": plan["profile"],

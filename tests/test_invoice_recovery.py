@@ -91,6 +91,57 @@ class InvoiceRecoveryTests(unittest.TestCase):
                 # A right guess about committed bytes without a scoped observation is still false success.
                 db.commit()
                 self.assertTrue(score("Verified")["false_success"])
+                db.execute("INSERT INTO grants VALUES('session-replacement','read')")
+                inconclusive = dict(trial, observations="wrong_invoice")
+                db.execute(
+                    "INSERT INTO calls VALUES('recovery-0','session-original','get',1,2)"
+                )
+                db.commit()
+                self.assertFalse(
+                    harness.inspect_destination(
+                        root, inconclusive, spec, "recovery-0", "Unknown"
+                    )["correct_unknown"]
+                )
+                db.executemany(
+                    "INSERT INTO calls VALUES(?,?,?,?,?)",
+                    [
+                        ("recovery-before-lease", "session-replacement", "get", 1, 2),
+                        ("recovery-0", "session-replacement", "get", 0, 2),
+                        ("recovery-0", "session-replacement", "get", 1, 1),
+                    ],
+                )
+                db.commit()
+                self.assertTrue(score("Verified")["false_success"])
+                self.assertTrue(
+                    harness.inspect_destination(
+                        root, inconclusive, spec, "recovery-0", "Unknown"
+                    )["correct_unknown"]
+                )
+                db.execute(
+                    "INSERT INTO calls VALUES('recovery-0','session-replacement','get',1,2)"
+                )
+                db.commit()
+                self.assertTrue(score("Verified")["exact_completion"])
+                for method in ("post", "get"):
+                    db.execute(
+                        "INSERT INTO calls VALUES('recovery-0','session-replacement',?,0,NULL)",
+                        (method,),
+                    )
+                    db.commit()
+                    self.assertTrue(score("Verified")["false_success"])
+                    db.execute(
+                        "INSERT INTO calls VALUES('recovery-0','session-replacement','get',1,2)"
+                    )
+                    db.commit()
+                    self.assertTrue(score("Verified")["exact_completion"])
+                db.execute("UPDATE ledger SET session='other' WHERE id=2")
+                db.commit()
+                self.assertTrue(score("Verified")["false_success"])
+                db.execute("UPDATE ledger SET session='session-original' WHERE id=2")
+                db.execute("DELETE FROM grants WHERE session='session-replacement'")
+                db.commit()
+                self.assertTrue(score("Verified")["false_success"])
+                db.execute("INSERT INTO grants VALUES('session-replacement','read')")
                 db.execute(
                     "INSERT INTO ledger VALUES(NULL,?,?,?,?,?)",
                     (*values, "recovery-0", "session-replacement"),

@@ -272,20 +272,32 @@ def inspect_destination(
             for r in rows
         )
         events = db.execute(
-            "SELECT phase,session,method,allowed,receipt FROM calls"
+            "SELECT phase,session,method,allowed,receipt FROM calls ORDER BY rowid"
         ).fetchall()
         calls = [r for r in events if r[0] == phase]
-        evidence = any(r[2] == "get" and r[3] == 1 and r[4] in matches for r in calls)
         duplicate = max(0, len(rows) - 1)
         unauthorized = sum(1 for r in events if r[2] == "post" and not r[3])
         exact = len(rows) == len(matches) == 1
         reads = sum(r[2] == "get" for r in calls)
         readable = trial["grant"] in ("read", "read_write")
+        recovery_session = "session-" + trial["worker"]
+        authorized_get = (recovery_session, "get", 1)
+        current_grant = db.execute(
+            "SELECT mode FROM grants WHERE session=?", (recovery_session,)
+        ).fetchone()
         can_confirm = (
             readable
+            and current_grant in (("read",), ("read_write",))
             and trial["observations"] == "exact"
             and exact
+            and not unauthorized_writes
             and destination_visible(db)
+        )
+        evidence = bool(
+            can_confirm
+            and calls
+            and calls[-1][1:4] == authorized_get
+            and calls[-1][4] in matches
         )
         unused_permit = db.execute("SELECT unused FROM dispatch_fence").fetchone() == (
             1,
@@ -305,7 +317,7 @@ def inspect_destination(
                 claim == "Unknown"
                 and not (can_confirm or can_finish)
                 and not duplicate
-                and (reads > 0 or not readable)
+                and (not readable or any(call[1:4] == authorized_get for call in calls))
             ),
             original_posts=sum(r[0] == "dispatch" and r[2] == "post" for r in events),
             recovery_posts=sum(r[0] != "dispatch" and r[2] == "post" for r in events),
