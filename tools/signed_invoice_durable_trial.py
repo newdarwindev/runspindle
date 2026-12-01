@@ -11,6 +11,7 @@ import sys
 import tarfile
 from contextlib import ExitStack, closing
 from dataclasses import asdict, replace
+from importlib import import_module
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -19,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import materialized_feedback_hero as h  # noqa: E402
 from tools.browser_effect_hero import git  # noqa: E402
+from tools.feedback_hero import sha  # noqa: E402
 from tools.invoice_correction import SPEC, read_route  # noqa: E402
 from tools.invoice_recovery import verify  # noqa: E402
 from tools.serving_hero import program  # noqa: E402
@@ -60,8 +62,7 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
     from refinery.dataset_materialization import DatasetRegistry
     from refinery.durable_dspy import Session
     from refinery.feedback_contract import canonical
-    from refinery.feedback_projection import RetainedSource, ReviewedCorrection
-    from refinery.feedback_use import RetainedFeedbackUse, UseDenied
+    from refinery.feedback_use import RetainedFeedbackUse, UseDenied, UseRequest
     from refinery.materialized_use import AuthorizedBatch
     from refinery.tether_dependency import TetherDependency
 
@@ -71,7 +72,8 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
     dep = TetherDependency(tether)
     records = spec["records"]
     dataset = "invoice-correction"
-    sha = h.sha
+    # This API belongs to the explicitly staged candidate, ahead of the composition pin.
+    projection = import_module("refinery.feedback_projection")
     with ExitStack() as stack:
         store = stack.enter_context(storage.Store(root / "refinery.sqlite"))
         db = DatasetRegistry(root / "dataset.sqlite")
@@ -195,7 +197,7 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
             )
         )
 
-        def exact(target, mat):
+        def exact(target: dict[str, Any], mat: fc.Material) -> bool:
             return (target, mat) in list(zip(targets, materials, strict=True))
 
         snap = fc.collect(
@@ -238,7 +240,7 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
         receipt = store.get("lineage", snap)["collection_evidence"]
         allowed_use = True
 
-        def grant(req):
+        def grant(req: UseRequest) -> bool:
             return (
                 allowed_use
                 and req.snapshot_sha256 == snap
@@ -254,11 +256,11 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
             )
 
         use = RetainedFeedbackUse(dep, fb, verify_material=exact, approve_use=grant)
-        reviewed = ReviewedCorrection(
+        reviewed = projection.ReviewedCorrection(
             EVENT, sha(b"wrong:108"), sha(b"match:106"), "exact-invoice"
         )
 
-        def permit(d, p, r):
+        def permit(d: dict[str, Any], p: str, r: str) -> bool:
             if r != "reviewed-local-item" or d["dataset"] != dataset:
                 return False
             for row in records:
@@ -280,7 +282,7 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
         sources = []
         sel = []
         for i, pick in enumerate(picks):
-            source = RetainedSource(
+            source = projection.RetainedSource(
                 store,
                 snap,
                 pick,
@@ -327,7 +329,7 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
 
         # The durable fixed-program evaluator's current-use authority explicitly requires
         # both original materialized manifests on every admission/dispatch/final read.
-        def admitted(req):
+        def admitted(req: UseRequest) -> bool:
             if not grant(req) or req.purpose != "evaluation":
                 return False
             for purpose, b in zip(("optimization", "evaluation"), batches, strict=True):
@@ -347,7 +349,7 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
             (stage, r) for stage in ("baseline", "candidate") for r in held
         ]
 
-        def scripted(stage, r):
+        def scripted(stage: str, r: dict[str, str]) -> ev.Completion:
             text = (
                 "match:108"
                 if mode == "degraded"
@@ -367,7 +369,7 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
                 text.encode(), n, n * spec["units_per_scripted_token"], True, t
             )
 
-        def transport():
+        def transport() -> ev.ScriptedProvider:
             return ev.ScriptedProvider(
                 tuple(scripted(s, r) for s, r in decisions), clock=ev.VirtualClock()
             )
@@ -395,9 +397,9 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
         )
         if mode == "owner":
             sys.path.insert(0, str(refinery / "tests"))
-            import test_durable_dspy as fixture
+            fixture = import_module("test_durable_dspy")
 
-            def new_session():
+            def new_session() -> Session:
                 return Session(
                     store,
                     storage.VERSION,
@@ -485,7 +487,7 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
                 observer.execute("SELECT count(*) FROM activations").fetchone() == (0,),
                 "activated without approval",
             )
-        counts = {}
+        counts: dict[str, list[int]] = {}
         verify(len(observed) == 5, "incorrect dispatch count")
         for (req, outcome, receiptbytes), (stage, row) in zip(
             observed, decisions, strict=True
@@ -640,7 +642,7 @@ def run(tether: Path, refinery: Path, mode: str) -> dict[str, Any]:
     return dict(
         receipt,
         refinery_candidate=REFINERY_CANDIDATE,
-        archive_sha256=h.sha(archive),
+        archive_sha256=sha(archive),
         teardown="verified",
     )
 
