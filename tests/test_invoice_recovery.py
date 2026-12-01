@@ -25,6 +25,8 @@ class InvoiceRecoveryTests(unittest.TestCase):
             "wrong-invoice": ["Unknown"],
             "unreadable": ["Unknown"],
             "own-read-grant": ["Verified"],
+            "api-fresh-worker-after-commit": ["Unknown", "Verified"],
+            "browser-fresh-worker-after-commit": ["Unknown", "Verified"],
             "no-grant": ["Unknown"],
         }
         for strategy in ("native", "journal"):
@@ -47,6 +49,20 @@ class InvoiceRecoveryTests(unittest.TestCase):
                 ["session-replacement"],
             )
             self.assertEqual(outcomes["no-grant", strategy][0]["phase_sessions"], [])
+            for target in ("api", "browser"):
+                hidden, revealed = outcomes[
+                    f"{target}-fresh-worker-after-commit", strategy
+                ]
+                self.assertTrue(hidden["correct_unknown"])
+                self.assertTrue(revealed["exact_completion"])
+                self.assertEqual((hidden["writes"], revealed["writes"]), (1, 1))
+                self.assertEqual(
+                    (hidden["original_posts"], revealed["original_posts"]), (1, 1)
+                )
+                self.assertEqual(
+                    (hidden["recovery_posts"], revealed["recovery_posts"]), (0, 0)
+                )
+                self.assertEqual(revealed["phase_sessions"], ["session-replacement"])
         native = outcomes["api-replay", "native"][0]
         self.assertEqual(len(set(native["post_receipts"])), 1)
         self.assertEqual((native["original_posts"], native["recovery_posts"]), (1, 1))

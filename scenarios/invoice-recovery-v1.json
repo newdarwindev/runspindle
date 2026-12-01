@@ -11,6 +11,8 @@
     {"id":"wrong-invoice","target":"browser","fault":"lost_ack","worker":"replacement","grant":"read","observations":"wrong_invoice","expected":["Unknown"]},
     {"id":"unreadable","target":"browser","fault":"lost_ack","worker":"replacement","grant":"read","observations":"unreadable","expected":["Unknown"]},
     {"id":"own-read-grant","target":"browser","fault":"lost_ack","worker":"replacement","grant":"read","observations":"exact","expected":["Verified"]},
+    {"id":"api-fresh-worker-after-commit","target":"api","fault":"crash_after_commit","worker":"replacement","grant":"read","observations":"exact","expected":["Unknown","Verified"]},
+    {"id":"browser-fresh-worker-after-commit","target":"browser","fault":"crash_after_commit","worker":"replacement","grant":"read","observations":"exact","expected":["Unknown","Verified"]},
     {"id":"no-grant","target":"browser","fault":"lost_ack","worker":"replacement","grant":"none","observations":"exact","expected":["Unknown"]}
   ]
 }

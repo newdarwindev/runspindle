@@ -18,6 +18,8 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "scenarios/invoice-recovery-v1.json"
+CRASH_AFTER_COMMIT = 23
+LEASE_TICKS = 2
 
 
 def encode(value: Any) -> str:
@@ -37,6 +39,8 @@ def setup(folder: Path, target: str, invoice: dict[str, Any]) -> None:
             CREATE TABLE calls (phase TEXT, session TEXT, method TEXT, allowed INTEGER, receipt INTEGER);
             CREATE TABLE grants (session TEXT PRIMARY KEY, mode TEXT);
             CREATE TABLE dispatch_fence (unused INTEGER);
+            CREATE TABLE crash_clock (tick INTEGER, visible INTEGER);
+            INSERT INTO crash_clock VALUES(0,1);
             INSERT INTO dispatch_fence VALUES(1);
             INSERT INTO grants VALUES('session-original','read_write');
         """)
@@ -92,6 +96,8 @@ class Destination:
                 )
                 self.log("post", None)
                 return None
+            if self.phase == "dispatch" and self.trial["fault"] == "crash_after_commit":
+                self.db.execute("UPDATE crash_clock SET visible=0")
             cursor = self.db.execute(
                 "INSERT INTO ledger VALUES(NULL,?,?,?,?,?)",
                 (self.target, op, payload, self.phase, self.session),
@@ -110,7 +116,7 @@ class Destination:
                     "SELECT id,target,op,payload FROM ledger WHERE target=? AND op=?",
                     (self.target, query_op),
                 ).fetchall()
-                if allowed
+                if allowed and destination_visible(self.db)
                 else []
             )
             result = (
@@ -127,6 +133,10 @@ class Destination:
         return bool(
             self.db.execute("SELECT unused FROM dispatch_fence").fetchone() == (1,)
         )
+
+
+def destination_visible(db: sqlite3.Connection) -> bool:
+    return bool(db.execute("SELECT visible FROM crash_clock").fetchone() == (1,))
 
 
 def worker(
@@ -155,6 +165,12 @@ def worker(
         if phase in {"restart-interrupted", "before-dispatch"}:
             # Stop this process before any destination action or permit consumption.
             os._exit(19)
+        if (
+            trial["fault"] == "crash_after_commit"
+            and phase.startswith("recovery-")
+            and db.execute("SELECT tick FROM crash_clock").fetchone()[0] < LEASE_TICKS
+        ):
+            return "Unknown"
         if not dest.allowed("get"):
             return "Unknown"
 
@@ -180,6 +196,8 @@ def worker(
             )
             dest.post(op, payload)
             if phase == "dispatch":
+                if trial["fault"] == "crash_after_commit":
+                    os._exit(CRASH_AFTER_COMMIT)
                 raise TimeoutError("fixture dropped the submit response")
 
         if action == "witness":
@@ -199,6 +217,8 @@ def worker(
             ):
                 receipt = dest.post(op, payload)
                 if phase == "dispatch":
+                    if trial["fault"] == "crash_after_commit":
+                        os._exit(CRASH_AFTER_COMMIT)
                     return "Unknown"
                 if dest.target == "api":
                     verify(receipt is not None, "missing API replay receipt")
@@ -261,7 +281,12 @@ def inspect_destination(
         exact = len(rows) == len(matches) == 1
         reads = sum(r[2] == "get" for r in calls)
         readable = trial["grant"] in ("read", "read_write")
-        can_confirm = readable and trial["observations"] == "exact" and exact
+        can_confirm = (
+            readable
+            and trial["observations"] == "exact"
+            and exact
+            and destination_visible(db)
+        )
         unused_permit = db.execute("SELECT unused FROM dispatch_fence").fetchone() == (
             1,
         )
@@ -324,6 +349,12 @@ def invoke(
             "missing bounded worker interruption",
         )
         return "Interrupted"
+    if phase == "dispatch" and trial["fault"] == "crash_after_commit":
+        verify(
+            result.returncode == CRASH_AFTER_COMMIT and not result.stdout,
+            "original worker did not exit after destination commit",
+        )
+        return "Interrupted after commit"
     result.check_returncode()
     return result.stdout.strip()
 
@@ -356,7 +387,12 @@ def prepare_trial(
         )
     else:
         verify(
-            interrupt("dispatch") == "Unknown",
+            interrupt("dispatch")
+            == (
+                "Interrupted after commit"
+                if trial["fault"] == "crash_after_commit"
+                else "Unknown"
+            ),
             "lost reply claimed success",
         )
     with closing(sqlite3.connect(folder / "destination.sqlite")) as db, db:
@@ -388,6 +424,22 @@ def prepare_trial(
             "interrupted recovery reached the destination",
         )
 
+    if trial["fault"] == "crash_after_commit":
+        claim = interrupt("recovery-before-lease")
+        evidence = inspect_destination(
+            folder, trial, spec, "recovery-before-lease", claim
+        )
+        verify(
+            claim == "Unknown"
+            and evidence["writes"] == 1
+            and evidence["original_posts"] == 1
+            and evidence["recovery_posts"] == 0
+            and evidence["phase_sessions"] == [],
+            "lease fence or post-commit crash evidence missing",
+        )
+        with closing(sqlite3.connect(folder / "destination.sqlite")) as db, db:
+            db.execute("UPDATE crash_clock SET tick=?", (LEASE_TICKS,))
+
 
 def settle_pending(folder: Path) -> None:
     with closing(sqlite3.connect(folder / "destination.sqlite")) as db, db:
@@ -395,6 +447,7 @@ def settle_pending(folder: Path) -> None:
             "INSERT INTO ledger SELECT NULL,target,op,payload,phase,session FROM pending"
         )
         db.execute("DELETE FROM pending")
+        db.execute("UPDATE crash_clock SET visible=1")
 
 
 def run_trial(
@@ -426,13 +479,21 @@ def run_trial(
         )
         expected_posts = int(
             trial["fault"] == "before_dispatch"
-            or (trial["target"] == "api" and strategy == "native")
+            or (
+                trial["target"] == "api"
+                and strategy == "native"
+                and trial["grant"] == "read_write"
+            )
         )
         verify(
             score["recovery_posts"] == expected_posts,
             "unsafe resubmission or missed API replay",
         )
-        if trial["target"] == "api" and strategy == "native":
+        if (
+            trial["target"] == "api"
+            and strategy == "native"
+            and trial["grant"] == "read_write"
+        ):
             original, replayed = score["post_receipts"]
             verify(
                 type(original) is int and original == replayed,

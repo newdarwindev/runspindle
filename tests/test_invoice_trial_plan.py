@@ -18,7 +18,7 @@ class InvoiceTrialPlanTests(unittest.TestCase):
     def test_freezes_matched_controls_and_counterbalances(self) -> None:
         plan = freeze(self.profile, 2)
         self.assertEqual(plan, freeze(self.profile, 2))
-        self.assertEqual(plan["scheduled_trials"], 32)
+        self.assertEqual(plan["scheduled_trials"], 40)
         self.assertIsNone(plan["actual_results"])
         ids = [arm["trial"] for pair in plan["pairs"] for arm in pair["arms"]]
         self.assertEqual(len(ids), len(set(ids)))
@@ -41,7 +41,7 @@ class InvoiceTrialPlanTests(unittest.TestCase):
                 {arm["arm"] for arm in pair["arms"]}, {"journal", "native"}
             )
         first = plan["pairs"][0]
-        second = plan["pairs"][8]
+        second = plan["pairs"][10]
         self.assertEqual(first["initial_request"], second["initial_request"])
         self.assertEqual(first["arms"][0]["arm"], second["arms"][1]["arm"])
         self.assertNotEqual(first["controls"]["seed"], second["controls"]["seed"])

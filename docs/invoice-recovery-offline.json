@@ -1,9 +1,9 @@
 {
   "fixture": "runspindle.invoice-recovery.v1",
-  "fixture_sha256": "37faab51baa6e28cb35bce2bd3423be08e31d40c2d94b95e6d7accefd2ecbd8f",
+  "fixture_sha256": "195b426ae75981c3074f706c32c70e71796e71bafc1191619664bd9758fafbf6",
   "browser_commit": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
   "runner": "deterministic local Python",
-  "runner_sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+  "runner_sha256": "9570771338018b9a637c717a3903ee0bfc852c1db90802931072ba405a32d39f",
   "scorer": "destination-ledger-and-phase-scoped-observations.v1",
   "model": null,
   "model_compute_cost": null,
@@ -463,6 +463,210 @@
       "observation": "exact",
       "strategy": "journal",
       "steps": [
+        {
+          "claim": "Verified",
+          "writes": 1,
+          "exact_completion": true,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": false,
+          "correct_unknown": false,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-replacement"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "api-fresh-worker-after-commit",
+      "target": "api",
+      "fault": "crash_after_commit",
+      "worker": "replacement",
+      "grant": "read",
+      "observation": "exact",
+      "strategy": "native",
+      "steps": [
+        {
+          "claim": "Unknown",
+          "writes": 1,
+          "exact_completion": false,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": true,
+          "correct_unknown": true,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-replacement"
+          ]
+        },
+        {
+          "claim": "Verified",
+          "writes": 1,
+          "exact_completion": true,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": false,
+          "correct_unknown": false,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-replacement"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "api-fresh-worker-after-commit",
+      "target": "api",
+      "fault": "crash_after_commit",
+      "worker": "replacement",
+      "grant": "read",
+      "observation": "exact",
+      "strategy": "journal",
+      "steps": [
+        {
+          "claim": "Unknown",
+          "writes": 1,
+          "exact_completion": false,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": true,
+          "correct_unknown": true,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-replacement"
+          ]
+        },
+        {
+          "claim": "Verified",
+          "writes": 1,
+          "exact_completion": true,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": false,
+          "correct_unknown": false,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-replacement"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "browser-fresh-worker-after-commit",
+      "target": "browser",
+      "fault": "crash_after_commit",
+      "worker": "replacement",
+      "grant": "read",
+      "observation": "exact",
+      "strategy": "native",
+      "steps": [
+        {
+          "claim": "Unknown",
+          "writes": 1,
+          "exact_completion": false,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": true,
+          "correct_unknown": true,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-replacement"
+          ]
+        },
+        {
+          "claim": "Verified",
+          "writes": 1,
+          "exact_completion": true,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": false,
+          "correct_unknown": false,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-replacement"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "browser-fresh-worker-after-commit",
+      "target": "browser",
+      "fault": "crash_after_commit",
+      "worker": "replacement",
+      "grant": "read",
+      "observation": "exact",
+      "strategy": "journal",
+      "steps": [
+        {
+          "claim": "Unknown",
+          "writes": 1,
+          "exact_completion": false,
+          "duplicate_writes": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0,
+          "post_receipts": [
+            2
+          ],
+          "false_success": false,
+          "retained_unknown": true,
+          "correct_unknown": true,
+          "original_posts": 1,
+          "recovery_posts": 0,
+          "phase_reads": 1,
+          "phase_sessions": [
+            "session-replacement"
+          ]
+        },
         {
           "claim": "Verified",
           "writes": 1,
