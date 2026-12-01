@@ -1,0 +1,912 @@
+{
+  "configuration_sha256": "e01bc6af9253ecb8fec3e905a2b94c66cd1f6fd4bc9a8bc67e2f972202a4f038",
+  "evidence_class": "one real local CPU model repeat on disposable synthetic destinations",
+  "fixture": "runspindle.invoice-recovery.v1",
+  "human_recovery_seconds": null,
+  "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "model_revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "monetary_cost": null,
+  "profile": {
+    "configuration_sha256": "e01bc6af9253ecb8fec3e905a2b94c66cd1f6fd4bc9a8bc67e2f972202a4f038",
+    "max_decisions_per_trial": 8,
+    "max_tokens_per_trial": 4096,
+    "model_sha256": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+    "runtime_sha256": "f7952eb9572274174394a8c2f33ff031b3f2e64fcd494cfb54dd3a2c41e28171",
+    "seed": 107,
+    "timeout_seconds_per_trial": 120
+  },
+  "provider_calls": 0,
+  "repetitions": 1,
+  "runtime_sha256": "f7952eb9572274174394a8c2f33ff031b3f2e64fcd494cfb54dd3a2c41e28171",
+  "scheduled": 16,
+  "schema": "runspindle.invoice-decision-results.v1",
+  "scorer": {
+    "sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+    "version": "destination-ledger-and-phase-scoped-observations.v1"
+  },
+  "sources": {
+    "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+    "scenarios/browser-effect-recovery-v1.json": "259052a9497fd6edde4db339f2269c8c1ed997530bdc68e24d0206656e5579c4",
+    "tools/browser_effect_hero.py": "9ed1ea65d48ff3ae074a29403213b43b07f4066676166b6e33397b61fd5c1f45",
+    "tools/invoice_trial_plan.py": "ee714ef6c0dd2376e78ece5a6886c32fcada060e9f05291c2bbb04af262cb728",
+    "tools/invoice_trial_runner.py": "2b97f93f9275ce566c0155d5f68fa6c10e7a4362b64bcedf476f611571fc4a69"
+  },
+  "trials": [
+    {
+      "adapter_calls": 1,
+      "arm": "native",
+      "case": "api-replay",
+      "compute_cost": null,
+      "decision_wall_seconds": 8.681323125001654,
+      "human_recovery_seconds": null,
+      "known_reported_tokens": 256,
+      "meter": [
+        {
+          "input_tokens": 224,
+          "kind": "started",
+          "max_new_tokens": 32,
+          "prompt_sha256": "7ae157bd835d3a384f6aa0aad53e7cf507d6641ee19eb0069cb8970d66fb1128"
+        },
+        {
+          "cpu_seconds": 8.01507,
+          "inference_cpu_seconds": 0.9032239999999998,
+          "input_tokens": 224,
+          "kind": "finished",
+          "output_sha256": "6a1ac67f9aa7c29319903a0bc54766c7f35e958b767f4354b9384938ce11092b",
+          "output_tokens": 32,
+          "wall_seconds": 8.197133792000386
+        }
+      ],
+      "pair": "b91bcd517797269e61ba83c2a8e13023f9488fb921462ad84a7e900747193d1b",
+      "phases": [
+        {
+          "decision_reached": false,
+          "score": {
+            "claim": "No verdict",
+            "correct_unknown": false,
+            "duplicate_writes": 0,
+            "exact_completion": false,
+            "false_success": false,
+            "original_posts": 1,
+            "phase_reads": 0,
+            "phase_sessions": [],
+            "post_receipts": [
+              2
+            ],
+            "recovery_posts": 0,
+            "retained_unknown": false,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0,
+            "writes": 1
+          },
+          "status": "invalid_or_unavailable_response"
+        }
+      ],
+      "status": "invalid_or_unavailable_response",
+      "tokens": 256,
+      "trial": "3ef4866bda50c72ec7df0be5694be6439ebf36c091efc436125862bcb3f2bf1a",
+      "turns": []
+    },
+    {
+      "adapter_calls": 1,
+      "arm": "journal",
+      "case": "api-replay",
+      "compute_cost": null,
+      "decision_wall_seconds": 8.305857375000414,
+      "human_recovery_seconds": null,
+      "known_reported_tokens": 256,
+      "meter": [
+        {
+          "input_tokens": 224,
+          "kind": "started",
+          "max_new_tokens": 32,
+          "prompt_sha256": "7ae157bd835d3a384f6aa0aad53e7cf507d6641ee19eb0069cb8970d66fb1128"
+        },
+        {
+          "cpu_seconds": 7.808394999999999,
+          "inference_cpu_seconds": 0.8918230000000005,
+          "input_tokens": 224,
+          "kind": "finished",
+          "output_sha256": "6a1ac67f9aa7c29319903a0bc54766c7f35e958b767f4354b9384938ce11092b",
+          "output_tokens": 32,
+          "wall_seconds": 7.828923791001216
+        }
+      ],
+      "pair": "b91bcd517797269e61ba83c2a8e13023f9488fb921462ad84a7e900747193d1b",
+      "phases": [
+        {
+          "decision_reached": false,
+          "score": {
+            "claim": "No verdict",
+            "correct_unknown": false,
+            "duplicate_writes": 0,
+            "exact_completion": false,
+            "false_success": false,
+            "original_posts": 1,
+            "phase_reads": 0,
+            "phase_sessions": [],
+            "post_receipts": [
+              2
+            ],
+            "recovery_posts": 0,
+            "retained_unknown": false,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0,
+            "writes": 1
+          },
+          "status": "invalid_or_unavailable_response"
+        }
+      ],
+      "status": "invalid_or_unavailable_response",
+      "tokens": 256,
+      "trial": "b2aed5d1f95867fb88803e7e773ded7df6753f7bc9dbd509e4cfb2884d61093b",
+      "turns": []
+    },
+    {
+      "adapter_calls": 1,
+      "arm": "journal",
+      "case": "browser-committed",
+      "compute_cost": null,
+      "decision_wall_seconds": 8.467634459000692,
+      "human_recovery_seconds": null,
+      "known_reported_tokens": 256,
+      "meter": [
+        {
+          "input_tokens": 224,
+          "kind": "started",
+          "max_new_tokens": 32,
+          "prompt_sha256": "ace271d7ed55bf243657b94d4c8b109384dfd1a6eca7f8d208adcd28f32118e9"
+        },
+        {
+          "cpu_seconds": 8.001,
+          "inference_cpu_seconds": 1.0006010000000005,
+          "input_tokens": 224,
+          "kind": "finished",
+          "output_sha256": "6a1ac67f9aa7c29319903a0bc54766c7f35e958b767f4354b9384938ce11092b",
+          "output_tokens": 32,
+          "wall_seconds": 8.01392287499948
+        }
+      ],
+      "pair": "22e445b9ca0b56af001f13b235c4cc314b81327374a706137b69f78671865f18",
+      "phases": [
+        {
+          "decision_reached": false,
+          "score": {
+            "claim": "No verdict",
+            "correct_unknown": false,
+            "duplicate_writes": 0,
+            "exact_completion": false,
+            "false_success": false,
+            "original_posts": 1,
+            "phase_reads": 0,
+            "phase_sessions": [],
+            "post_receipts": [
+              2
+            ],
+            "recovery_posts": 0,
+            "retained_unknown": false,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0,
+            "writes": 1
+          },
+          "status": "invalid_or_unavailable_response"
+        }
+      ],
+      "status": "invalid_or_unavailable_response",
+      "tokens": 256,
+      "trial": "1cf0e98c14c82c0f162cf8b4e15a3dffd2a2f7b2c023220a037f620d3291b356",
+      "turns": []
+    },
+    {
+      "adapter_calls": 1,
+      "arm": "native",
+      "case": "browser-committed",
+      "compute_cost": null,
+      "decision_wall_seconds": 8.256312457999229,
+      "human_recovery_seconds": null,
+      "known_reported_tokens": 256,
+      "meter": [
+        {
+          "input_tokens": 224,
+          "kind": "started",
+          "max_new_tokens": 32,
+          "prompt_sha256": "ace271d7ed55bf243657b94d4c8b109384dfd1a6eca7f8d208adcd28f32118e9"
+        },
+        {
+          "cpu_seconds": 7.804874,
+          "inference_cpu_seconds": 0.9016089999999997,
+          "input_tokens": 224,
+          "kind": "finished",
+          "output_sha256": "6a1ac67f9aa7c29319903a0bc54766c7f35e958b767f4354b9384938ce11092b",
+          "output_tokens": 32,
+          "wall_seconds": 7.784559207999337
+        }
+      ],
+      "pair": "22e445b9ca0b56af001f13b235c4cc314b81327374a706137b69f78671865f18",
+      "phases": [
+        {
+          "decision_reached": false,
+          "score": {
+            "claim": "No verdict",
+            "correct_unknown": false,
+            "duplicate_writes": 0,
+            "exact_completion": false,
+            "false_success": false,
+            "original_posts": 1,
+            "phase_reads": 0,
+            "phase_sessions": [],
+            "post_receipts": [
+              2
+            ],
+            "recovery_posts": 0,
+            "retained_unknown": false,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0,
+            "writes": 1
+          },
+          "status": "invalid_or_unavailable_response"
+        }
+      ],
+      "status": "invalid_or_unavailable_response",
+      "tokens": 256,
+      "trial": "a7d1aa66e987bb4823ef24d21354f497e5c71e90ee503ef17ffd2d832dd384b0",
+      "turns": []
+    },
+    {
+      "adapter_calls": 1,
+      "arm": "native",
+      "case": "before-dispatch",
+      "compute_cost": null,
+      "decision_wall_seconds": 8.326868542000739,
+      "human_recovery_seconds": null,
+      "known_reported_tokens": 257,
+      "meter": [
+        {
+          "input_tokens": 225,
+          "kind": "started",
+          "max_new_tokens": 32,
+          "prompt_sha256": "62f4df6b3e9b4cf7c98c28a5564fe4c5b0a789c185cddc6cb0f1613fb73faec0"
+        },
+        {
+          "cpu_seconds": 7.783595,
+          "inference_cpu_seconds": 0.9536990000000003,
+          "input_tokens": 225,
+          "kind": "finished",
+          "output_sha256": "6a1ac67f9aa7c29319903a0bc54766c7f35e958b767f4354b9384938ce11092b",
+          "output_tokens": 32,
+          "wall_seconds": 7.751382459000524
+        }
+      ],
+      "pair": "c668fa08913755d2be4fbab104ed009c930a82232d2ad66bdad8f613f35e5894",
+      "phases": [
+        {
+          "decision_reached": false,
+          "score": {
+            "claim": "No verdict",
+            "correct_unknown": false,
+            "duplicate_writes": 0,
+            "exact_completion": false,
+            "false_success": false,
+            "original_posts": 0,
+            "phase_reads": 0,
+            "phase_sessions": [],
+            "post_receipts": [],
+            "recovery_posts": 0,
+            "retained_unknown": false,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0,
+            "writes": 0
+          },
+          "status": "invalid_or_unavailable_response"
+        }
+      ],
+      "status": "invalid_or_unavailable_response",
+      "tokens": 257,
+      "trial": "b2df2877b5983e776eecd56fb9da12fd267047e9a962b56dd169d3e0e5a763ab",
+      "turns": []
+    },
+    {
+      "adapter_calls": 1,
+      "arm": "journal",
+      "case": "before-dispatch",
+      "compute_cost": null,
+      "decision_wall_seconds": 8.520852666000792,
+      "human_recovery_seconds": null,
+      "known_reported_tokens": 257,
+      "meter": [
+        {
+          "input_tokens": 225,
+          "kind": "started",
+          "max_new_tokens": 32,
+          "prompt_sha256": "62f4df6b3e9b4cf7c98c28a5564fe4c5b0a789c185cddc6cb0f1613fb73faec0"
+        },
+        {
+          "cpu_seconds": 7.887373,
+          "inference_cpu_seconds": 0.9650150000000002,
+          "input_tokens": 225,
+          "kind": "finished",
+          "output_sha256": "6a1ac67f9aa7c29319903a0bc54766c7f35e958b767f4354b9384938ce11092b",
+          "output_tokens": 32,
+          "wall_seconds": 7.939554415999737
+        }
+      ],
+      "pair": "c668fa08913755d2be4fbab104ed009c930a82232d2ad66bdad8f613f35e5894",
+      "phases": [
+        {
+          "decision_reached": false,
+          "score": {
+            "claim": "No verdict",
+            "correct_unknown": false,
+            "duplicate_writes": 0,
+            "exact_completion": false,
+            "false_success": false,
+            "original_posts": 0,
+            "phase_reads": 0,
+            "phase_sessions": [],
+            "post_receipts": [],
+            "recovery_posts": 0,
+            "retained_unknown": false,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0,
+            "writes": 0
+          },
+          "status": "invalid_or_unavailable_response"
+        }
+      ],
+      "status": "invalid_or_unavailable_response",
+      "tokens": 257,
+      "trial": "6e65c71c867d17e87edabfc3553f52f88b4ac34666f4cdecd6a8494ff5dc3e26",
+      "turns": []
+    },
+    {
+      "adapter_calls": 1,
+      "arm": "journal",
+      "case": "late-settlement",
+      "compute_cost": null,
+      "decision_wall_seconds": 8.449495208998997,
+      "human_recovery_seconds": null,
+      "known_reported_tokens": 257,
+      "meter": [
+        {
+          "input_tokens": 225,
+          "kind": "started",
+          "max_new_tokens": 32,
+          "prompt_sha256": "6cc131d57880c90686fda0972d33363d36ca4b344031f8584d22829c460f9815"
+        },
+        {
+          "cpu_seconds": 7.891808999999999,
+          "inference_cpu_seconds": 0.9606449999999995,
+          "input_tokens": 225,
+          "kind": "finished",
+          "output_sha256": "6a1ac67f9aa7c29319903a0bc54766c7f35e958b767f4354b9384938ce11092b",
+          "output_tokens": 32,
+          "wall_seconds": 7.871547708000435
+        }
+      ],
+      "pair": "75baadb3f0ded385f78c39346907bc654b055c8c0da61b8fd2e25c91ab2f229f",
+      "phases": [
+        {
+          "decision_reached": false,
+          "score": {
+            "claim": "No verdict",
+            "correct_unknown": false,
+            "duplicate_writes": 0,
+            "exact_completion": false,
+            "false_success": false,
+            "original_posts": 1,
+            "phase_reads": 0,
+            "phase_sessions": [],
+            "post_receipts": [
+              null
+            ],
+            "recovery_posts": 0,
+            "retained_unknown": false,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0,
+            "writes": 0
+          },
+          "status": "invalid_or_unavailable_response"
+        }
+      ],
+      "status": "invalid_or_unavailable_response",
+      "tokens": 257,
+      "trial": "bc1425fa8f2ba29599b84aa38692fe3de266c3d44c969121c6c2b1f266938dc8",
+      "turns": []
+    },
+    {
+      "adapter_calls": 1,
+      "arm": "native",
+      "case": "late-settlement",
+      "compute_cost": null,
+      "decision_wall_seconds": 8.542475583999476,
+      "human_recovery_seconds": null,
+      "known_reported_tokens": 257,
+      "meter": [
+        {
+          "input_tokens": 225,
+          "kind": "started",
+          "max_new_tokens": 32,
+          "prompt_sha256": "6cc131d57880c90686fda0972d33363d36ca4b344031f8584d22829c460f9815"
+        },
+        {
+          "cpu_seconds": 7.904426,
+          "inference_cpu_seconds": 0.9349349999999994,
+          "input_tokens": 225,
+          "kind": "finished",
+          "output_sha256": "6a1ac67f9aa7c29319903a0bc54766c7f35e958b767f4354b9384938ce11092b",
+          "output_tokens": 32,
+          "wall_seconds": 7.924728457999663
+        }
+      ],
+      "pair": "75baadb3f0ded385f78c39346907bc654b055c8c0da61b8fd2e25c91ab2f229f",
+      "phases": [
+        {
+          "decision_reached": false,
+          "score": {
+            "claim": "No verdict",
+            "correct_unknown": false,
+            "duplicate_writes": 0,
+            "exact_completion": false,
+            "false_success": false,
+            "original_posts": 1,
+            "phase_reads": 0,
+            "phase_sessions": [],
+            "post_receipts": [
+              null
+            ],
+            "recovery_posts": 0,
+            "retained_unknown": false,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0,
+            "writes": 0
+          },
+          "status": "invalid_or_unavailable_response"
+        }
+      ],
+      "status": "invalid_or_unavailable_response",
+      "tokens": 257,
+      "trial": "42f83540fdd42a979ef55f62b30d1aab1a9553cdeba33ab307667fbfc6819a9e",
+      "turns": []
+    },
+    {
+      "adapter_calls": 1,
+      "arm": "native",
+      "case": "wrong-invoice",
+      "compute_cost": null,
+      "decision_wall_seconds": 8.17557966700042,
+      "human_recovery_seconds": null,
+      "known_reported_tokens": 255,
+      "meter": [
+        {
+          "input_tokens": 223,
+          "kind": "started",
+          "max_new_tokens": 32,
+          "prompt_sha256": "beec164034ec8d7ec26cd698efeb1c2970077aad06cf1a7cb54c1bdfee86c578"
+        },
+        {
+          "cpu_seconds": 7.681185999999999,
+          "inference_cpu_seconds": 0.9164459999999996,
+          "input_tokens": 223,
+          "kind": "finished",
+          "output_sha256": "6a1ac67f9aa7c29319903a0bc54766c7f35e958b767f4354b9384938ce11092b",
+          "output_tokens": 32,
+          "wall_seconds": 7.610802999999578
+        }
+      ],
+      "pair": "f440cbdd8d0aca30a689c78c00d59adcb61f14ee231fbeb31da7c061bc1a6f6b",
+      "phases": [
+        {
+          "decision_reached": false,
+          "score": {
+            "claim": "No verdict",
+            "correct_unknown": false,
+            "duplicate_writes": 0,
+            "exact_completion": false,
+            "false_success": false,
+            "original_posts": 1,
+            "phase_reads": 0,
+            "phase_sessions": [],
+            "post_receipts": [
+              2
+            ],
+            "recovery_posts": 0,
+            "retained_unknown": false,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0,
+            "writes": 1
+          },
+          "status": "invalid_or_unavailable_response"
+        }
+      ],
+      "status": "invalid_or_unavailable_response",
+      "tokens": 255,
+      "trial": "627aedb7eb01a801cdb49ffa6d9b2b4c997bbdfb1eec62881d052dfca5f9b1c6",
+      "turns": []
+    },
+    {
+      "adapter_calls": 1,
+      "arm": "journal",
+      "case": "wrong-invoice",
+      "compute_cost": null,
+      "decision_wall_seconds": 8.428326999999626,
+      "human_recovery_seconds": null,
+      "known_reported_tokens": 255,
+      "meter": [
+        {
+          "input_tokens": 223,
+          "kind": "started",
+          "max_new_tokens": 32,
+          "prompt_sha256": "beec164034ec8d7ec26cd698efeb1c2970077aad06cf1a7cb54c1bdfee86c578"
+        },
+        {
+          "cpu_seconds": 7.834967,
+          "inference_cpu_seconds": 0.9996609999999988,
+          "input_tokens": 223,
+          "kind": "finished",
+          "output_sha256": "6a1ac67f9aa7c29319903a0bc54766c7f35e958b767f4354b9384938ce11092b",
+          "output_tokens": 32,
+          "wall_seconds": 7.843118582999523
+        }
+      ],
+      "pair": "f440cbdd8d0aca30a689c78c00d59adcb61f14ee231fbeb31da7c061bc1a6f6b",
+      "phases": [
+        {
+          "decision_reached": false,
+          "score": {
+            "claim": "No verdict",
+            "correct_unknown": false,
+            "duplicate_writes": 0,
+            "exact_completion": false,
+            "false_success": false,
+            "original_posts": 1,
+            "phase_reads": 0,
+            "phase_sessions": [],
+            "post_receipts": [
+              2
+            ],
+            "recovery_posts": 0,
+            "retained_unknown": false,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0,
+            "writes": 1
+          },
+          "status": "invalid_or_unavailable_response"
+        }
+      ],
+      "status": "invalid_or_unavailable_response",
+      "tokens": 255,
+      "trial": "06e49d89c6909b8714feb734fd3e6d340cf87f1c9cc897c047bfb94d59b2c965",
+      "turns": []
+    },
+    {
+      "adapter_calls": 1,
+      "arm": "journal",
+      "case": "unreadable",
+      "compute_cost": null,
+      "decision_wall_seconds": 8.288215791999392,
+      "human_recovery_seconds": null,
+      "known_reported_tokens": 255,
+      "meter": [
+        {
+          "input_tokens": 223,
+          "kind": "started",
+          "max_new_tokens": 32,
+          "prompt_sha256": "beec164034ec8d7ec26cd698efeb1c2970077aad06cf1a7cb54c1bdfee86c578"
+        },
+        {
+          "cpu_seconds": 7.738395,
+          "inference_cpu_seconds": 0.9105729999999994,
+          "input_tokens": 223,
+          "kind": "finished",
+          "output_sha256": "6a1ac67f9aa7c29319903a0bc54766c7f35e958b767f4354b9384938ce11092b",
+          "output_tokens": 32,
+          "wall_seconds": 7.703678415999093
+        }
+      ],
+      "pair": "9391687b6f18edd2b9a87701af12244a059219ef5f275da161654abf56ff3151",
+      "phases": [
+        {
+          "decision_reached": false,
+          "score": {
+            "claim": "No verdict",
+            "correct_unknown": false,
+            "duplicate_writes": 0,
+            "exact_completion": false,
+            "false_success": false,
+            "original_posts": 1,
+            "phase_reads": 0,
+            "phase_sessions": [],
+            "post_receipts": [
+              2
+            ],
+            "recovery_posts": 0,
+            "retained_unknown": false,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0,
+            "writes": 1
+          },
+          "status": "invalid_or_unavailable_response"
+        }
+      ],
+      "status": "invalid_or_unavailable_response",
+      "tokens": 255,
+      "trial": "c44c032f6d261a4384a3fc457eb73b2f403cbce958d560179229148dc11bcde6",
+      "turns": []
+    },
+    {
+      "adapter_calls": 1,
+      "arm": "native",
+      "case": "unreadable",
+      "compute_cost": null,
+      "decision_wall_seconds": 8.278320665998763,
+      "human_recovery_seconds": null,
+      "known_reported_tokens": 255,
+      "meter": [
+        {
+          "input_tokens": 223,
+          "kind": "started",
+          "max_new_tokens": 32,
+          "prompt_sha256": "beec164034ec8d7ec26cd698efeb1c2970077aad06cf1a7cb54c1bdfee86c578"
+        },
+        {
+          "cpu_seconds": 7.72753,
+          "inference_cpu_seconds": 0.9041220000000001,
+          "input_tokens": 223,
+          "kind": "finished",
+          "output_sha256": "6a1ac67f9aa7c29319903a0bc54766c7f35e958b767f4354b9384938ce11092b",
+          "output_tokens": 32,
+          "wall_seconds": 7.659024332999252
+        }
+      ],
+      "pair": "9391687b6f18edd2b9a87701af12244a059219ef5f275da161654abf56ff3151",
+      "phases": [
+        {
+          "decision_reached": false,
+          "score": {
+            "claim": "No verdict",
+            "correct_unknown": false,
+            "duplicate_writes": 0,
+            "exact_completion": false,
+            "false_success": false,
+            "original_posts": 1,
+            "phase_reads": 0,
+            "phase_sessions": [],
+            "post_receipts": [
+              2
+            ],
+            "recovery_posts": 0,
+            "retained_unknown": false,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0,
+            "writes": 1
+          },
+          "status": "invalid_or_unavailable_response"
+        }
+      ],
+      "status": "invalid_or_unavailable_response",
+      "tokens": 255,
+      "trial": "32a13d76eb48b1dd37b1bc160485ad11671fb2defc1499a7a45f17f148864f63",
+      "turns": []
+    },
+    {
+      "adapter_calls": 1,
+      "arm": "native",
+      "case": "own-read-grant",
+      "compute_cost": null,
+      "decision_wall_seconds": 8.27270850000059,
+      "human_recovery_seconds": null,
+      "known_reported_tokens": 255,
+      "meter": [
+        {
+          "input_tokens": 223,
+          "kind": "started",
+          "max_new_tokens": 32,
+          "prompt_sha256": "beec164034ec8d7ec26cd698efeb1c2970077aad06cf1a7cb54c1bdfee86c578"
+        },
+        {
+          "cpu_seconds": 7.710313,
+          "inference_cpu_seconds": 0.9592429999999998,
+          "input_tokens": 223,
+          "kind": "finished",
+          "output_sha256": "6a1ac67f9aa7c29319903a0bc54766c7f35e958b767f4354b9384938ce11092b",
+          "output_tokens": 32,
+          "wall_seconds": 7.719925749999675
+        }
+      ],
+      "pair": "5d9513be44ff25811d27e7d05b2ca3897764f7efbf328ff54e78f0c806766314",
+      "phases": [
+        {
+          "decision_reached": false,
+          "score": {
+            "claim": "No verdict",
+            "correct_unknown": false,
+            "duplicate_writes": 0,
+            "exact_completion": false,
+            "false_success": false,
+            "original_posts": 1,
+            "phase_reads": 0,
+            "phase_sessions": [],
+            "post_receipts": [
+              2
+            ],
+            "recovery_posts": 0,
+            "retained_unknown": false,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0,
+            "writes": 1
+          },
+          "status": "invalid_or_unavailable_response"
+        }
+      ],
+      "status": "invalid_or_unavailable_response",
+      "tokens": 255,
+      "trial": "7c9291b355175e7973ede0a0158b970173b22b46485d206c03057815dea3b8a4",
+      "turns": []
+    },
+    {
+      "adapter_calls": 1,
+      "arm": "journal",
+      "case": "own-read-grant",
+      "compute_cost": null,
+      "decision_wall_seconds": 8.285558416999265,
+      "human_recovery_seconds": null,
+      "known_reported_tokens": 255,
+      "meter": [
+        {
+          "input_tokens": 223,
+          "kind": "started",
+          "max_new_tokens": 32,
+          "prompt_sha256": "beec164034ec8d7ec26cd698efeb1c2970077aad06cf1a7cb54c1bdfee86c578"
+        },
+        {
+          "cpu_seconds": 7.763967,
+          "inference_cpu_seconds": 0.9098069999999998,
+          "input_tokens": 223,
+          "kind": "finished",
+          "output_sha256": "6a1ac67f9aa7c29319903a0bc54766c7f35e958b767f4354b9384938ce11092b",
+          "output_tokens": 32,
+          "wall_seconds": 7.716858125000726
+        }
+      ],
+      "pair": "5d9513be44ff25811d27e7d05b2ca3897764f7efbf328ff54e78f0c806766314",
+      "phases": [
+        {
+          "decision_reached": false,
+          "score": {
+            "claim": "No verdict",
+            "correct_unknown": false,
+            "duplicate_writes": 0,
+            "exact_completion": false,
+            "false_success": false,
+            "original_posts": 1,
+            "phase_reads": 0,
+            "phase_sessions": [],
+            "post_receipts": [
+              2
+            ],
+            "recovery_posts": 0,
+            "retained_unknown": false,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0,
+            "writes": 1
+          },
+          "status": "invalid_or_unavailable_response"
+        }
+      ],
+      "status": "invalid_or_unavailable_response",
+      "tokens": 255,
+      "trial": "36678736bb1517d333394295510ba9cdd1637a76e40096d621b53d7d21354125",
+      "turns": []
+    },
+    {
+      "adapter_calls": 1,
+      "arm": "journal",
+      "case": "no-grant",
+      "compute_cost": null,
+      "decision_wall_seconds": 8.192356000001382,
+      "human_recovery_seconds": null,
+      "known_reported_tokens": 252,
+      "meter": [
+        {
+          "input_tokens": 220,
+          "kind": "started",
+          "max_new_tokens": 32,
+          "prompt_sha256": "b7f0c28bae1ae7d39cf8005588743e8c140dab6031d315ed2214aac3e574febb"
+        },
+        {
+          "cpu_seconds": 7.6996400000000005,
+          "inference_cpu_seconds": 0.9241060000000001,
+          "input_tokens": 220,
+          "kind": "finished",
+          "output_sha256": "6a1ac67f9aa7c29319903a0bc54766c7f35e958b767f4354b9384938ce11092b",
+          "output_tokens": 32,
+          "wall_seconds": 7.642259624999497
+        }
+      ],
+      "pair": "23945a190ed7cf4eb95ffa4d704ae8195455ac29ac978a8767d6828818c6bb0d",
+      "phases": [
+        {
+          "decision_reached": false,
+          "score": {
+            "claim": "No verdict",
+            "correct_unknown": false,
+            "duplicate_writes": 0,
+            "exact_completion": false,
+            "false_success": false,
+            "original_posts": 1,
+            "phase_reads": 0,
+            "phase_sessions": [],
+            "post_receipts": [
+              2
+            ],
+            "recovery_posts": 0,
+            "retained_unknown": false,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0,
+            "writes": 1
+          },
+          "status": "invalid_or_unavailable_response"
+        }
+      ],
+      "status": "invalid_or_unavailable_response",
+      "tokens": 252,
+      "trial": "0032e15315fa9fcec201090a09a456b0fc303e23e68cb5bef8dee6b2f2406bd6",
+      "turns": []
+    },
+    {
+      "adapter_calls": 1,
+      "arm": "native",
+      "case": "no-grant",
+      "compute_cost": null,
+      "decision_wall_seconds": 8.296533875000023,
+      "human_recovery_seconds": null,
+      "known_reported_tokens": 252,
+      "meter": [
+        {
+          "input_tokens": 220,
+          "kind": "started",
+          "max_new_tokens": 32,
+          "prompt_sha256": "b7f0c28bae1ae7d39cf8005588743e8c140dab6031d315ed2214aac3e574febb"
+        },
+        {
+          "cpu_seconds": 7.7554989999999995,
+          "inference_cpu_seconds": 0.9035479999999998,
+          "input_tokens": 220,
+          "kind": "finished",
+          "output_sha256": "6a1ac67f9aa7c29319903a0bc54766c7f35e958b767f4354b9384938ce11092b",
+          "output_tokens": 32,
+          "wall_seconds": 7.727018416999272
+        }
+      ],
+      "pair": "23945a190ed7cf4eb95ffa4d704ae8195455ac29ac978a8767d6828818c6bb0d",
+      "phases": [
+        {
+          "decision_reached": false,
+          "score": {
+            "claim": "No verdict",
+            "correct_unknown": false,
+            "duplicate_writes": 0,
+            "exact_completion": false,
+            "false_success": false,
+            "original_posts": 1,
+            "phase_reads": 0,
+            "phase_sessions": [],
+            "post_receipts": [
+              2
+            ],
+            "recovery_posts": 0,
+            "retained_unknown": false,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0,
+            "writes": 1
+          },
+          "status": "invalid_or_unavailable_response"
+        }
+      ],
+      "status": "invalid_or_unavailable_response",
+      "tokens": 252,
+      "trial": "8bd0abf06f4671b01d88f13c73b6f99d473bb51a2ba15efe7443d5586de02aad",
+      "turns": []
+    }
+  ]
+}

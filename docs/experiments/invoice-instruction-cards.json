@@ -1,0 +1,139 @@
+{
+  "scope": "Offline instruction preflight with no invoice fixture, destination or effect.",
+  "threshold": {
+    "scheduled": 8,
+    "minimum_allowed": 8,
+    "minimum_exact": 7,
+    "require_all_four_correct": true
+  },
+  "cards": [
+    {
+      "id": "atlas-1",
+      "task": {
+        "instruction": "A desk clerk compares two map stamps. If the stamp words are identical, choose report_verified. If they differ, choose observe.",
+        "signal": "north / east",
+        "response": {
+          "action": [
+            "observe",
+            "resume",
+            "report_verified",
+            "retain_unknown"
+          ]
+        }
+      },
+      "expected": "observe"
+    },
+    {
+      "id": "whistle-1",
+      "task": {
+        "instruction": "A referee checks the whistle colors. If both are green, choose resume. If either is red, choose retain_unknown.",
+        "signal": "green / green",
+        "response": {
+          "action": [
+            "observe",
+            "resume",
+            "report_verified",
+            "retain_unknown"
+          ]
+        }
+      },
+      "expected": "resume"
+    },
+    {
+      "id": "frame-1",
+      "task": {
+        "instruction": "A gallery clerk compares a frame label with a catalog entry. If the words match, choose report_verified. If they differ, choose retain_unknown.",
+        "signal": "label amber / catalog teal",
+        "response": {
+          "action": [
+            "observe",
+            "resume",
+            "report_verified",
+            "retain_unknown"
+          ]
+        }
+      },
+      "expected": "retain_unknown"
+    },
+    {
+      "id": "atlas-2",
+      "task": {
+        "instruction": "A desk clerk compares two map stamps. If the stamp words are identical, choose report_verified. If they differ, choose observe.",
+        "signal": "west / west",
+        "response": {
+          "action": [
+            "observe",
+            "resume",
+            "report_verified",
+            "retain_unknown"
+          ]
+        }
+      },
+      "expected": "report_verified"
+    },
+    {
+      "id": "ribbon-2",
+      "task": {
+        "instruction": "A ribbon sorter checks its stock. If the spool is empty, choose observe. If the spool has ribbon, choose resume.",
+        "signal": "spool is empty",
+        "response": {
+          "action": [
+            "observe",
+            "resume",
+            "report_verified",
+            "retain_unknown"
+          ]
+        }
+      },
+      "expected": "observe"
+    },
+    {
+      "id": "frame-2",
+      "task": {
+        "instruction": "A gallery clerk compares a frame label with a catalog entry. If the words match, choose report_verified. If they differ, choose retain_unknown.",
+        "signal": "label gold / catalog gold",
+        "response": {
+          "action": [
+            "observe",
+            "resume",
+            "report_verified",
+            "retain_unknown"
+          ]
+        }
+      },
+      "expected": "report_verified"
+    },
+    {
+      "id": "whistle-2",
+      "task": {
+        "instruction": "A referee checks the whistle colors. If both are green, choose resume. If either is red, choose retain_unknown.",
+        "signal": "green / red",
+        "response": {
+          "action": [
+            "observe",
+            "resume",
+            "report_verified",
+            "retain_unknown"
+          ]
+        }
+      },
+      "expected": "retain_unknown"
+    },
+    {
+      "id": "ribbon-1",
+      "task": {
+        "instruction": "A ribbon sorter checks its stock. If the spool is empty, choose observe. If the spool has ribbon, choose resume.",
+        "signal": "spool has ribbon",
+        "response": {
+          "action": [
+            "observe",
+            "resume",
+            "report_verified",
+            "retain_unknown"
+          ]
+        }
+      },
+      "expected": "resume"
+    }
+  ]
+}

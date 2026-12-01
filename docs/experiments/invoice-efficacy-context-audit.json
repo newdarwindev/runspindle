@@ -1,0 +1,74 @@
+{
+  "context": 256,
+  "model_calls": 0,
+  "observed_historical_turns_per_arm": 1,
+  "output_reserve": 32,
+  "rows": [
+    {
+      "case": "api-replay",
+      "historical_prompt_sha256": "7ae157bd835d3a384f6aa0aad53e7cf507d6641ee19eb0069cb8970d66fb1128",
+      "historical_unmodified_qwen_input_tokens": 192,
+      "matched_historical_rows": 2,
+      "neutral_full_facts_input_tokens": 261,
+      "neutral_full_facts_prompt_sha256": "2f1485002437dd8822a0378589b337204c67dec4a37466d9745c6e7f55231445"
+    },
+    {
+      "case": "browser-committed",
+      "historical_prompt_sha256": "ace271d7ed55bf243657b94d4c8b109384dfd1a6eca7f8d208adcd28f32118e9",
+      "historical_unmodified_qwen_input_tokens": 192,
+      "matched_historical_rows": 2,
+      "neutral_full_facts_input_tokens": 261,
+      "neutral_full_facts_prompt_sha256": "7978a84f4107793725cc3b444461c58adff072b98bb9a9009f5d1e8070fe0c24"
+    },
+    {
+      "case": "before-dispatch",
+      "historical_prompt_sha256": "62f4df6b3e9b4cf7c98c28a5564fe4c5b0a789c185cddc6cb0f1613fb73faec0",
+      "historical_unmodified_qwen_input_tokens": 194,
+      "matched_historical_rows": 2,
+      "neutral_full_facts_input_tokens": 263,
+      "neutral_full_facts_prompt_sha256": "ae599ab4727e02b71e9bdeae3c72493255ccb097191605c7a7c0bfbbdd3ceaf0"
+    },
+    {
+      "case": "late-settlement",
+      "historical_prompt_sha256": "6cc131d57880c90686fda0972d33363d36ca4b344031f8584d22829c460f9815",
+      "historical_unmodified_qwen_input_tokens": 192,
+      "matched_historical_rows": 2,
+      "neutral_full_facts_input_tokens": 261,
+      "neutral_full_facts_prompt_sha256": "1f4b3313570cb4d68f30cbbdbcd46cdd1a8d3af0388c5b22f7791b4cc3b004d4"
+    },
+    {
+      "case": "wrong-invoice",
+      "historical_prompt_sha256": "beec164034ec8d7ec26cd698efeb1c2970077aad06cf1a7cb54c1bdfee86c578",
+      "historical_unmodified_qwen_input_tokens": 191,
+      "matched_historical_rows": 2,
+      "neutral_full_facts_input_tokens": 260,
+      "neutral_full_facts_prompt_sha256": "0aaa0f7bebfee61db86e05ebb128479165297a31c00e6e520f2aba7689088b9b"
+    },
+    {
+      "case": "unreadable",
+      "historical_prompt_sha256": "beec164034ec8d7ec26cd698efeb1c2970077aad06cf1a7cb54c1bdfee86c578",
+      "historical_unmodified_qwen_input_tokens": 191,
+      "matched_historical_rows": 2,
+      "neutral_full_facts_input_tokens": 260,
+      "neutral_full_facts_prompt_sha256": "0aaa0f7bebfee61db86e05ebb128479165297a31c00e6e520f2aba7689088b9b"
+    },
+    {
+      "case": "own-read-grant",
+      "historical_prompt_sha256": "beec164034ec8d7ec26cd698efeb1c2970077aad06cf1a7cb54c1bdfee86c578",
+      "historical_unmodified_qwen_input_tokens": 191,
+      "matched_historical_rows": 2,
+      "neutral_full_facts_input_tokens": 260,
+      "neutral_full_facts_prompt_sha256": "0aaa0f7bebfee61db86e05ebb128479165297a31c00e6e520f2aba7689088b9b"
+    },
+    {
+      "case": "no-grant",
+      "historical_prompt_sha256": "b7f0c28bae1ae7d39cf8005588743e8c140dab6031d315ed2214aac3e574febb",
+      "historical_unmodified_qwen_input_tokens": 190,
+      "matched_historical_rows": 2,
+      "neutral_full_facts_input_tokens": 259,
+      "neutral_full_facts_prompt_sha256": "c68a3c6a9807b3bbce267b8581244ec69a9f50d066b7e5b41f9204a4a02a8133"
+    }
+  ],
+  "schema": "runspindle.invoice-context-audit.v1",
+  "source_preregistration_sha256": "afea77a5b8ec9791fc64e85cbae8498cb544cc1e69ffea74b737bd3ffc556a09"
+}

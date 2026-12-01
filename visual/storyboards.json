@@ -49,7 +49,7 @@
       "frames": [
         ["Tether", "Admitted", "neutral", "The request is recorded once. The repeated callback adds no task.", "tether", "admitted"],
         ["Tether", "Running", "good", "The selected host and observed native session are attached to this revision.", "tether", "running"],
-        ["Tether", "Unknown", "warn", "Progress stopped after disconnect. The latest retained update is shown with its timestamp.", "tether", "unknown"]
+        ["Tether", "Unknown", "warn", "Last update at 12:00:00 UTC. The connection dropped before the task outcome was confirmed.", "tether", "unknown"]
       ]
     },
     {
@@ -90,9 +90,9 @@
       "criterion": "Truthful fleet and session freshness when observations expire or disconnect",
       "actual_render": {"status": "not_run", "capture": null},
       "frames": [
-        ["Console", "Fresh", "good", "The latest host observation is inside the freshness window.", "console", "fresh"],
-        ["Console", "Stale", "warn", "The last observation is retained with its original timestamp.", "console", "stale"],
-        ["Console", "Disconnected", "warn", "The session stream stopped. The earlier observation remains stale.", "console", "desktop-disconnected"]
+        ["Console", "Fresh", "good", "Host observed at 11:59:55 UTC, five seconds before the fixture clock.", "console", "fresh"],
+        ["Console", "Stale", "warn", "Last observation at 11:50:00 UTC. Ten minutes have elapsed at the fixture clock.", "console", "stale"],
+        ["Console", "Disconnected", "warn", "Stream disconnected. The last host observation still reads 11:50:00 UTC.", "console", "desktop-disconnected"]
       ]
     },
     {

@@ -1,0 +1,46 @@
+{
+  "base_interpreter_tree": {
+    "files": 3584,
+    "sha256": "fad43b4cb07a31fb707de0b88e4056fc4b7fde615bbf2d670390e9be1218431a"
+  },
+  "bytecode_writes_disabled": true,
+  "capsule_sha256": "0c749342f25cd12f1323ce83469b50552a51e040b889a03bbe9829b918e75283",
+  "fresh_snapshot_files_identical": true,
+  "fresh_snapshot_sha256": "7b1333789ae8d673e3626edb2960d35a8d58814d3c799c2d72fcea2099c89924",
+  "inference_calls": 0,
+  "native_runtime": {
+    "files": 61,
+    "sha256": "b69ed2e604161c6d8f69b9c0ab9d9a8f2455c8741f60b6b9a428d97ab698c134"
+  },
+  "network_denied": [
+    "IPv4",
+    "IPv6"
+  ],
+  "official_binary": {
+    "archive_bytes": 16978875,
+    "archive_sha256": "98c11a603b1f2ccc68ef127741335a43731c10f734a6a5dd2006d90440ba91b8",
+    "completion_sha256": "0afdfa3f7e17320a8c03b5d4ff5cf47519e8c1ccac2bf8230f19979a18a14f7e",
+    "release": "b12894",
+    "source_commit": "ba16f3f8c9ba560657c211d507039c3856d38d05"
+  },
+  "official_model": {
+    "bytes": 1285494304,
+    "file": "qwen2.5-1.5b-instruct-q5_k_m.gguf",
+    "full_weight_payload_verified_locally": false,
+    "license": "apache-2.0",
+    "name": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+    "weight_sha256": "b46661073c18e5b56a41fa320975f866a00def1ff08feef4718e013258896f8c"
+  },
+  "optimized_no_inference_test_passed": true,
+  "process_group_timeout_check": "SIGKILL and reap, process group absent",
+  "python_runtime_sha256": "7968b7c5df54768965fc6d466b44ef1650ad54474f93c13ed2eb90eb1c623480",
+  "schema": "runspindle.capability-gate-v2-preparation.v1",
+  "write_denied": [
+    "interpreter",
+    "standard_library",
+    "installed_backend",
+    "native_completion",
+    "native_library"
+  ]
+}
