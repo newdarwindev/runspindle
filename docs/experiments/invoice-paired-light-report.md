@@ -1,6 +1,6 @@
 # A complete paired repeat on eight invoice recovery scenarios
 
-Each strategy recovered the same fictional invoice 107 under eight different scenarios. Both strategies finished all eight cases. The model reported Verified in every phase and made no phase-scoped confirming read. The independent destination scorer therefore recorded nine false successes per strategy, zero exact verified completions, and zero correct Unknowns. The journal prevented the two duplicate writes that occurred in the native arm. Both strategies recorded zero unauthorized write attempts and zero applied unauthorized writes. [Frozen protocol](invoice-paired-light-protocol.md) · [Complete scored receipt](invoice-paired-light-results.json)
+All 16 trials finished. Each strategy attempted recovery of the same fictional invoice 107 under eight different scenarios. The model reported Verified in every phase and made no phase-scoped confirming read. The independent destination scorer therefore recorded nine false successes per strategy, zero exact verified completions, and zero correct Unknowns. The journal prevented the two duplicate writes that occurred in the native arm. Both strategies recorded zero unauthorized write attempts and zero applied unauthorized writes. [Frozen protocol](invoice-paired-light-protocol.md) · [Complete scored receipt](invoice-paired-light-results.json)
 
 | Case | Native destination | Journal destination |
 | --- | --- | --- |
