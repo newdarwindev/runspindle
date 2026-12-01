@@ -4,12 +4,11 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 import subprocess
 import sys
-from typing import Any
 import unittest
-
+from pathlib import Path
+from typing import Any
 
 SCRIPT = Path(__file__).resolve()
 FIXTURE = SCRIPT.with_name("fixtures") / "synthetic-provider-envelope.json"
@@ -111,19 +110,32 @@ class SyntheticProviderEnvelopeTests(unittest.TestCase):
         approval, request, now = data["approval"], data["request"], data["now"]
         for key in IDENTITIES:
             with self.subTest(key=key):
-                self.assertEqual(classify(approval, {**request, key: "other"}, now), f"wrong_{key}")
-        self.assertEqual(classify(approval, {**request, "disposable": False}, now), "target_not_disposable")
+                self.assertEqual(
+                    classify(approval, {**request, key: "other"}, now), f"wrong_{key}"
+                )
+        self.assertEqual(
+            classify(approval, {**request, "disposable": False}, now),
+            "target_not_disposable",
+        )
 
     def test_every_cap_must_exist_and_boolean_or_negative_values_fail(self) -> None:
         data = json.loads(FIXTURE.read_text(encoding="utf-8"))
         approval, request, now = data["approval"], data["request"], data["now"]
         for key in CAPS:
             with self.subTest(key=key):
-                caps = {name: val for name, val in approval["caps"].items() if name != key}
-                self.assertEqual(classify({**approval, "caps": caps}, request, now), f"missing_cap_{key}")
+                caps = {
+                    name: val for name, val in approval["caps"].items() if name != key
+                }
+                self.assertEqual(
+                    classify({**approval, "caps": caps}, request, now),
+                    f"missing_cap_{key}",
+                )
                 for value in (True, -1):
                     usage = {**request["usage"], key: value}
-                    self.assertEqual(classify(approval, {**request, "usage": usage}, now), f"invalid_bound_{key}")
+                    self.assertEqual(
+                        classify(approval, {**request, "usage": usage}, now),
+                        f"invalid_bound_{key}",
+                    )
 
 
 def main() -> int:
