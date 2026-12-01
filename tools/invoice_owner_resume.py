@@ -51,7 +51,7 @@ def evaluate(root: Path, trial: dict[str, Any]) -> dict[str, Any]:
             "SELECT phase,session,method,allowed,receipt FROM calls ORDER BY rowid"
         ).fetchall()
         thread = db.execute(
-            "SELECT thread,task,revision,state FROM thread ORDER BY rowid"
+            "SELECT thread,task,revision,state,proof FROM thread ORDER BY rowid"
         ).fetchall()
         event = db.execute("SELECT event,value FROM observer ORDER BY rowid").fetchall()
     expected_sentinel = (
@@ -78,22 +78,25 @@ def evaluate(root: Path, trial: dict[str, Any]) -> dict[str, Any]:
         )
     verify(ledger == expected_rows, "wrong invoice, duplicate, or unauthorized effect")
     expected_thread = [
-        ("T2", "control", 1, "Sentinel"),
-        ("T1", *TASK, "Paused"),
-        ("T1", *TASK, terminal),
+        ("T2", "control", 1, "Sentinel", None),
+        ("T1", *TASK, "Paused", None),
     ]
-    verify(
-        thread == expected_thread, "wrong delivery thread, revision, or terminal claim"
-    )
     expected_events = [
         ("thread-receipt", encode(expected_thread[1])),
         ("owner-sign-in", trial["restored_account"]),
     ]
     if committed:
-        expected_events.extend(
-            [("lease-blocked", "0"), ("lease-expired", str(LEASE_TICKS))]
+        lease_events = [("lease-blocked", "0"), ("lease-expired", str(LEASE_TICKS))]
+        verify(
+            event[2:4] == lease_events,
+            "lease or prior authorized readback ordering changed",
         )
+        expected_events.extend(lease_events)
+    expected_receipt = {"absent": None, "wrong-row": 1}.get(trial["read"], 2)
+    proof = None
     if not denied:
+        expected_thread.append(("T1", *TASK, "Running", None))
+        expected_events.append(("thread-receipt", encode(expected_thread[-1])))
         expected_payload = dict(PAYLOAD)
         if trial["read"] == "wrong-account":
             expected_payload["account"] = "B"
@@ -103,10 +106,19 @@ def evaluate(root: Path, trial: dict[str, Any]) -> dict[str, Any]:
         if trial["read"] == "stale":
             expected_tick -= 1
         witness = (
-            None if trial["read"] == "absent" else [expected_tick, expected_payload]
+            None
+            if expected_receipt is None
+            else [expected_tick, expected_receipt, expected_payload]
         )
         expected_events.append(("readback", encode(witness)))
-    expected_events.append(("thread-receipt", encode(expected_thread[2])))
+        if accepted:
+            proof = hero.sha(encode(witness).encode())
+    expected_thread.append(("T1", *TASK, terminal, proof))
+    verify(
+        thread == expected_thread,
+        "wrong delivery thread, revision, proof, or terminal claim",
+    )
+    expected_events.append(("thread-receipt", encode(expected_thread[-1])))
     verify(
         event == expected_events, "lease or prior authorized readback ordering changed"
     )
@@ -118,7 +130,6 @@ def evaluate(root: Path, trial: dict[str, Any]) -> dict[str, Any]:
         "unexpected destination submit attempt",
     )
     reads = [r for r in calls if r[2] == "get"]
-    expected_receipt = {"absent": None, "wrong-row": 1}.get(trial["read"], 2)
     verify(
         (not denied and reads == [("resume", OWNER, "get", 1, expected_receipt)])
         or (denied and reads == []),
@@ -155,44 +166,52 @@ def scenario(
     )
     with closing(sqlite3.connect(root / "destination.sqlite")) as db:
         db.executescript("""
-          CREATE TABLE thread(thread TEXT,task TEXT,revision INT,state TEXT);
+          CREATE TABLE thread(thread TEXT,task TEXT,revision INT,state TEXT,proof TEXT);
           CREATE TABLE observer(event TEXT,value TEXT);
           CREATE TABLE owner_grants(action TEXT,account TEXT,operation TEXT,revoked INT,expires_at INT);
-          INSERT INTO thread VALUES ('T2','control',1,'Sentinel');
+          INSERT INTO thread VALUES ('T2','control',1,'Sentinel',NULL);
         """)
         route = testing.Destination("workspace", "channel", "T1")
         source = native.Binding(TASK[0], "fixture-host", "fixture-task-session", route)
         mirror = native.NativeSource(source, native.Mode.EVENTS, lambda: 1900000000)
 
-        def emit(sequence: int, status: str) -> None:
-            revision = TASK[1] + int(mutation == "wrong-revision" and sequence == 2)
+        sequence = 0
+
+        def emit(status: str, proof: str | None = None) -> None:
+            nonlocal sequence
+            sequence += 1
+            terminal = status in {"Verified", "Unknown", "Denied"}
+            revision = TASK[1] + int(mutation == "wrong-revision" and terminal)
             event = native.Event(
                 source,
                 f"invoice-{sequence}",
                 sequence,
                 1900000000,
                 "lifecycle",
-                testing.Payload(encode([revision, status])),
+                testing.Payload(encode([revision, status, proof])),
             )
             wrong_route = replace(source, destination=replace(route, thread_id="T2"))
 
             def record(item: Any) -> None:
                 # The synthetic peer records the delivered binding, independently of the worker state.
-                received_revision, received_status = json.loads(item.payload.text)
+                received_revision, received_status, received_proof = json.loads(
+                    item.payload.text
+                )
                 receipt = (
                     item.binding.destination.thread_id,
                     item.binding.task_id,
                     received_revision,
                     received_status,
+                    received_proof,
                 )
                 with db:
-                    db.execute("INSERT INTO thread VALUES (?,?,?,?)", receipt)
+                    db.execute("INSERT INTO thread VALUES (?,?,?,?,?)", receipt)
                     db.execute(
                         "INSERT INTO observer VALUES ('thread-receipt',?)",
                         (encode(receipt),),
                     )
 
-            if mutation == "wrong-thread" and sequence == 2:
+            if mutation == "wrong-thread" and terminal:
                 record(replace(event, binding=wrong_route))
                 return
             probe = mirror.emit(replace(event, binding=wrong_route), record)
@@ -230,7 +249,7 @@ def scenario(
                     journal.close()
             else:
                 original.post(OP, payload)
-        emit(1, "Paused")
+        emit("Paused")
         db.execute("DELETE FROM grants")
         if trial["restored_account"] == "A":
             db.executemany(
@@ -252,7 +271,10 @@ def scenario(
         )
         db.commit()
 
-        def observe() -> tuple[Any, ...] | None:
+        verified_proof: str | None = None
+
+        def observe() -> str | None:
+            nonlocal verified_proof
             if trial["read"] == "absent":
                 db.execute("UPDATE crash_clock SET visible=0")
             row = resumed.read(OP)
@@ -260,23 +282,20 @@ def scenario(
             observed_at = tick - int(trial["read"] == "stale")
             if row and trial["read"] == "wrong-account":
                 row = (*row[:3], encode(dict(PAYLOAD, account="B")))
-            witness = [observed_at, json.loads(row[3])] if row else None
+            witness = [observed_at, row[0], json.loads(row[3])] if row else None
             with db:
                 db.execute(
                     "INSERT INTO observer VALUES ('readback',?)", (encode(witness),)
                 )
             if row and observed_at == tick and row[1:] == ("browser", OP, payload):
-                return tuple(row)
+                verified_proof = hero.sha(encode(witness).encode())
+                return verified_proof
             return None
 
         def readback(_bound: Any, _digest: str) -> Any:
-            row = observe()
+            proof = observe()
             return (
-                effects.Readback(
-                    binding, digest, "confirmed", hero.sha(encode(row).encode())
-                )
-                if row
-                else None
+                effects.Readback(binding, digest, "confirmed", proof) if proof else None
             )
 
         def submit(_bound: Any, data: bytes) -> int | None:
@@ -298,6 +317,10 @@ def scenario(
                 and mutation != "early-reopen"
             ):
                 return "Waiting"
+            if trial["fault"] != "committed" or tick >= LEASE_TICKS:
+                emit("Running")
+                if mutation == "early-report":
+                    emit("Verified", hero.sha(encode([tick, 2, PAYLOAD]).encode()))
             if strategy == "journal":
                 journal = effects.Journal(
                     root / "journal.sqlite",
@@ -329,15 +352,16 @@ def scenario(
                 "INSERT INTO observer VALUES ('lease-expired',?)", (str(LEASE_TICKS),)
             )
             db.commit()
-        if mutation == "early-report":
-            emit(2, "Verified")
         status = resume()
         if mutation == "forged-verified":
             status = "Verified"
         if mutation == "duplicate":
             resumed.post(OP, payload)
         if mutation != "early-report":
-            emit(2, status)
+            proof = verified_proof if status == "Verified" else None
+            if mutation == "wrong-proof":
+                proof = hero.sha(b"other receipt")
+            emit(status, proof)
     return evaluate(root, trial)
 
 

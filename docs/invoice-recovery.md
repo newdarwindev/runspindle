@@ -61,7 +61,9 @@ invoice, amount and currency, and readback before confirmation.
 The owner, separate scoped grants, lease clock, Slack threads and destination
 are fixture adapters. The comparison probes the lease before and after expiry,
 and independently checks that the destination saw no early read or submit. The
-pinned Tether synthetic event source rejects the control thread and emits the
-two status events to the recorded original thread. Tether provider delivery,
+pinned Tether synthetic event source rejects the control thread and emits
+Paused, then Running when authorized, then the outcome to the original thread.
+Verified carries the digest of the exact synthetic readback. The independent
+peer also rejects a confirmation carrying a different receipt. Tether provider delivery,
 actual sign-in and live Slack are not run. Real operator time and spend are
 unmeasured.

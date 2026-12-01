@@ -39,6 +39,7 @@ class OwnerResumeTests(unittest.TestCase):
             ("forged-verified", "terminal claim"),
             ("wrong-thread", "wrong delivery thread"),
             ("wrong-revision", "wrong delivery thread, revision"),
+            ("wrong-proof", "revision, proof, or terminal claim"),
             ("duplicate", "duplicate"),
             ("wrong-target", "wrong invoice"),
             ("early-reopen", "lease or prior authorized readback"),
