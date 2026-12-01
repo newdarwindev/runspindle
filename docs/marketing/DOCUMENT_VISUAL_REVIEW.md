@@ -153,8 +153,30 @@ containing both control-table columns. On paper page 4, the figure captions
 appeared after their table text. The view exposed no heading, table, row or
 cell roles in the three documents. A screen-reader user would therefore
 lack those navigation targets in the inspected tree. The inspection exercised
-PDFKit's exposed tree in a private window. Interactive VoiceOver speech,
-rotor navigation and keyboard link traversal remain untested.
+PDFKit's exposed tree in a private window.
+
+**Keyboard page and link navigation.** A separate check on macOS 27.2
+(26B123) loaded each exact candidate into a single-page, auto-scaled PDFKit
+view. An inactive application with outbound network access denied delivered
+key-down and key-up events to its own hidden 850 × 750 pt AppKit window.
+The PDF view was the first responder. Page Down advanced one page at a time
+to the last page. Page Up returned through every page in reverse order. One
+extra keypress at each boundary kept the current page there.
+
+| Candidate | Observed page sequence | Tab probe page | External link annotations on probe page |
+| --- | --- | ---: | ---: |
+| Paper | 1–12 and 12–1 | 11 | 19 |
+| Argument | 1–12 and 12–1 | 2 | 2 |
+| Fleet | 1–14 and 14–1 | 2 | 2 |
+
+On each probe page the reviewer checked the first responder and accessible
+link focus before and after Tab, Tab and Shift-Tab. The first responder stayed
+on the PDF view, the page number held and zero link nodes reported focus.
+The hidden view's bitmap capture showed only the page background, so it
+could not resolve a visible focus ring. Page-key navigation was verified in
+this mode. Link traversal and visible focus in an active viewer remain
+unverified. Interactive VoiceOver speech and rotor behavior were outside the
+check.
 
 **Authored text, diagrams and external assets.** The receipt source commit
 `e7419bb79684431cc117bec4029e3d55843224c2`, the independently reviewed
