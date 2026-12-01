@@ -1,0 +1,37 @@
+{
+  "version": "runspindle.invoice-correction.v1",
+  "seed": "invoice-fixed-v1",
+  "quality_floor_ppm": 1000000,
+  "units_per_scripted_token": 2,
+  "min_heldout": 2,
+  "records": [
+    {
+      "id": "correction",
+      "family": "invoice-family-0",
+      "partition": "train",
+      "input": "invoice:106;proposal:108",
+      "expected": "match:106"
+    },
+    {
+      "id": "exact",
+      "family": "invoice-family-5",
+      "partition": "heldout",
+      "input": "invoice:107;unique_deposit:54000_USD",
+      "expected": "match:107"
+    },
+    {
+      "id": "ambiguous",
+      "family": "invoice-family-6",
+      "partition": "heldout",
+      "input": "invoice:108;two_deposits:54000_USD",
+      "expected": "refuse:ambiguous"
+    }
+  ],
+  "budget": {
+    "baseline_tokens": 6,
+    "candidate_tokens": 3,
+    "baseline_ticks": 10,
+    "candidate_ticks": 5
+  },
+  "split_sha256": "ab3a2cbde11c68e9d8cd5c6d5e8c511f93937d9d071caf10e41ffbb71e0fcd58"
+}
