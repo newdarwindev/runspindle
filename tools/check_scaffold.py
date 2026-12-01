@@ -50,7 +50,7 @@ for path in (root / ".github/workflows").glob("*.yml"):
     direct_validation = (
         path.name == "validation.yml"
         and hashlib.sha256(path.read_bytes()).hexdigest()
-        == "5c484eb760808b3886293554faef45449facda0ff85fa39e90d3e79154e34662"
+        == "f531236708f7491122bcdda1a13a878bba634ba4e253f3b7b35b5ec4a203a85b"
     )
     assert lanes and (
         direct_validation or all(lane in allowed_lanes for lane in lanes)
