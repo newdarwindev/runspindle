@@ -77,7 +77,7 @@ def evaluate(root: Path, trial: dict[str, Any]) -> dict[str, Any]:
             )
         )
     verify(ledger == expected_rows, "wrong invoice, duplicate, or unauthorized effect")
-    expected_thread = [
+    expected_thread: list[tuple[str, str, int, str, str | None]] = [
         ("T2", "control", 1, "Sentinel", None),
         ("T1", *TASK, "Paused", None),
     ]
