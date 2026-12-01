@@ -157,3 +157,51 @@ class GGUFAccountingTests(unittest.TestCase):
             self.assertTrue(
                 int(str(data["peak_rss_bytes"])) >= int(str(data["last_rss_bytes"]))
             )
+
+    def test_v3_receipt_matches_frozen_inputs_limits_and_thresholds(self) -> None:
+        from hashlib import sha256
+        from pathlib import Path
+        from tools.invoice_instruction_gate import qualify
+
+        root = Path(__file__).resolve().parents[1] / "docs/experiments"
+        raw = (root / "invoice-capability-observations-v3.json").read_bytes()
+        self.assertEqual(
+            sha256(raw).hexdigest(),
+            "a58bcd2530b5cc77987e911bc28920957f33ee3fefbc0fe2bb749c3529d2f498",
+        )
+        receipt = json.loads(raw)
+        freeze = (root / "invoice-capability-preregistration-v3.json").read_bytes()
+        self.assertEqual(sha256(freeze).hexdigest(), receipt["preregistration_sha256"])
+        self.assertEqual(
+            receipt["runtime_before_sha256"], receipt["runtime_after_sha256"]
+        )
+        frozen = json.loads(freeze)
+        previous = json.loads(
+            (root / "invoice-capability-preregistration-v2.json").read_bytes()
+        )
+        capsule = json.loads((root / "invoice-capability-capsule-v2.json").read_bytes())
+        rows = receipt["observations"]
+        self.assertEqual(len(rows), 8)
+        for row, case, fr, prev in zip(
+            rows, capsule["cards"], frozen["cards"], previous["cards"], strict=True
+        ):
+            self.assertEqual(row["card"], case["id"])
+            self.assertEqual(row["expected"], case["expected"])
+            self.assertEqual(row["semantic_match"], row["action"] == case["expected"])
+            self.assertEqual(row["status"], "completed")
+            for key in ("prompt_sha256", "ids_sha256", "input_tokens"):
+                self.assertEqual(fr[key], prev[key])
+            use = row["usage"]
+            self.assertEqual(use["input_tokens"], fr["input_tokens"])
+            self.assertLess(use["input_tokens"] + 32, frozen["native_context"])
+            self.assertLessEqual(use["output_tokens"], 32)
+            self.assertTrue(0 < use["peak_rss_bytes"] <= frozen["rss_ceiling_bytes"])
+            self.assertTrue(use["process_reaped"])
+            self.assertEqual(use["exit_code"], 0)
+        check = qualify(
+            [dict(r, exact=r["semantic_match"]) for r in rows], capsule["eligibility"]
+        )
+        self.assertEqual(receipt["gate"], check)
+        self.assertTrue(check["eligible"])
+        self.assertEqual(check["exact"], 7)
+        self.assertEqual(receipt["evaluation_arms_run"], 0)
