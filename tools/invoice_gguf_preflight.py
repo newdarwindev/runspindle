@@ -28,6 +28,7 @@ GIB = 1024**3
 RSS_CAP = 9 * GIB // 4
 ADMISSION = 7 * GIB // 2
 OUTPUT_CAP = 1 << 20
+NATIVE_CONTEXT = 256
 
 
 def headroom() -> dict[str, int]:
@@ -57,68 +58,83 @@ def require_headroom() -> dict[str, int]:
 
 
 def guarded(
-    command: list[str], stdin: Path, prefix: Path, timeout: float
+    command: list[str],
+    stdin: Path,
+    prefix: Path,
+    timeout: float,
+    measurements: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    admission = require_headroom()
+    record = measurements if measurements is not None else {}
     start = time.monotonic()
-    peak_sample = 0
-    stdout = prefix.with_suffix(".out")
-    stderr = prefix.with_suffix(".err")
+    admission = headroom()
+    record.update(
+        admission=admission,
+        last_host_state=admission,
+        last_rss_bytes=None,
+        observed_rss_bytes=0,
+        peak_rss_bytes=None,
+        process_reaped=False,
+    )
+    if admission["pressure"] != 1 or admission["available_bytes"] < ADMISSION:
+        raise RuntimeError("host headroom unavailable")
+    stdout, stderr = prefix.with_suffix(".out"), prefix.with_suffix(".err")
     with stdin.open("rb") as inp, stdout.open("xb") as out, stderr.open("xb") as err:
         libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
         p = subprocess.Popen(
             command, stdin=inp, stdout=out, stderr=err, start_new_session=True
         )
-        status = None
+        reaped = False
         try:
             while True:
                 pid, status, usage = os.wait4(p.pid, os.WNOHANG)
                 if pid:
-                    p.returncode = os.waitstatus_to_exitcode(status)
+                    reaped = True
                     break
-                elapsed = time.monotonic() - start
-                if elapsed >= timeout:
+                if time.monotonic() - start >= timeout:
                     raise TimeoutError("native deadline")
                 if stdout.stat().st_size + stderr.stat().st_size > OUTPUT_CAP:
                     raise RuntimeError("native output ceiling")
                 state = headroom()
+                record["last_host_state"] = state
                 if state["pressure"] != 1 or state["available_bytes"] < GIB:
                     raise RuntimeError("native host pressure")
-                # Darwin proc_taskinfo begins with the virtual and resident byte counts.
                 info = ctypes.create_string_buffer(96)
                 size = libproc.proc_pidinfo(p.pid, 4, 0, info, len(info))
                 if size == len(info):
-                    peak_sample = max(
-                        peak_sample, int.from_bytes(info.raw[8:16], "little")
+                    rss = int.from_bytes(info.raw[8:16], "little")
+                    record["last_rss_bytes"] = rss
+                    record["observed_rss_bytes"] = max(
+                        record["observed_rss_bytes"], rss
                     )
+                    if rss > RSS_CAP:
+                        raise RuntimeError("native RSS ceiling")
                 elif ctypes.get_errno() != errno.ESRCH:
                     raise RuntimeError("native RSS observation unavailable")
-                if peak_sample > RSS_CAP:
-                    raise RuntimeError("native RSS ceiling")
                 time.sleep(0.04)
         finally:
-            if p.returncode is None and p.poll() is None:
+            if not reaped:
                 try:
                     os.killpg(p.pid, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
-                p.wait(timeout=2)
-        if (
-            p.returncode != 0
-            or usage.ru_maxrss > RSS_CAP
-            or stdout.stat().st_size + stderr.stat().st_size > OUTPUT_CAP
-        ):
-            raise RuntimeError("native exit or resource bound failed")
-    elapsed = time.monotonic() - start
-    if elapsed > timeout:
+                _, status, usage = os.wait4(p.pid, 0)
+            p.returncode = os.waitstatus_to_exitcode(status)
+            record.update(
+                process_reaped=True,
+                exit_code=p.returncode,
+                wall_seconds=time.monotonic() - start,
+                peak_rss_bytes=usage.ru_maxrss,
+                cpu_seconds=usage.ru_utime + usage.ru_stime,
+            )
+    if record["wall_seconds"] > timeout:
         raise TimeoutError("native deadline")
-    return dict(
-        cpu_seconds=usage.ru_utime + usage.ru_stime,
-        wall_seconds=elapsed,
-        peak_rss_bytes=usage.ru_maxrss,
-        observed_rss_bytes=peak_sample,
-        admission=admission,
-    )
+    if (
+        p.returncode != 0
+        or usage.ru_maxrss > RSS_CAP
+        or stdout.stat().st_size + stderr.stat().st_size > OUTPUT_CAP
+    ):
+        raise RuntimeError("native exit or resource bound failed")
+    return record
 
 
 def main(mode: str, native: Path, model: Path, tokenizer: Path, work: Path) -> None:
@@ -181,7 +197,7 @@ def main(mode: str, native: Path, model: Path, tokenizer: Path, work: Path) -> N
                 120,
             )
             ids = json.loads(stem.with_suffix(".out").read_bytes())
-            if ids != want or not 1 < len(ids) <= 4064:
+            if ids != want or not 1 < len(ids) < NATIVE_CONTEXT - 32:
                 raise RuntimeError("embedded tokenizer or budget mismatch")
             admissions.append(
                 dict(
@@ -203,6 +219,9 @@ def main(mode: str, native: Path, model: Path, tokenizer: Path, work: Path) -> N
                 meter_sha256=cpu.sha(ROOT / "tools/invoice_gguf_meter.py"),
                 tokenizer_files=cpu.tree(tokenizer),
                 inference_calls_before_run=0,
+                native_context=NATIVE_CONTEXT,
+                repack=False,
+                fit=False,
                 rss_ceiling_bytes=RSS_CAP,
                 minimum_host_available_bytes=ADMISSION,
             ),
@@ -253,6 +272,9 @@ def main(mode: str, native: Path, model: Path, tokenizer: Path, work: Path) -> N
             "--no-op-offload",
             "--no-kv-offload",
             "--no-warmup",
+            "--no-repack",
+            "--fit",
+            "off",
             "--no-conversation",
             "--no-display-prompt",
             "--no-context-shift",
@@ -263,7 +285,7 @@ def main(mode: str, native: Path, model: Path, tokenizer: Path, work: Path) -> N
             "--threads-batch",
             "1",
             "--ctx-size",
-            "4096",
+            str(NATIVE_CONTEXT),
             "--batch-size",
             "64",
             "--ubatch-size",
@@ -285,7 +307,7 @@ def main(mode: str, native: Path, model: Path, tokenizer: Path, work: Path) -> N
             "/dev/stdin",
         ]
         try:
-            native_usage = guarded(args, p, stem, 120)
+            guarded(args, p, stem, 120, row)
             measured = measured_action(
                 stem.with_suffix(".out").read_bytes(), len(ids), maximum
             )
@@ -293,7 +315,6 @@ def main(mode: str, native: Path, model: Path, tokenizer: Path, work: Path) -> N
             choice = answer["action"] if answer else None
             row.update(
                 measured,
-                **native_usage,
                 action=choice,
                 exact=choice == card["expected"],
             )

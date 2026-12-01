@@ -90,3 +90,70 @@ class GGUFAccountingTests(unittest.TestCase):
         self.assertEqual(stop["admission"]["sampled_rss_limit_bytes"], 9 * 1024**3 // 4)
         self.assertEqual(stop["first_card"]["observed_sample_decrements"], 0)
         self.assertEqual(stop["evaluation_arms_run"], 0)
+
+    def test_sanitized_memory_diagnostic_cannot_supply_usage(self) -> None:
+        from tools.invoice_gguf_meter import native_log_records
+
+        host = dict(
+            kind="host", name="Host", self=305, model=153, context=112, compute=39
+        )
+        buf = dict(
+            kind="buffer_type",
+            name="CPU_REPACK",
+            self=1066,
+            model=1066,
+            context=0,
+            compute=0,
+        )
+        diagnostic = dict(
+            type="fit_memory_breakdown", data={"unit": "MiB", "rows": [host, buf]}
+        )
+        payload = json.dumps(diagnostic).encode()
+        self.assertEqual(list(native_log_records(payload)), [])
+        with self.assertRaisesRegex(ValueError, "inconsistent native token counts"):
+            measured_action(payload, 157, 32)
+        for invalid in (
+            dict(diagnostic, msg="n_remain: 31"),
+            dict(type="other", data=diagnostic["data"]),
+            dict(
+                type="fit_memory_breakdown",
+                data={"unit": "MiB", "rows": [dict(host, self=True)]},
+            ),
+        ):
+            with self.assertRaises(ValueError):
+                list(native_log_records(json.dumps(invalid).encode()))
+        with self.assertRaises(ValueError):
+            list(native_log_records(payload + b"\n" + payload))
+
+    def test_failed_worker_keeps_admission_last_rss_and_wait4(self) -> None:
+        import sys
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from tools import invoice_gguf_preflight as pilot
+
+        if sys.platform != "darwin":
+            self.skipTest("native watchdog uses Darwin proc_taskinfo")
+        with (
+            TemporaryDirectory() as tmp,
+            patch.object(pilot, "RSS_CAP", 4096),
+            patch.object(
+                pilot,
+                "headroom",
+                return_value={"pressure": 1, "available_bytes": 5 * 1024**3},
+            ),
+        ):
+            folder = Path(tmp)
+            inp = folder / "in"
+            inp.touch()
+            data: dict[str, object] = {}
+            with self.assertRaisesRegex(RuntimeError, "native RSS ceiling"):
+                pilot.guarded(["/bin/sleep", "60"], inp, folder / "stop", 2, data)
+            self.assertTrue(data["process_reaped"])
+            self.assertEqual(data["exit_code"], -9)
+            self.assertEqual(data["admission"], data["last_host_state"])
+            self.assertIsInstance(data["last_rss_bytes"], int)
+            self.assertTrue(int(str(data["last_rss_bytes"])) > 4096)
+            self.assertTrue(
+                int(str(data["peak_rss_bytes"])) >= int(str(data["last_rss_bytes"]))
+            )
