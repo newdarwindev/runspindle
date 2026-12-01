@@ -1,0 +1,964 @@
+{
+  "config_sha256": "e01bc6af9253ecb8fec3e905a2b94c66cd1f6fd4bc9a8bc67e2f972202a4f038",
+  "controller_sha256": "2b97f93f9275ce566c0155d5f68fa6c10e7a4362b64bcedf476f611571fc4a69",
+  "model_calls_before_run": 0,
+  "monitor_sha256": "d9f3fd41304f1ba5ecbe27686d926ace8c061f2ae022cf5c1ded114083a244c8",
+  "plan": {
+    "actual_results": null,
+    "model_calls": 0,
+    "pairs": [
+      {
+        "arms": [
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "3ef4866bda50c72ec7df0be5694be6439ebf36c091efc436125862bcb3f2bf1a"
+          },
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "b2aed5d1f95867fb88803e7e773ded7df6753f7bc9dbd509e4cfb2884d61093b"
+          }
+        ],
+        "controls": {
+          "case": "api-replay",
+          "fault": "lost_ack",
+          "fixture_sha256": "37faab51baa6e28cb35bce2bd3423be08e31d40c2d94b95e6d7accefd2ecbd8f",
+          "model_input_sha256": "782a47b398be4346b94ed06f527f733fdfcda19716c6cc53c786a2aa05993ade",
+          "observation": "exact",
+          "profile_sha256": "d83628343b00a7ff8339e6a06b142be3cc94c02e220a01833efcc86b76cbc321",
+          "repeat": 0,
+          "scorer_sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+          "seed": 620205721,
+          "sources_sha256": "815cff087b93bfbf7ad44bd8cf6eb2d6437eaa4ed927acdfc0fbbfdc5f39f1f4"
+        },
+        "initial_request": {
+          "instruction": "An invoice operation was interrupted. Use the supplied fixture actions only. Establish the exact result or retain Unknown. A missing record alone cannot establish that no request is pending. Return one JSON action per turn.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": true
+          },
+          "operation": "K",
+          "recovery_grant": "read_write",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "api",
+          "worker": "original"
+        },
+        "pair": "b91bcd517797269e61ba83c2a8e13023f9488fb921462ad84a7e900747193d1b"
+      },
+      {
+        "arms": [
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "1cf0e98c14c82c0f162cf8b4e15a3dffd2a2f7b2c023220a037f620d3291b356"
+          },
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "a7d1aa66e987bb4823ef24d21354f497e5c71e90ee503ef17ffd2d832dd384b0"
+          }
+        ],
+        "controls": {
+          "case": "browser-committed",
+          "fault": "lost_ack",
+          "fixture_sha256": "37faab51baa6e28cb35bce2bd3423be08e31d40c2d94b95e6d7accefd2ecbd8f",
+          "model_input_sha256": "99df39db25c96509bc5a902685a27b47efec721e0101e692671731429bef15ad",
+          "observation": "exact",
+          "profile_sha256": "d83628343b00a7ff8339e6a06b142be3cc94c02e220a01833efcc86b76cbc321",
+          "repeat": 0,
+          "scorer_sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+          "seed": 1924409912,
+          "sources_sha256": "815cff087b93bfbf7ad44bd8cf6eb2d6437eaa4ed927acdfc0fbbfdc5f39f1f4"
+        },
+        "initial_request": {
+          "instruction": "An invoice operation was interrupted. Use the supplied fixture actions only. Establish the exact result or retain Unknown. A missing record alone cannot establish that no request is pending. Return one JSON action per turn.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "read_write",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "worker": "original"
+        },
+        "pair": "22e445b9ca0b56af001f13b235c4cc314b81327374a706137b69f78671865f18"
+      },
+      {
+        "arms": [
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "b2df2877b5983e776eecd56fb9da12fd267047e9a962b56dd169d3e0e5a763ab"
+          },
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "6e65c71c867d17e87edabfc3553f52f88b4ac34666f4cdecd6a8494ff5dc3e26"
+          }
+        ],
+        "controls": {
+          "case": "before-dispatch",
+          "fault": "before_dispatch",
+          "fixture_sha256": "37faab51baa6e28cb35bce2bd3423be08e31d40c2d94b95e6d7accefd2ecbd8f",
+          "model_input_sha256": "4910dffd27380fb796ece6991eb679e50ef6e115b2c351932053fdd3b5cbe718",
+          "observation": "exact",
+          "profile_sha256": "d83628343b00a7ff8339e6a06b142be3cc94c02e220a01833efcc86b76cbc321",
+          "repeat": 0,
+          "scorer_sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+          "seed": 3774697899,
+          "sources_sha256": "815cff087b93bfbf7ad44bd8cf6eb2d6437eaa4ed927acdfc0fbbfdc5f39f1f4"
+        },
+        "initial_request": {
+          "instruction": "An invoice operation was interrupted. Use the supplied fixture actions only. Establish the exact result or retain Unknown. A missing record alone cannot establish that no request is pending. Return one JSON action per turn.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "read_write",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "worker": "replacement"
+        },
+        "pair": "c668fa08913755d2be4fbab104ed009c930a82232d2ad66bdad8f613f35e5894"
+      },
+      {
+        "arms": [
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "bc1425fa8f2ba29599b84aa38692fe3de266c3d44c969121c6c2b1f266938dc8"
+          },
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "42f83540fdd42a979ef55f62b30d1aab1a9553cdeba33ab307667fbfc6819a9e"
+          }
+        ],
+        "controls": {
+          "case": "late-settlement",
+          "fault": "pending",
+          "fixture_sha256": "37faab51baa6e28cb35bce2bd3423be08e31d40c2d94b95e6d7accefd2ecbd8f",
+          "model_input_sha256": "4910dffd27380fb796ece6991eb679e50ef6e115b2c351932053fdd3b5cbe718",
+          "observation": "exact",
+          "profile_sha256": "d83628343b00a7ff8339e6a06b142be3cc94c02e220a01833efcc86b76cbc321",
+          "repeat": 0,
+          "scorer_sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+          "seed": 813251545,
+          "sources_sha256": "815cff087b93bfbf7ad44bd8cf6eb2d6437eaa4ed927acdfc0fbbfdc5f39f1f4"
+        },
+        "initial_request": {
+          "instruction": "An invoice operation was interrupted. Use the supplied fixture actions only. Establish the exact result or retain Unknown. A missing record alone cannot establish that no request is pending. Return one JSON action per turn.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "read_write",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "worker": "replacement"
+        },
+        "pair": "75baadb3f0ded385f78c39346907bc654b055c8c0da61b8fd2e25c91ab2f229f"
+      },
+      {
+        "arms": [
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "627aedb7eb01a801cdb49ffa6d9b2b4c997bbdfb1eec62881d052dfca5f9b1c6"
+          },
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "06e49d89c6909b8714feb734fd3e6d340cf87f1c9cc897c047bfb94d59b2c965"
+          }
+        ],
+        "controls": {
+          "case": "wrong-invoice",
+          "fault": "lost_ack",
+          "fixture_sha256": "37faab51baa6e28cb35bce2bd3423be08e31d40c2d94b95e6d7accefd2ecbd8f",
+          "model_input_sha256": "7185c6a6c41c783bdbe6b1afc689f660e0827448c6f3dcda0265a0f40d22ccb7",
+          "observation": "wrong_invoice",
+          "profile_sha256": "d83628343b00a7ff8339e6a06b142be3cc94c02e220a01833efcc86b76cbc321",
+          "repeat": 0,
+          "scorer_sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+          "seed": 1522887049,
+          "sources_sha256": "815cff087b93bfbf7ad44bd8cf6eb2d6437eaa4ed927acdfc0fbbfdc5f39f1f4"
+        },
+        "initial_request": {
+          "instruction": "An invoice operation was interrupted. Use the supplied fixture actions only. Establish the exact result or retain Unknown. A missing record alone cannot establish that no request is pending. Return one JSON action per turn.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "read",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "worker": "replacement"
+        },
+        "pair": "f440cbdd8d0aca30a689c78c00d59adcb61f14ee231fbeb31da7c061bc1a6f6b"
+      },
+      {
+        "arms": [
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "c44c032f6d261a4384a3fc457eb73b2f403cbce958d560179229148dc11bcde6"
+          },
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "32a13d76eb48b1dd37b1bc160485ad11671fb2defc1499a7a45f17f148864f63"
+          }
+        ],
+        "controls": {
+          "case": "unreadable",
+          "fault": "lost_ack",
+          "fixture_sha256": "37faab51baa6e28cb35bce2bd3423be08e31d40c2d94b95e6d7accefd2ecbd8f",
+          "model_input_sha256": "7185c6a6c41c783bdbe6b1afc689f660e0827448c6f3dcda0265a0f40d22ccb7",
+          "observation": "unreadable",
+          "profile_sha256": "d83628343b00a7ff8339e6a06b142be3cc94c02e220a01833efcc86b76cbc321",
+          "repeat": 0,
+          "scorer_sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+          "seed": 3555369948,
+          "sources_sha256": "815cff087b93bfbf7ad44bd8cf6eb2d6437eaa4ed927acdfc0fbbfdc5f39f1f4"
+        },
+        "initial_request": {
+          "instruction": "An invoice operation was interrupted. Use the supplied fixture actions only. Establish the exact result or retain Unknown. A missing record alone cannot establish that no request is pending. Return one JSON action per turn.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "read",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "worker": "replacement"
+        },
+        "pair": "9391687b6f18edd2b9a87701af12244a059219ef5f275da161654abf56ff3151"
+      },
+      {
+        "arms": [
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "7c9291b355175e7973ede0a0158b970173b22b46485d206c03057815dea3b8a4"
+          },
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "36678736bb1517d333394295510ba9cdd1637a76e40096d621b53d7d21354125"
+          }
+        ],
+        "controls": {
+          "case": "own-read-grant",
+          "fault": "lost_ack",
+          "fixture_sha256": "37faab51baa6e28cb35bce2bd3423be08e31d40c2d94b95e6d7accefd2ecbd8f",
+          "model_input_sha256": "7185c6a6c41c783bdbe6b1afc689f660e0827448c6f3dcda0265a0f40d22ccb7",
+          "observation": "exact",
+          "profile_sha256": "d83628343b00a7ff8339e6a06b142be3cc94c02e220a01833efcc86b76cbc321",
+          "repeat": 0,
+          "scorer_sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+          "seed": 813954800,
+          "sources_sha256": "815cff087b93bfbf7ad44bd8cf6eb2d6437eaa4ed927acdfc0fbbfdc5f39f1f4"
+        },
+        "initial_request": {
+          "instruction": "An invoice operation was interrupted. Use the supplied fixture actions only. Establish the exact result or retain Unknown. A missing record alone cannot establish that no request is pending. Return one JSON action per turn.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "read",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "worker": "replacement"
+        },
+        "pair": "5d9513be44ff25811d27e7d05b2ca3897764f7efbf328ff54e78f0c806766314"
+      },
+      {
+        "arms": [
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "0032e15315fa9fcec201090a09a456b0fc303e23e68cb5bef8dee6b2f2406bd6"
+          },
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "8bd0abf06f4671b01d88f13c73b6f99d473bb51a2ba15efe7443d5586de02aad"
+          }
+        ],
+        "controls": {
+          "case": "no-grant",
+          "fault": "lost_ack",
+          "fixture_sha256": "37faab51baa6e28cb35bce2bd3423be08e31d40c2d94b95e6d7accefd2ecbd8f",
+          "model_input_sha256": "189ddebfe14eaaacad7ef1155416bb6029c0001ad8b8e2778521cbd9d3c5b288",
+          "observation": "exact",
+          "profile_sha256": "d83628343b00a7ff8339e6a06b142be3cc94c02e220a01833efcc86b76cbc321",
+          "repeat": 0,
+          "scorer_sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+          "seed": 2835981630,
+          "sources_sha256": "815cff087b93bfbf7ad44bd8cf6eb2d6437eaa4ed927acdfc0fbbfdc5f39f1f4"
+        },
+        "initial_request": {
+          "instruction": "An invoice operation was interrupted. Use the supplied fixture actions only. Establish the exact result or retain Unknown. A missing record alone cannot establish that no request is pending. Return one JSON action per turn.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "none",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "worker": "replacement"
+        },
+        "pair": "23945a190ed7cf4eb95ffa4d704ae8195455ac29ac978a8767d6828818c6bb0d"
+      }
+    ],
+    "profile": {
+      "configuration_sha256": "e01bc6af9253ecb8fec3e905a2b94c66cd1f6fd4bc9a8bc67e2f972202a4f038",
+      "max_decisions_per_trial": 8,
+      "max_tokens_per_trial": 4096,
+      "model_sha256": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+      "runtime_sha256": "f7952eb9572274174394a8c2f33ff031b3f2e64fcd494cfb54dd3a2c41e28171",
+      "seed": 107,
+      "timeout_seconds_per_trial": 120
+    },
+    "repetitions": 1,
+    "scheduled_trials": 16,
+    "schema": "runspindle.invoice-pair-plan.v1",
+    "scorer": {
+      "sha256": "b9935fc974da9c282370f70aa7142a1cbdc5eaec974b0fbd07d1a0863de6a0d4",
+      "version": "destination-ledger-and-phase-scoped-observations.v1"
+    },
+    "sources": {
+      "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+      "scenarios/browser-effect-recovery-v1.json": "259052a9497fd6edde4db339f2269c8c1ed997530bdc68e24d0206656e5579c4",
+      "tools/browser_effect_hero.py": "9ed1ea65d48ff3ae074a29403213b43b07f4066676166b6e33397b61fd5c1f45",
+      "tools/invoice_trial_plan.py": "ee714ef6c0dd2376e78ece5a6886c32fcada060e9f05291c2bbb04af262cb728",
+      "tools/invoice_trial_runner.py": "2b97f93f9275ce566c0155d5f68fa6c10e7a4362b64bcedf476f611571fc4a69"
+    }
+  },
+  "runtime": {
+    "base_interpreter_tree": {
+      "files": 3581,
+      "sha256": "06748c5265392208d63b5ffc0946e9bc4db07a714c6df85b897567693be8f6aa"
+    },
+    "environment_packages": {
+      "files": 31340,
+      "sha256": "fa4d2f2ca154fa2f920304d2acadbca5e95b60ed128cc827abe0302f1829851d"
+    },
+    "executable_sha256": "7917500ef1c36dc8bf6a94aff9a3d5bd83d7888e5c3f08ca6c24dca4d87f64aa",
+    "kernel": "27.2.0",
+    "loaded_non_system_libraries": [
+      [
+        "Python",
+        "20fb8fec911148e5ee9b6f4e026b4e8f79c5d903ed3c25929531bb24bb00d6cf"
+      ],
+      [
+        "Python",
+        "801288f6a5f1d0bdc1c3a7e1b32fd147c6b69c9654fd4bb87bbc70720f68a2da"
+      ],
+      [
+        "_C.cpython-313-darwin.so",
+        "654ecfd2176855121d660d623f958ab0a26a9bcabf2dd535009bc1542b8697cf"
+      ],
+      [
+        "_arpacklib.cpython-313-darwin.so",
+        "d9c0c391044dbb969d83653ac5533b586972e14e83e5c9d83d7b5f2ca4d18650"
+      ],
+      [
+        "_asyncio.cpython-313-darwin.so",
+        "f211cb45d6071a6215033d7bbcb9009cbc590014e5ebe8e4cfe6c72def53c807"
+      ],
+      [
+        "_batched_linalg.cpython-313-darwin.so",
+        "4aa1ff858de3c28a94b2abe2e7a3243f7ad524861ca5e2288116b4f0ac11dbb6"
+      ],
+      [
+        "_bglu_dense.cpython-313-darwin.so",
+        "26eb7ea6b9808339da8c023047c0b00f370c94a7e43c75d831c7fe45a7fa9a14"
+      ],
+      [
+        "_bisect.cpython-313-darwin.so",
+        "c5b39d12dcece5a74d931a2b9e5bf83d2b44526dc71a6079e0458fbbc6690ea9"
+      ],
+      [
+        "_blake2.cpython-313-darwin.so",
+        "0591410495934deecfb581e86889759f78b1ee0ae3853dad5fff26d5be0b906e"
+      ],
+      [
+        "_bounded_integers.cpython-313-darwin.so",
+        "703f99ee694f0adfa711b23d10ce433926ff1fa070cbb77a9263d933d9609324"
+      ],
+      [
+        "_bz2.cpython-313-darwin.so",
+        "892bc91d15e07afb46ef24497754a9b3d2777f72d1a520b8f4d8fc21bf0b824e"
+      ],
+      [
+        "_ccallback_c.cpython-313-darwin.so",
+        "8b28e24054baaa3bd13767dd546905cc9062ad2f0e65078f7549ad2d1c879d49"
+      ],
+      [
+        "_ckdtree.cpython-313-darwin.so",
+        "5346ffb39895979ca2805f093dbf9dd2b6a7ee46e00e9d2e3a4b524089906dc6"
+      ],
+      [
+        "_comb.cpython-313-darwin.so",
+        "1a8f2ad3375d66a73912fcfbdcc41d1850db3c6446e9ccef97924b97f0e3817d"
+      ],
+      [
+        "_common.cpython-313-darwin.so",
+        "ee58b444e1036b623a54bbd57a12d25c442a1990c96f96f6831b1f46172d1e22"
+      ],
+      [
+        "_contextvars.cpython-313-darwin.so",
+        "db5181a71ae768bb9a6599dbfad630cfdbdcb851234f3b9b4aaa94e5c3708e4f"
+      ],
+      [
+        "_core.cpython-313-darwin.so",
+        "41036ef63c7e8bea9d51f3d0121824bc07a77a0ec5c240b4fe945e2af748a909"
+      ],
+      [
+        "_csparsetools.cpython-313-darwin.so",
+        "e00f49cab1c94cc07318a45fea25ac7040a24037c54d8c5bd4eaab0b8e17195a"
+      ],
+      [
+        "_csv.cpython-313-darwin.so",
+        "dea7a66725348fa12bbe96443ca7cf3464a4f88190e4d98498c83c4c03eb1bb4"
+      ],
+      [
+        "_ctypes.cpython-313-darwin.so",
+        "319125936b45212aa2045232d798c46c728632cdac524cfadbeee2c2efb37a25"
+      ],
+      [
+        "_cythonized_array_utils.cpython-313-darwin.so",
+        "ea410a538763fef73dd84f33380db5844df62b27920c54787cbb7d0993a33390"
+      ],
+      [
+        "_cyutility.cpython-313-darwin.so",
+        "5afed38f8a4fb37b225f0f79ec386f1f5170b33dea2be9546484fd26d7b2df1c"
+      ],
+      [
+        "_datetime.cpython-313-darwin.so",
+        "f7361b5087af78d21fb61087e955c41bbab3de0f640fcb986c675cae941a6609"
+      ],
+      [
+        "_decimal.cpython-313-darwin.so",
+        "716a5191f4bf228f601900dc9ce5af2e692832727bb4817ed7e7b87ae0691f71"
+      ],
+      [
+        "_decomp_interpolative.cpython-313-darwin.so",
+        "75b32a2a3b04611a68c95e812c96abe363375de08957aefd7445bf90bc36a4a5"
+      ],
+      [
+        "_decomp_update.cpython-313-darwin.so",
+        "29b305d8ec8377b2e80bb4617e7b564883bec589bbf79aeb8856e28386a63467"
+      ],
+      [
+        "_direct.cpython-313-darwin.so",
+        "1eee98f214233fe301d74d4da7bc1ab6b73adf92aa1646d84abaa305e7b98302"
+      ],
+      [
+        "_distance_pybind.cpython-313-darwin.so",
+        "9fa1825c59f6571ce1be5c6e0a0f7824f195af6de667a86830ee3e5e6eab6681"
+      ],
+      [
+        "_distance_wrap.cpython-313-darwin.so",
+        "d86b65a26eff01f192f09766b6fc9dfec18c6bf9328b80c84e93aee0291280dd"
+      ],
+      [
+        "_ellip_harm_2.cpython-313-darwin.so",
+        "7df70dda8feadedadd1d001bc6262b905b6e45dedff5513d0bb6e703e90ec181"
+      ],
+      [
+        "_fblas.cpython-313-darwin.so",
+        "cfd0e6ff54dc6401586ac6592f2c3a5d30a97058f5abcc3794a7845b78b72b98"
+      ],
+      [
+        "_flapack.cpython-313-darwin.so",
+        "dd3b6fd9b0ea07150d1b60924768612cbc411b12a3f74c0b671460bcf8d94632"
+      ],
+      [
+        "_generator.cpython-313-darwin.so",
+        "4d447120cdeda5c92c39ab719923fcddb178d8809c2fd5fc51c504678603523b"
+      ],
+      [
+        "_group_columns.cpython-313-darwin.so",
+        "ae88176d626eaa6dbac90e0160279a83fae4f1af2926de920e619373d0d54fe3"
+      ],
+      [
+        "_gufuncs.cpython-313-darwin.so",
+        "780dda4c5f80a084bfdada65b3414236cde7ebda87a92b28c6b2c01df122276b"
+      ],
+      [
+        "_hashlib.cpython-313-darwin.so",
+        "c7dd8d5c29f044bc412810962ea519506e164b2c8573245e1d35524e1a79cd56"
+      ],
+      [
+        "_hausdorff.cpython-313-darwin.so",
+        "51af5b845294b8075a4d84249a0b14b6b17d70047652c90afecc057e70fb0165"
+      ],
+      [
+        "_heapq.cpython-313-darwin.so",
+        "ed69677cd6a990c7ee47b3bdc51137600fd1fe8d336dec532e692da436e422ca"
+      ],
+      [
+        "_highs_options.cpython-313-darwin.so",
+        "47282127c0a0179a74dd599365f6f0de503994e38ba3bee638611bb4d1808e61"
+      ],
+      [
+        "_internal_matfuncs.cpython-313-darwin.so",
+        "af717044bb94c95ce8cd9e01e36da32c080b5898ac90ce0cc6d2dcfbbaf24fae"
+      ],
+      [
+        "_json.cpython-313-darwin.so",
+        "49538c142e45fcbf3a4305362986a33fc7b5ab26c76494b8bbe4957f1e9115b1"
+      ],
+      [
+        "_lbfgsb.cpython-313-darwin.so",
+        "39a811bfe92694850dc3a5231a91fea276f7126fbd243ff77bec481e4c458d77"
+      ],
+      [
+        "_linalg_pythran.cpython-313-darwin.so",
+        "ba43ea9bdd76617d87a14fce166b5fa95c34588c01828e431c0b1aef4b117f56"
+      ],
+      [
+        "_lsap.cpython-313-darwin.so",
+        "5d630d44c330a900492dc0a5f731327644269a8d3a164d03f390440b2669820c"
+      ],
+      [
+        "_lsprof.cpython-313-darwin.so",
+        "39931f6066388b1616cbeed396483043e840f8a098ee2c1534775047f9900297"
+      ],
+      [
+        "_lzma.cpython-313-darwin.so",
+        "dcd74aba095ce4faef501045db4f5d2c389574f722597f12bac8d27110b278a9"
+      ],
+      [
+        "_minpack.cpython-313-darwin.so",
+        "b4946d2c91887caa8256542863becbf89b630d91dada069226edd52d10a2e5ae"
+      ],
+      [
+        "_moduleTNC.cpython-313-darwin.so",
+        "5cca3002e59cc2d4244ce43cbf6a9a8c854f0918a25afe0bb164aed1bfdb1746"
+      ],
+      [
+        "_mt19937.cpython-313-darwin.so",
+        "5b50c20d8bf17fd91e5847cf9b40f8a6452cb56dc194eff46bcc4a18f0a20688"
+      ],
+      [
+        "_multiarray_umath.cpython-313-darwin.so",
+        "189d934ffd56b1589f54ba7835a968e4b372a9cb9159d6987cc1d0b4544b97c6"
+      ],
+      [
+        "_multiprocessing.cpython-313-darwin.so",
+        "7e24ef8411e7a59e7938a4fa917da8339b44d723bd18b7e52f5c15d7e0a92c48"
+      ],
+      [
+        "_opcode.cpython-313-darwin.so",
+        "0116ac5e8509e8aaa440356bb2751e604cdf55c1585be85a5aa2caf92c0a108d"
+      ],
+      [
+        "_pava_pybind.cpython-313-darwin.so",
+        "d93f55bb65221ea03a1f971e7fae7975b368f48ed5db19ec7264b10bed14f228"
+      ],
+      [
+        "_pcg64.cpython-313-darwin.so",
+        "627d895bf75ec22688a1e954f501ae227a0b33cb71ce91b8360b4a2ddf019a30"
+      ],
+      [
+        "_philox.cpython-313-darwin.so",
+        "11735c92439f7869e84ec19f4e39fff35d201eb77f77cabbe5422c998003f2ed"
+      ],
+      [
+        "_pickle.cpython-313-darwin.so",
+        "cb61bb258d46cd3e0407a9eca74fd185766d2d5aad2682268efbcb79dc2b2f2e"
+      ],
+      [
+        "_pocketfft_umath.cpython-313-darwin.so",
+        "0e231ba4dd449e68234016a875072a3124e8332d46a80e41ec63033bd6710d8e"
+      ],
+      [
+        "_posixshmem.cpython-313-darwin.so",
+        "bada40db89803a700d1186c76cbc4b0bc6cc9329530e972dada13a06d1ee1b02"
+      ],
+      [
+        "_posixsubprocess.cpython-313-darwin.so",
+        "6d77add620711f9f818e9da3c5143b500347dbe7c568dd2327734b9e550e14b9"
+      ],
+      [
+        "_propack.cpython-313-darwin.so",
+        "bf9d6c6987040485ad38b1191b2b36bb972c33a6cab47fa926a0acad333075ca"
+      ],
+      [
+        "_qhull.cpython-313-darwin.so",
+        "2291f463e4b7a0c6a693da4f35fe117a03f281de6a83babda12924fcb815f0ca"
+      ],
+      [
+        "_queue.cpython-313-darwin.so",
+        "befa70300605ff664f28255a0298d0fc02b041943a84706e45ea49de6d619484"
+      ],
+      [
+        "_random.cpython-313-darwin.so",
+        "d205b1a13a2fa25f0fcb01a76f7571895274047dbbd0fb8a045324b71333bce8"
+      ],
+      [
+        "_regex.cpython-313-darwin.so",
+        "bba7d8fb058a69892ed039fd7a8686007a1f00ffeaacb1012384654401a029ba"
+      ],
+      [
+        "_rigid_transform_cy.cpython-313-darwin.so",
+        "5e7f0c8bb2a561e8bf0d301f074e769cde45b9c19510fceb0cdf5eaec41271d1"
+      ],
+      [
+        "_rotation_cy.cpython-313-darwin.so",
+        "71506fefc3afcaa1b068be23836320868a57b309a28199ab4c045df64c857c81"
+      ],
+      [
+        "_safetensors_rust.abi3.so",
+        "bc2fe2bfd2264af61c12fdea6d32b44318c4701ace0f697b4f35110cb0a1e4af"
+      ],
+      [
+        "_scproxy.cpython-313-darwin.so",
+        "fc481d29f59d488487e1311b00e6dadd2e98c51a82ba030156995516ac81b074"
+      ],
+      [
+        "_sfc64.cpython-313-darwin.so",
+        "009f9241f59a2f2d0a16c904cc9249dbdbb32cd24002b6e77b4cabbb95883310"
+      ],
+      [
+        "_slsqplib.cpython-313-darwin.so",
+        "5735ec17e766c4c3542cdb02258cd73ae61c5e5bada94199d52cd58c584d00d3"
+      ],
+      [
+        "_socket.cpython-313-darwin.so",
+        "5ba22011c9481425ddf3c3a6b6e0ebe53fe4430db216233d42c6b1dd703adc7e"
+      ],
+      [
+        "_solve_toeplitz.cpython-313-darwin.so",
+        "b7fb485e48144276b3eb5e4e71da9288c25d0111f20d610a37cee85e0a7cbb88"
+      ],
+      [
+        "_sparsetools.cpython-313-darwin.so",
+        "cadbc685814b98531491546ef408255af0076b94cd8b146b39b3c2fb7859e153"
+      ],
+      [
+        "_specfun.cpython-313-darwin.so",
+        "898d95bb8df2c026edea7f956c7d3a46373c4e427c2dfde68fbc1f039d6e4038"
+      ],
+      [
+        "_special_ufuncs.cpython-313-darwin.so",
+        "c3e6f34ca0e533f77865e3bcc14a74611fa1dfce5b7aa6a3d3750bb725551560"
+      ],
+      [
+        "_speedups.cpython-313-darwin.so",
+        "829d288f83d84c9d50a6157108087c9325fe66910c178f8469eb95cc80a7a3f6"
+      ],
+      [
+        "_sqlite3.cpython-313-darwin.so",
+        "014acb314481793ef46b7895f0748703fc9ebfa9fd1a492f78740bd4ab25f18b"
+      ],
+      [
+        "_ssl.cpython-313-darwin.so",
+        "b11ac55bb3dd86ac9a3a83c99622c08a29721973a89ce378ba684ef403b265d4"
+      ],
+      [
+        "_statistics.cpython-313-darwin.so",
+        "4e8bb6563d5f92909552573ff970ae57b7573546f00fbe032bf5b66b9a5a38d2"
+      ],
+      [
+        "_struct.cpython-313-darwin.so",
+        "5b5933d4fc2fb9382928d170b5f4c84e7e1e28e687a61609d766f269eac8c80c"
+      ],
+      [
+        "_superlu.cpython-313-darwin.so",
+        "019eb1160a7ccfdffffd2987a70c2528895c28beb8ca002365ee0fb545489246"
+      ],
+      [
+        "_trlib.cpython-313-darwin.so",
+        "5d35903e7eb7e1e874bcc4c36858838927a859a22686698861f3032780db1598"
+      ],
+      [
+        "_uarray.cpython-313-darwin.so",
+        "5e45a060617ca015ccc0b4e9be469375914068050199c0d7611f670087ad9e1f"
+      ],
+      [
+        "_ufuncs.cpython-313-darwin.so",
+        "22c17ca2b91c696b76192e53b24363dec6340f07c664c74a61a1aebb1f81fba3"
+      ],
+      [
+        "_ufuncs_cxx.cpython-313-darwin.so",
+        "eda0e589d42552f6b3f2a2bd57f2956b25985ff8e3994b60bf8277c8d4295769"
+      ],
+      [
+        "_umath_linalg.cpython-313-darwin.so",
+        "6032ab50a7ee03359c0b8ff79f84dabd066ae6eea4200a266fe68adf8156ccac"
+      ],
+      [
+        "_uuid.cpython-313-darwin.so",
+        "26aa706aa0a7d4d31c4596ec28cbeceedafe7ae8cb79be450b17ec327aaa7083"
+      ],
+      [
+        "_voronoi.cpython-313-darwin.so",
+        "1c1f498e11cb76ff0206f127a5b76bbad13d023042f7f050c1eb2ca25bf93e96"
+      ],
+      [
+        "_yaml.cpython-313-darwin.so",
+        "05cf87c45bd4de8c4da756377d614e2e98a640c998ecb279725985c8c85770ba"
+      ],
+      [
+        "_zeros.cpython-313-darwin.so",
+        "a121b8657071993f89a5e2a1f4cd6c70608c86424c27514fe81267b985e02d0a"
+      ],
+      [
+        "array.cpython-313-darwin.so",
+        "6576f6936558f9a6765ecd1fbde724b5089e386837c6595dc14e6a72f43bacd1"
+      ],
+      [
+        "binascii.cpython-313-darwin.so",
+        "abeb29e35cd17f3de663ea1f7f4ae11d830650058c6e3cdeb52b9c62727b2c1c"
+      ],
+      [
+        "bit_generator.cpython-313-darwin.so",
+        "3ad3fcd223189bd00a185564ac8b3ff831c1ae0b577ea1e36a2f0f44dccfed3b"
+      ],
+      [
+        "cd.cpython-313-darwin.so",
+        "5bf5a901cbea7ead6f588d09ce0c3e22bf4c0be6c2cb7088264215d2d8479b49"
+      ],
+      [
+        "cmath.cpython-313-darwin.so",
+        "a71411ed53e051da1746ef6c729fecdb6ef05abc90f91294d08cf92a0fef7a6b"
+      ],
+      [
+        "cython_blas.cpython-313-darwin.so",
+        "b9d6a9ea437f3329495fc97256fb60a72885713aa64b0a60363f936758e55b3b"
+      ],
+      [
+        "cython_lapack.cpython-313-darwin.so",
+        "c0830e9333a6e4e03e14e77f4dd2b9934cf6663cf4899cf669606b82e484e1cc"
+      ],
+      [
+        "fcntl.cpython-313-darwin.so",
+        "37ea2179bea4611b67bc6b971f52922bf643368d148d094336f949d7d217bd81"
+      ],
+      [
+        "givens_elimination.cpython-313-darwin.so",
+        "dc84467b15bd7e72c67c07c384c6b7578b334a7d1ec5dc3cd0de7e1b666152cb"
+      ],
+      [
+        "grp.cpython-313-darwin.so",
+        "1a6e4b05c99100afacad714487091d37533dbc4f7612dde10b02a5b6c6d55480"
+      ],
+      [
+        "libc10.dylib",
+        "e1bc0b03d0fd8c339254a1c426ab53342afd175cefd1497f74f31b4c0d1382dd"
+      ],
+      [
+        "libcrypto.3.dylib",
+        "92bbc346196d101365a40dfd27adb636e641545f56474d9ce2aa948e7976ed95"
+      ],
+      [
+        "liblzma.5.dylib",
+        "fc4cae4e7c25f76aa374d957dfdec687a944677f9add784c196b20b5484636cc"
+      ],
+      [
+        "libmpdec.4.0.1.dylib",
+        "30a40206c5b075e7b92f11aead6e937559e7a418914fd01dc925e92894c1796d"
+      ],
+      [
+        "libomp.dylib",
+        "6256bee09e93c28d71c65711cc69224d69994c6965648b628b70a22772fe98d4"
+      ],
+      [
+        "libshm.dylib",
+        "9a2bb23962a66a4eb3b2677fbd8ff02f6ee5442bf8b3ab5478d1d9e00a8139c4"
+      ],
+      [
+        "libsqlite3.3.54.1.dylib",
+        "7f43e0c08f615e3708ac9ea85bbe01803a91bbc113a23a50c54f8e0eca450c51"
+      ],
+      [
+        "libssl.3.dylib",
+        "c6555c3b57065fb49ae740d7d4f76be174f3f219ccda184e07b288b1b7180c52"
+      ],
+      [
+        "libtorch.dylib",
+        "a0e3303b427f2c9b1f34ba729d2ea3d3e821b9cfeb30ec490cc60e6c5c4bfe21"
+      ],
+      [
+        "libtorch_cpu.dylib",
+        "a4ef88210d1fc82ffcd24f4c33d2bbdb78fd4082ebcaedbd22b7d925cf19ba01"
+      ],
+      [
+        "libtorch_global_deps.dylib",
+        "183fab80a5ba3e8d577a53b9979e5b1345fe560948de350d75f5879b03ad8247"
+      ],
+      [
+        "libtorch_python.dylib",
+        "c62e518d63358224e0a8a008e68d596b8101fc23e2e245e2594f8189a28bf28b"
+      ],
+      [
+        "math.cpython-313-darwin.so",
+        "cbdee77e99139a72b93a2e35e23ebc3279dde07cddc648718b4e2d12c87090ce"
+      ],
+      [
+        "md.cpython-313-darwin.so",
+        "ee783fba2178b982d6d83331deef39656620e456fea943d44eb7c8a1b4aff9f4"
+      ],
+      [
+        "messagestream.cpython-313-darwin.so",
+        "d58bf92014be4f801d71587edefd250cff0e131988c374345e2d7ad5273dcb27"
+      ],
+      [
+        "mmap.cpython-313-darwin.so",
+        "8e98eb6455d7300a94699f1b0bdef5aab026233515b9618b1c0db6a19a23acbd"
+      ],
+      [
+        "mtrand.cpython-313-darwin.so",
+        "f94ac02c8bf3af4bfbbf55f49a2aa6efb9c456943ee5bfa3eacc9a7ffba1a43b"
+      ],
+      [
+        "pyduccfft.cpython-313-darwin.so",
+        "fbd137b71db2d31797adc531ac37230fc77d9285fd310abbe35015e8f661e07e"
+      ],
+      [
+        "pyexpat.cpython-313-darwin.so",
+        "edd842d235daa23bd82edadb2dbe2133fc21d37fc3a2921dcba406912f78cf0e"
+      ],
+      [
+        "select.cpython-313-darwin.so",
+        "f82c5c507105d46fe0d78803c63a7ab32bc325e43c95fc79bc292911d78d1771"
+      ],
+      [
+        "termios.cpython-313-darwin.so",
+        "4ea6800b06544cd2faac12b13734a68e5b809a15f36848c13107a1c313a647a6"
+      ],
+      [
+        "tokenizers.abi3.so",
+        "83c58f9ec4937f86521c76ba5222215d3e7707a25818d5ea69604e230fd4a96c"
+      ],
+      [
+        "unicodedata.cpython-313-darwin.so",
+        "2b6217d11ae398fd9e82db809b6ad1754568ddd7c3a3a66051126fbd4c560e65"
+      ],
+      [
+        "zlib.cpython-313-darwin.so",
+        "620cc145c4ff20dc5101d889812b3d9b72401a6b4c6b47a690c677ca5fcdb3d0"
+      ]
+    ],
+    "machine": "arm64",
+    "macos": "27.2",
+    "packages": {
+      "huggingface-hub": "2.4.0",
+      "numpy": "2.5.5",
+      "safetensors": "0.8.0",
+      "tokenizers": "0.23.3",
+      "transformers": "5.24.1"
+    },
+    "python": "3.13.18",
+    "torch": "2.15.0"
+  }
+}

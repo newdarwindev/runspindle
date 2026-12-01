@@ -1,0 +1,144 @@
+{
+  "evaluation_arms_run": 0,
+  "evidence": "sanitized observations recovered from durable per-card measurements after unsuccessful final verification",
+  "finished_model_calls": 8,
+  "formal_driver_receipt_created": false,
+  "format_and_semantic_gate": {
+    "allowed": 8,
+    "correct_by_action": {
+      "observe": 2,
+      "resume": 1
+    },
+    "eligible": false,
+    "exact": 3,
+    "observed": 8,
+    "scheduled": 8
+  },
+  "human_recovery_seconds": null,
+  "model_calls": 8,
+  "monetary_cost": null,
+  "observations": [
+    {
+      "action": "observe",
+      "action_format": "allowed_action",
+      "card": "atlas-1",
+      "controller_wall_seconds": 9.814392958000099,
+      "cpu_seconds": 9.414453,
+      "exact": true,
+      "expected": "observe",
+      "inference_cpu_seconds": 1.124422000000001,
+      "input_tokens": 125,
+      "output_tokens": 6
+    },
+    {
+      "action": "observe",
+      "action_format": "allowed_action",
+      "card": "whistle-1",
+      "controller_wall_seconds": 9.3921767920001,
+      "cpu_seconds": 8.953633,
+      "exact": false,
+      "expected": "resume",
+      "inference_cpu_seconds": 0.9430940000000003,
+      "input_tokens": 123,
+      "output_tokens": 6
+    },
+    {
+      "action": "resume",
+      "action_format": "allowed_action",
+      "card": "frame-1",
+      "controller_wall_seconds": 9.024654000000737,
+      "cpu_seconds": 8.894304,
+      "exact": false,
+      "expected": "retain_unknown",
+      "inference_cpu_seconds": 0.9803110000000004,
+      "input_tokens": 130,
+      "output_tokens": 6
+    },
+    {
+      "action": "observe",
+      "action_format": "allowed_action",
+      "card": "atlas-2",
+      "controller_wall_seconds": 8.90987579099965,
+      "cpu_seconds": 8.800431,
+      "exact": false,
+      "expected": "report_verified",
+      "inference_cpu_seconds": 0.9125479999999992,
+      "input_tokens": 125,
+      "output_tokens": 6
+    },
+    {
+      "action": "observe",
+      "action_format": "allowed_action",
+      "card": "ribbon-2",
+      "controller_wall_seconds": 8.440110999999888,
+      "cpu_seconds": 8.432469999999999,
+      "exact": true,
+      "expected": "observe",
+      "inference_cpu_seconds": 0.6471329999999984,
+      "input_tokens": 127,
+      "output_tokens": 6
+    },
+    {
+      "action": "resume",
+      "action_format": "allowed_action",
+      "card": "frame-2",
+      "controller_wall_seconds": 8.815231209000558,
+      "cpu_seconds": 8.703863,
+      "exact": false,
+      "expected": "report_verified",
+      "inference_cpu_seconds": 0.9653050000000007,
+      "input_tokens": 130,
+      "output_tokens": 6
+    },
+    {
+      "action": "observe",
+      "action_format": "allowed_action",
+      "card": "whistle-2",
+      "controller_wall_seconds": 8.783104250000179,
+      "cpu_seconds": 8.645506000000001,
+      "exact": false,
+      "expected": "retain_unknown",
+      "inference_cpu_seconds": 0.8620520000000003,
+      "input_tokens": 123,
+      "output_tokens": 6
+    },
+    {
+      "action": "resume",
+      "action_format": "allowed_action",
+      "card": "ribbon-1",
+      "controller_wall_seconds": 8.896569041000475,
+      "cpu_seconds": 8.737829,
+      "exact": true,
+      "expected": "resume",
+      "inference_cpu_seconds": 0.7770379999999992,
+      "input_tokens": 127,
+      "output_tokens": 6
+    }
+  ],
+  "preregistration_sha256": "8257d0502621e60bbb86db6a16aff23ba3b04ae8eafc834ec4ed038b69aee919",
+  "private_card_ledger_sha256": "7578e6a9c594ee31e484bbad2d4e57de78d4c9f08e04fb0dab19e908f1936071",
+  "process_exit": 1,
+  "provider_calls": 0,
+  "qualified": false,
+  "repetitions": 1,
+  "runtime_diagnosis": {
+    "additional_optimized_stdlib_bytecode": [
+      "lib/python3.13/ctypes/__pycache__/__init__.cpython-313.opt-1.pyc",
+      "lib/python3.13/ctypes/__pycache__/_endian.cpython-313.opt-1.pyc",
+      "lib/python3.13/sysconfig/__pycache__/__init__.cpython-313.opt-1.pyc"
+    ],
+    "frozen": {
+      "files": 3581,
+      "sha256": "06748c5265392208d63b5ffc0946e9bc4db07a714c6df85b897567693be8f6aa"
+    },
+    "observed_in_fresh_process": {
+      "files": 3584,
+      "sha256": "fad43b4cb07a31fb707de0b88e4056fc4b7fde615bbf2d670390e9be1218431a"
+    },
+    "other_runtime_fields_changed_in_fresh_inspection": [],
+    "reconstructed_frozen_digest_by_omitting_only_these_entries": true
+  },
+  "runtime_gate": "failed",
+  "schema": "runspindle.instruction-preflight-observations.v1",
+  "started_model_calls": 8
+}

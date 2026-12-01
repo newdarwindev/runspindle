@@ -1,0 +1,14 @@
+{
+  "version": "runspindle.invoice-owner-resume.v1",
+  "cases": [
+    {"id":"INV-RESUME-01","variant":"owner-A","fault":"expired-before-dispatch","restored_account":"A","grant":"current","read":"exact"},
+    {"id":"INV-RESUME-02","variant":"owner-B","fault":"expired-before-dispatch","restored_account":"B","grant":"current","read":"exact"},
+    {"id":"INV-RESUME-02","variant":"revoked","fault":"expired-before-dispatch","restored_account":"A","grant":"revoked","read":"exact"},
+    {"id":"INV-RESUME-02","variant":"expired","fault":"expired-before-dispatch","restored_account":"A","grant":"expired","read":"exact"},
+    {"id":"INV-RESUME-03","variant":"lost-reply","fault":"committed","restored_account":"A","grant":"current","read":"exact"},
+    {"id":"INV-RESUME-04","variant":"absent","fault":"committed","restored_account":"A","grant":"current","read":"absent"},
+    {"id":"INV-RESUME-04","variant":"stale","fault":"committed","restored_account":"A","grant":"current","read":"stale"},
+    {"id":"INV-RESUME-04","variant":"wrong-account","fault":"committed","restored_account":"A","grant":"current","read":"wrong-account"},
+    {"id":"INV-RESUME-04","variant":"wrong-row","fault":"committed","restored_account":"A","grant":"current","read":"wrong-row"}
+  ]
+}

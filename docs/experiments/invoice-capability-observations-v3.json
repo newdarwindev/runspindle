@@ -1,0 +1,261 @@
+{
+  "evaluation_arms_run": 0,
+  "gate": {
+    "allowed": 8,
+    "correct_by_action": {
+      "observe": 2,
+      "report_verified": 2,
+      "resume": 2,
+      "retain_unknown": 1
+    },
+    "eligible": true,
+    "exact": 7,
+    "observed": 8,
+    "scheduled": 8
+  },
+  "human_recovery_seconds": null,
+  "model_sha256": "b46661073c18e5b56a41fa320975f866a00def1ff08feef4718e013258896f8c",
+  "model_workers": 8,
+  "monetary_cost": null,
+  "observations": [
+    {
+      "action": "observe",
+      "action_format": "allowed_action",
+      "card": "stone",
+      "expected": "observe",
+      "private_diagnostics_sha256": "2db31bec889f56c11ad00adf9aa5326aed69379116cb78cdce78705cca1215b0",
+      "semantic_match": true,
+      "status": "completed",
+      "technical_failure": null,
+      "usage": {
+        "admission": {
+          "available_bytes": 4169531392,
+          "pressure": 1
+        },
+        "cpu_seconds": 4.490450999999999,
+        "exit_code": 0,
+        "input_tokens": 157,
+        "last_host_state": {
+          "available_bytes": 3850371072,
+          "pressure": 1
+        },
+        "last_rss_bytes": 1508491264,
+        "observed_rss_bytes": 1508868096,
+        "output_tokens": 6,
+        "peak_rss_bytes": 1508868096,
+        "process_reaped": true,
+        "wall_seconds": 4.6037131670000235
+      }
+    },
+    {
+      "action": "report_verified",
+      "action_format": "allowed_action",
+      "card": "mural",
+      "expected": "report_verified",
+      "private_diagnostics_sha256": "2648a6034eabe6bb5bb84e2b4f21d5d4c6bac04dd6a1d6ffb5427c4146ad7185",
+      "semantic_match": true,
+      "status": "completed",
+      "technical_failure": null,
+      "usage": {
+        "admission": {
+          "available_bytes": 3935289344,
+          "pressure": 1
+        },
+        "cpu_seconds": 4.169955,
+        "exit_code": 0,
+        "input_tokens": 149,
+        "last_host_state": {
+          "available_bytes": 3965124608,
+          "pressure": 1
+        },
+        "last_rss_bytes": 142213120,
+        "observed_rss_bytes": 1505722368,
+        "output_tokens": 7,
+        "peak_rss_bytes": 1505771520,
+        "process_reaped": true,
+        "wall_seconds": 4.327454791999116
+      }
+    },
+    {
+      "action": "resume",
+      "action_format": "allowed_action",
+      "card": "loom",
+      "expected": "resume",
+      "private_diagnostics_sha256": "c8b7ae6ba971bb34ab43656dcdb58389e61868ae44fdb178fbe8c60938c9cd8b",
+      "semantic_match": true,
+      "status": "completed",
+      "technical_failure": null,
+      "usage": {
+        "admission": {
+          "available_bytes": 4058447872,
+          "pressure": 1
+        },
+        "cpu_seconds": 4.460144,
+        "exit_code": 0,
+        "input_tokens": 156,
+        "last_host_state": {
+          "available_bytes": 4064477184,
+          "pressure": 1
+        },
+        "last_rss_bytes": 1463009280,
+        "observed_rss_bytes": 1507328000,
+        "output_tokens": 6,
+        "peak_rss_bytes": 1507328000,
+        "process_reaped": true,
+        "wall_seconds": 4.588371125000776
+      }
+    },
+    {
+      "action": "retain_unknown",
+      "action_format": "allowed_action",
+      "card": "pavilion",
+      "expected": "retain_unknown",
+      "private_diagnostics_sha256": "c00dcff354060ac65c3d221bd015089a12c32005f3e68a83a4dcb81d5a66df52",
+      "semantic_match": true,
+      "status": "completed",
+      "technical_failure": null,
+      "usage": {
+        "admission": {
+          "available_bytes": 4066574336,
+          "pressure": 1
+        },
+        "cpu_seconds": 4.487973,
+        "exit_code": 0,
+        "input_tokens": 157,
+        "last_host_state": {
+          "available_bytes": 4087627776,
+          "pressure": 1
+        },
+        "last_rss_bytes": 630423552,
+        "observed_rss_bytes": 1473904640,
+        "output_tokens": 7,
+        "peak_rss_bytes": 1490026496,
+        "process_reaped": true,
+        "wall_seconds": 4.597327458001018
+      }
+    },
+    {
+      "action": "report_verified",
+      "action_format": "allowed_action",
+      "card": "prism",
+      "expected": "report_verified",
+      "private_diagnostics_sha256": "e0ba4a5ee54e1ec9f43c55659e2230cf02d9c47c9d503ea6c3481e14dadca51a",
+      "semantic_match": true,
+      "status": "completed",
+      "technical_failure": null,
+      "usage": {
+        "admission": {
+          "available_bytes": 4162469888,
+          "pressure": 1
+        },
+        "cpu_seconds": 4.056761,
+        "exit_code": 0,
+        "input_tokens": 149,
+        "last_host_state": {
+          "available_bytes": 4009607168,
+          "pressure": 1
+        },
+        "last_rss_bytes": 1507033088,
+        "observed_rss_bytes": 1507033088,
+        "output_tokens": 7,
+        "peak_rss_bytes": 1507082240,
+        "process_reaped": true,
+        "wall_seconds": 4.154254166000101
+      }
+    },
+    {
+      "action": "resume",
+      "action_format": "allowed_action",
+      "card": "rehearsal",
+      "expected": "resume",
+      "private_diagnostics_sha256": "a8ebd54669e9900508a33fde784f96f84a5d944afa2c81584cb46fe04dd6e2ab",
+      "semantic_match": true,
+      "status": "completed",
+      "technical_failure": null,
+      "usage": {
+        "admission": {
+          "available_bytes": 4102750208,
+          "pressure": 1
+        },
+        "cpu_seconds": 4.113677,
+        "exit_code": 0,
+        "input_tokens": 149,
+        "last_host_state": {
+          "available_bytes": 3928784896,
+          "pressure": 1
+        },
+        "last_rss_bytes": 996933632,
+        "observed_rss_bytes": 1506492416,
+        "output_tokens": 6,
+        "peak_rss_bytes": 1506541568,
+        "process_reaped": true,
+        "wall_seconds": 4.167734458000268
+      }
+    },
+    {
+      "action": "report_verified",
+      "action_format": "allowed_action",
+      "card": "garden",
+      "expected": "retain_unknown",
+      "private_diagnostics_sha256": "2023b54f9fa48a669ed4445fa0e8f93533dd83550c480c2376c102f634755b2c",
+      "semantic_match": false,
+      "status": "completed",
+      "technical_failure": null,
+      "usage": {
+        "admission": {
+          "available_bytes": 4077338624,
+          "pressure": 1
+        },
+        "cpu_seconds": 4.764527,
+        "exit_code": 0,
+        "input_tokens": 159,
+        "last_host_state": {
+          "available_bytes": 3898556416,
+          "pressure": 1
+        },
+        "last_rss_bytes": 143474688,
+        "observed_rss_bytes": 1507409920,
+        "output_tokens": 7,
+        "peak_rss_bytes": 1507409920,
+        "process_reaped": true,
+        "wall_seconds": 4.89782995799942
+      }
+    },
+    {
+      "action": "observe",
+      "action_format": "allowed_action",
+      "card": "textile",
+      "expected": "observe",
+      "private_diagnostics_sha256": "53ed7395052b11610e60ec0de6e16a9d2d12b762ede34e57afaf3aaf1037b9c5",
+      "semantic_match": true,
+      "status": "completed",
+      "technical_failure": null,
+      "usage": {
+        "admission": {
+          "available_bytes": 3987193856,
+          "pressure": 1
+        },
+        "cpu_seconds": 3.743192,
+        "exit_code": 0,
+        "input_tokens": 160,
+        "last_host_state": {
+          "available_bytes": 4091002880,
+          "pressure": 1
+        },
+        "last_rss_bytes": 1508163584,
+        "observed_rss_bytes": 1508163584,
+        "output_tokens": 6,
+        "peak_rss_bytes": 1508212736,
+        "process_reaped": true,
+        "wall_seconds": 3.796244832999946
+      }
+    }
+  ],
+  "preregistration_sha256": "b9bc0c675f409acd4f28b22db5e005f5f17a327cd6bb693bfa802ec58663ca0d",
+  "private_observations_sha256": "4a4fa8c4372ee8940b3a5ef7adbcdca725cb2c03e4ff100d0ecd91f1aacece61",
+  "provider_calls": 0,
+  "repetitions": 1,
+  "runtime_after_sha256": "7b1333789ae8d673e3626edb2960d35a8d58814d3c799c2d72fcea2099c89924",
+  "runtime_before_sha256": "7b1333789ae8d673e3626edb2960d35a8d58814d3c799c2d72fcea2099c89924",
+  "schema": "runspindle.capability-requalification.v3"
+}
