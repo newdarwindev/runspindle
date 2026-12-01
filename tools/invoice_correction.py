@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 import subprocess
 import sys
 from contextlib import closing
@@ -326,6 +327,23 @@ def worker(stage: Path, root: Path, mode: str) -> dict[str, Any]:
         activate("incumbent", base_key, base_approval, 0)
         original_route = read_route(route_path)
         report = experiment("candidate", challenger, True)
+        if mode == "forged-receipt":
+            # Tamper with a persisted provider receipt after evaluation. The
+            # independent observer must reject the changed decision bytes.
+            with sqlite3.connect(store_path) as db:
+                row = db.execute(
+                    "SELECT ticket,receipt FROM attempts WHERE experiment='candidate' "
+                    "AND request LIKE '%ambiguous%' AND outcome='settled'"
+                ).fetchone()
+                verify(row is not None, "missing receipt to forge")
+                forged = row[1].replace(
+                    h.sha(b"refuse:ambiguous").encode(), h.sha(b"match:108").encode()
+                )
+                verify(forged != row[1], "receipt forgery was ineffective")
+                db.execute(
+                    "UPDATE attempts SET receipt=? WHERE experiment='candidate' AND ticket=?",
+                    (forged, row[0]),
+                )
         verify(
             read_route(route_path) == original_route == h.sha(incumbent),
             "evaluation alone changed route",
@@ -423,6 +441,7 @@ def run(mode: str) -> dict[str, Any]:
             "no-permission",
             "forged-cost",
             "forged-pass",
+            "forged-receipt",
         },
         "unsupported offline fixture",
     )

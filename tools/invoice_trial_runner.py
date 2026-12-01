@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import json
-from functools import partial
 import multiprocessing
 import subprocess
 import time
 from collections.abc import Callable
+from functools import partial
 from multiprocessing.connection import Connection
 from pathlib import Path
 from tempfile import TemporaryDirectory
