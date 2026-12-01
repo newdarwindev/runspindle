@@ -49,3 +49,21 @@ The [evidence manifest](../visual/reference/evidence.json) includes a later
 actual-render slot for each story. Review approval is pending. Actual-product
 screenshots, keyboard audit of the implemented product, document slide review,
 runtime behavior and live acceptance are separate evidence.
+
+## Candidate review for retained source times
+
+At composition revision `e4a512f`, the H01 unknown and H09 stale cards
+referred to a timestamp without showing one. The revised H01 card shows the
+last Tether update at 12:00:00 UTC. At the shared noon fixture clock, H09
+shows the fresh host observation at 11:59:55 UTC and the stale observation
+at 11:50:00 UTC. Disconnect preserves the stale source time.
+
+The candidate was rendered twice with the pinned headless shell. Inspection
+of the H01 and H09 reference frames confirmed the timestamps are visible in
+their corresponding cards. Baseline acceptance remains pending review.
+
+## Parent coverage and baseline review
+
+[Coverage manifest](../visual/coverage.json) records the 60 issue dispositions from #30, the composition parent and five hero parents' visual criteria, and the six canonical generation families. A hero ID and state locate a frame in the scenario manifest and its named PNG in the evidence manifest. A family and state identify a canonical source at the pinned revision. Entries marked behavioral remain with their parent. Document families use their own page or slide dimensions. The family slots track later composition comparisons.
+
+The independent review entry records acceptance of the five generated storyboard references at the tested revision and the zero-pixel threshold. The retained rendering receipt predates that decision. Reopen the affected review if its source, fixture, state vocabulary, geometry, threshold or reference bytes change. When a parent adds a visible surface, update its disposition and canonical family, or add a new state in the existing family. Record its fixture, geometry, reference and later capture slot before extending the coverage claim.
