@@ -1,8 +1,12 @@
 # Invoice correction qualification (Root #130)
 
-Run from the Root composition with the exact pinned Refinery checkout:
+Run from the Root composition with the exact pinned Refinery and Tether checkouts:
 
-`python3 -B -m unittest discover -s tests -p 'test_invoice_correction.py' -v`
+`python3.14 tools/check_invoice_learning.py`
+
+The entrypoint runs focused tests in normal and optimized Python, the
+composition scaffold check, and the existing signed H10 replay. Each invoice
+case uses a fresh temporary store and verifies teardown.
 
 This is the Current contract for a future Next parity check, not another
 trainer. The fixture locks one fictional correction and two never-trained-on
@@ -19,7 +23,14 @@ baseline consumes 12 tokens, 24 fictional units and 20 scripted ticks; the
 fixed candidate consumes 6, 12 and 10. The one scripted preparation call is
 separate. A cheaper candidate which matches an ambiguous invoice fails, and
 withdrawn, unapproved and split-contaminated correction fixtures dispatch no
-training. Forged status and cost evidence are negative controls, not results.
+training. Forged status, cost and persisted receipt evidence are negative
+controls, not results. The receipt forgery changes the stored ambiguous-case
+decision digest after evaluation; the independent reader must reject it.
+
+Root #131's invoice owner-resume fixture covers lease and journal recovery for
+invoice 107. This slice reuses the existing invoice vocabulary and the shared
+`tools.invoice_recovery` assertion and encoding helpers. Its correction and
+frozen held-out evaluation fixture covers a distinct contract.
 
 This run uses standalone synthetic invoice consent and a scripted provider;
 real training, live approval, real money, real human time and the signed
