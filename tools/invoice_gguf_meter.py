@@ -76,8 +76,8 @@ def measured_action(
     ):
         raise ValueError("invalid prompt/output budget")
     prompt_counts = []
-    remainders = []
-    sampler_counts = []
+    remainders: list[int] = []
+    sampler_counts: list[int] = []
     pieces = []
     content_pending = False
     eog_seen = False

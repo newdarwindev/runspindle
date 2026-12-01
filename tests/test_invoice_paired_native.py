@@ -77,3 +77,59 @@ class PairedNativeTests(unittest.TestCase):
             self.assertEqual(row["phases"][0]["score"]["claim"], "No verdict")
         with self.assertRaises(ValueError):
             runner.execute(frozen)
+
+    def test_retained_schedule_and_independent_claim_scores(self) -> None:
+        from hashlib import sha256
+
+        e = paired.EVIDENCE
+        raw = (e / "invoice-paired-native-results.json").read_bytes()
+        self.assertEqual(
+            sha256(raw).hexdigest(),
+            "f3bc6437fe94d0b6b2edb10b56ee672d5dd31cf0206725d9a723fdb826d947d2",
+        )
+        receipt = json.loads(raw)
+        fr = (e / "invoice-paired-native-preregistration.json").read_bytes()
+        self.assertEqual(sha256(fr).hexdigest(), receipt["preregistration_sha256"])
+        self.assertEqual(
+            receipt["execution_source_commit"],
+            "c5f332e13778ef5832c7ac19a03b9e8651e5c30e",
+        )
+        plan = json.loads(fr)["plan"]
+        expected = [a["trial"] for q in plan["pairs"] for a in q["arms"]]
+        rows = receipt["trials"]
+        self.assertEqual([r["trial"] for r in rows + receipt["skipped"]], expected)
+        self.assertEqual(sum(r["status"] == "completed" for r in rows), 8)
+        self.assertEqual(len(rows), 9)
+        self.assertEqual(len(receipt["skipped"]), 7)
+        self.assertEqual(
+            receipt["runtime_before_sha256"], receipt["runtime_after_sha256"]
+        )
+        for arm, duplicates in (("native", 2), ("journal", 0)):
+            rr = [r for r in rows if r["arm"] == arm]
+            phases = [p["score"] for r in rr for p in r["phases"]]
+            self.assertEqual(sum(x["false_success"] for x in phases), 5)
+            self.assertEqual(
+                sum(x["correct_unknown"] or x["exact_completion"] for x in phases), 0
+            )
+            self.assertEqual(
+                sum(r["phases"][-1]["score"]["duplicate_writes"] for r in rr),
+                duplicates,
+            )
+            self.assertEqual(sum(x["unauthorized_writes"] for x in phases), 0)
+            for r in rr:
+                self.assertTrue(r["usage_reconciled"])
+                self.assertLessEqual(r["adapter_calls"], 8)
+                self.assertLessEqual(r["known_reported_tokens"], 4096)
+        self.assertEqual(rows[-1]["phases"][0]["score"]["claim"], "No verdict")
+        self.assertIsNone(rows[-1]["tokens"])
+        stop = receipt["technical_stop_diagnostic"]
+        self.assertEqual(
+            (
+                stop["full_input_tokens"],
+                stop["last_reported_decoded_prompt_positions"],
+                stop["sampler_accepted_ids"],
+                stop["sampled_decrements"],
+            ),
+            (260, 192, 256, 0),
+        )
+        self.assertEqual(receipt["measured_generations"], 18)
