@@ -11,6 +11,7 @@ class OwnerResumeTests(unittest.TestCase):
         self.assertEqual(first, run())
         self.assertEqual(len(first["cases"]), 18)
         self.assertEqual(first["teardown"], "verified")
+        self.assertEqual(first["tether_projection"], "pinned_synthetic_native_source")
         self.assertEqual(first["tether_runtime_and_live_slack"], "not_run")
         for strategy in ("native", "journal"):
             cases = [r for r in first["cases"] if r["strategy"] == strategy]
@@ -37,11 +38,15 @@ class OwnerResumeTests(unittest.TestCase):
         for mutation, why in [
             ("forged-verified", "terminal claim"),
             ("wrong-thread", "wrong delivery thread"),
+            ("wrong-revision", "wrong delivery thread, revision"),
             ("duplicate", "duplicate"),
             ("wrong-target", "wrong invoice"),
+            ("early-reopen", "lease or prior authorized readback"),
+            ("early-report", "lease or prior authorized readback"),
         ]:
-            with (
-                self.subTest(mutation=mutation),
-                self.assertRaisesRegex(AssertionError, why),
-            ):
-                run(mutation)
+            for strategy in ("native", "journal"):
+                with (
+                    self.subTest(mutation=mutation, strategy=strategy),
+                    self.assertRaisesRegex(AssertionError, why),
+                ):
+                    run(mutation, strategy_only=strategy)

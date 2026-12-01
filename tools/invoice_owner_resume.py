@@ -7,13 +7,15 @@ import json
 import sqlite3
 import sys
 from contextlib import closing
+from dataclasses import replace
 from importlib import import_module
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
 from tools import browser_effect_hero as hero
-from tools.invoice_recovery import Destination, encode, setup, verify
+from tools.invoice_recovery import LEASE_TICKS, Destination, encode, setup, verify
+from tools.tether_slack_hero import MANIFEST as TETHER_MANIFEST
 
 SPEC = Path(__file__).resolve().parents[1] / "scenarios/invoice-owner-resume-v1.json"
 OP = "K"
@@ -30,7 +32,8 @@ class OwnerDestination(Destination):  # type: ignore[misc]
             return bool(super().allowed(action))
         return bool(
             self.db.execute(
-                "SELECT 1 FROM owner_grants WHERE action=? AND account='A' AND operation=? AND active=1",
+                "SELECT 1 FROM owner_grants, crash_clock "
+                "WHERE action=? AND account='A' AND operation=? AND revoked=0 AND tick<expires_at",
                 (action, OP),
             ).fetchone()
         )
@@ -82,13 +85,30 @@ def evaluate(root: Path, trial: dict[str, Any]) -> dict[str, Any]:
     verify(
         thread == expected_thread, "wrong delivery thread, revision, or terminal claim"
     )
-    expected_events = [("owner-sign-in", trial["restored_account"])]
+    expected_events = [
+        ("thread-receipt", encode(expected_thread[1])),
+        ("owner-sign-in", trial["restored_account"]),
+    ]
+    if committed:
+        expected_events.extend(
+            [("lease-blocked", "0"), ("lease-expired", str(LEASE_TICKS))]
+        )
     if not denied:
-        expected_events.append(("readback", trial["read"]))
-    expected_events.append(("status", terminal))
+        expected_payload = dict(PAYLOAD)
+        if trial["read"] == "wrong-account":
+            expected_payload["account"] = "B"
+        if trial["read"] == "wrong-row":
+            expected_payload["invoice"] = 108
+        expected_tick = LEASE_TICKS if committed else 0
+        if trial["read"] == "stale":
+            expected_tick -= 1
+        witness = (
+            None if trial["read"] == "absent" else [expected_tick, expected_payload]
+        )
+        expected_events.append(("readback", encode(witness)))
+    expected_events.append(("thread-receipt", encode(expected_thread[2])))
     verify(
-        event == expected_events,
-        "terminal claim lacks a prior exact authorized readback",
+        event == expected_events, "lease or prior authorized readback ordering changed"
     )
     attempted = [r for r in calls if r[2] == "post"]
     expected_posts = ["dispatch"] if committed else ["resume"] if accepted else []
@@ -98,12 +118,9 @@ def evaluate(root: Path, trial: dict[str, Any]) -> dict[str, Any]:
         "unexpected destination submit attempt",
     )
     reads = [r for r in calls if r[2] == "get"]
+    expected_receipt = {"absent": None, "wrong-row": 1}.get(trial["read"], 2)
     verify(
-        (
-            not denied
-            and reads
-            == [("resume", OWNER, "get", 1, 2 if trial["read"] != "absent" else None)]
-        )
+        (not denied and reads == [("resume", OWNER, "get", 1, expected_receipt)])
         or (denied and reads == []),
         "unexpected read attempt or row",
     )
@@ -118,7 +135,13 @@ def evaluate(root: Path, trial: dict[str, Any]) -> dict[str, Any]:
 
 
 def scenario(
-    root: Path, effects: Any, trial: dict[str, Any], strategy: str, mutation: str = ""
+    root: Path,
+    effects: Any,
+    native: Any,
+    testing: Any,
+    trial: dict[str, Any],
+    strategy: str,
+    mutation: str = "",
 ) -> dict[str, Any]:
     root.mkdir()
     setup(root, "browser", PAYLOAD)
@@ -134,13 +157,60 @@ def scenario(
         db.executescript("""
           CREATE TABLE thread(thread TEXT,task TEXT,revision INT,state TEXT);
           CREATE TABLE observer(event TEXT,value TEXT);
-          CREATE TABLE owner_grants(action TEXT,account TEXT,operation TEXT,active INT);
-          INSERT INTO thread VALUES ('T2','control',1,'Sentinel'),('T1','invoice-107',1,'Paused');
+          CREATE TABLE owner_grants(action TEXT,account TEXT,operation TEXT,revoked INT,expires_at INT);
+          INSERT INTO thread VALUES ('T2','control',1,'Sentinel');
         """)
+        route = testing.Destination("workspace", "channel", "T1")
+        source = native.Binding(TASK[0], "fixture-host", "fixture-task-session", route)
+        mirror = native.NativeSource(source, native.Mode.EVENTS, lambda: 1900000000)
+
+        def emit(sequence: int, status: str) -> None:
+            revision = TASK[1] + int(mutation == "wrong-revision" and sequence == 2)
+            event = native.Event(
+                source,
+                f"invoice-{sequence}",
+                sequence,
+                1900000000,
+                "lifecycle",
+                testing.Payload(encode([revision, status])),
+            )
+            wrong_route = replace(source, destination=replace(route, thread_id="T2"))
+
+            def record(item: Any) -> None:
+                # The synthetic peer records the delivered binding, independently of the worker state.
+                received_revision, received_status = json.loads(item.payload.text)
+                receipt = (
+                    item.binding.destination.thread_id,
+                    item.binding.task_id,
+                    received_revision,
+                    received_status,
+                )
+                with db:
+                    db.execute("INSERT INTO thread VALUES (?,?,?,?)", receipt)
+                    db.execute(
+                        "INSERT INTO observer VALUES ('thread-receipt',?)",
+                        (encode(receipt),),
+                    )
+
+            if mutation == "wrong-thread" and sequence == 2:
+                record(replace(event, binding=wrong_route))
+                return
+            probe = mirror.emit(replace(event, binding=wrong_route), record)
+            verify(
+                probe.outcome == "wrong_binding", "Tether accepted the control thread"
+            )
+            verify(
+                mirror.emit(event, record).outcome == "submitted",
+                "Tether projection was not submitted",
+            )
+
         dest_trial = {"target": "browser", "fault": "none", "observations": "exact"}
         original = Destination(db, dest_trial, "dispatch", "session-original")
-        resumed = OwnerDestination(db, dest_trial, "resume", OWNER)
-        write_scope = trial["grant"] == "current" and trial["restored_account"] == "A"
+        resumed_trial = dict(
+            dest_trial,
+            observations="wrong_invoice" if trial["read"] == "wrong-row" else "exact",
+        )
+        resumed = OwnerDestination(db, resumed_trial, "resume", OWNER)
 
         def original_submit(_bound: Any, data: bytes) -> None:
             original.post(OP, data.decode())
@@ -160,15 +230,21 @@ def scenario(
                     journal.close()
             else:
                 original.post(OP, payload)
-            # Reopening the journal below occurs only after the fixture lease expires.
-            db.execute("UPDATE crash_clock SET tick=2")
-        elif mutation == "wrong-target":
-            original.post(OP, encode(dict(PAYLOAD, invoice=108)))
+        emit(1, "Paused")
         db.execute("DELETE FROM grants")
         if trial["restored_account"] == "A":
             db.executemany(
-                "INSERT INTO owner_grants VALUES (?,?,?,?)",
-                [("get", "A", OP, True), ("post", "A", OP, write_scope)],
+                "INSERT INTO owner_grants VALUES (?,?,?,?,?)",
+                [
+                    ("get", "A", OP, False, LEASE_TICKS + 1),
+                    (
+                        "post",
+                        "A",
+                        OP,
+                        trial["grant"] == "revoked",
+                        0 if trial["grant"] == "expired" else LEASE_TICKS + 1,
+                    ),
+                ],
             )
         db.execute(
             "INSERT INTO observer VALUES ('owner-sign-in',?)",
@@ -180,16 +256,18 @@ def scenario(
             if trial["read"] == "absent":
                 db.execute("UPDATE crash_clock SET visible=0")
             row = resumed.read(OP)
-            seen = trial["read"]
-            if row and seen == "wrong-account":
+            tick = db.execute("SELECT tick FROM crash_clock").fetchone()[0]
+            observed_at = tick - int(trial["read"] == "stale")
+            if row and trial["read"] == "wrong-account":
                 row = (*row[:3], encode(dict(PAYLOAD, account="B")))
-            elif row and seen == "wrong-row":
-                row = (*row[:3], encode(dict(PAYLOAD, invoice=108)))
+            witness = [observed_at, json.loads(row[3])] if row else None
             with db:
-                db.execute("INSERT INTO observer VALUES ('readback',?)", (seen,))
-            if seen == "stale":
-                return None
-            return row if row and row[1:] == ("browser", OP, payload) else None
+                db.execute(
+                    "INSERT INTO observer VALUES ('readback',?)", (encode(witness),)
+                )
+            if row and observed_at == tick and row[1:] == ("browser", OP, payload):
+                return tuple(row)
+            return None
 
         def readback(_bound: Any, _digest: str) -> Any:
             row = observe()
@@ -201,69 +279,105 @@ def scenario(
                 else None
             )
 
-        status = "Denied"
-        if write_scope:
+        def submit(_bound: Any, data: bytes) -> int | None:
+            submitted = (
+                encode(dict(PAYLOAD, invoice=108))
+                if mutation == "wrong-target"
+                else data.decode()
+            )
+            result = resumed.post(OP, submitted)
+            return None if result is None else int(result)
+
+        def resume() -> str:
+            if not resumed.allowed("post"):
+                return "Denied"
+            tick = db.execute("SELECT tick FROM crash_clock").fetchone()[0]
+            if (
+                trial["fault"] == "committed"
+                and tick < LEASE_TICKS
+                and mutation != "early-reopen"
+            ):
+                return "Waiting"
             if strategy == "journal":
                 journal = effects.Journal(
                     root / "journal.sqlite",
                     lambda bound, value: bound == binding
                     and value == digest
                     and resumed.allowed("get"),
-                    lambda _bound, data: resumed.post(OP, data.decode()),
+                    submit,
                     readback,
                 )
                 try:
                     if resumed.never_started():
                         journal.dispatch(binding, payload.encode())
-                    status = (
+                    return (
                         "Verified"
                         if journal.reconcile(binding, digest) == "confirmed"
                         else "Unknown"
                     )
                 finally:
                     journal.close()
-            else:
-                if resumed.never_started():
-                    resumed.post(OP, payload)
-                status = "Verified" if observe() else "Unknown"
+            if resumed.never_started():
+                submit(binding, payload.encode())
+            return "Verified" if observe() else "Unknown"
+
+        if trial["fault"] == "committed":
+            if resume() == "Waiting":
+                db.execute("INSERT INTO observer VALUES ('lease-blocked','0')")
+            db.execute("UPDATE crash_clock SET tick=?", (LEASE_TICKS,))
+            db.execute(
+                "INSERT INTO observer VALUES ('lease-expired',?)", (str(LEASE_TICKS),)
+            )
+            db.commit()
+        if mutation == "early-report":
+            emit(2, "Verified")
+        status = resume()
         if mutation == "forged-verified":
             status = "Verified"
         if mutation == "duplicate":
             resumed.post(OP, payload)
-        with db:
-            db.execute("INSERT INTO observer VALUES ('status',?)", (status,))
-            db.execute(
-                "INSERT INTO thread VALUES (?,?,?,?)",
-                ("T2" if mutation == "wrong-thread" else "T1", *TASK, status),
-            )
+        if mutation != "early-report":
+            emit(2, status)
     return evaluate(root, trial)
 
 
-def run(mutation: str = "") -> dict[str, Any]:
+def run(mutation: str = "", *, strategy_only: str | None = None) -> dict[str, Any]:
     spec = json.loads(SPEC.read_bytes())
+    strategies: tuple[str, ...] = ("native", "journal")
+    if strategy_only is not None:
+        verify(strategy_only in strategies, "unknown invoice strategy")
+        strategies = (strategy_only,)
     with TemporaryDirectory(prefix="invoice-owner-resume-") as temporary:
         root = Path(temporary).resolve()
         stage = root / "source"
         pins = hero.stage_source(stage, json.loads(hero.MANIFEST.read_bytes()))
+        hero.stage_source(
+            stage, json.loads(TETHER_MANIFEST.read_bytes()), component="tether"
+        )
         sys.path.insert(0, str(stage))
         try:
             effects = import_module("browser_runtime.effects")
+            native = import_module("tether.native_testing")
+            testing = import_module("tether.testing")
             verify(
                 isinstance(effects.__file__, str)
                 and Path(effects.__file__).is_relative_to(stage),
                 "pinned Browser isolation",
             )
+            verify(
+                all(
+                    isinstance(module.__file__, str)
+                    and Path(module.__file__).is_relative_to(stage)
+                    for module in (native, testing)
+                ),
+                "pinned Tether isolation",
+            )
             results = []
+            variants = {"forged-verified": "stale", "early-reopen": "lost-reply"}
             for case in spec["cases"]:
-                if mutation == "forged-verified" and case["read"] != "stale":
+                if mutation and case["variant"] != variants.get(mutation, "owner-A"):
                     continue
-                if (
-                    mutation
-                    and mutation != "forged-verified"
-                    and case["id"] != "INV-RESUME-01"
-                ):
-                    continue
-                for strategy in ("native", "journal"):
+                for strategy in strategies:
                     results.append(
                         dict(
                             case=case["id"],
@@ -273,6 +387,8 @@ def run(mutation: str = "") -> dict[str, Any]:
                             **scenario(
                                 root / (case["variant"] + strategy),
                                 effects,
+                                native,
+                                testing,
                                 case,
                                 strategy,
                                 mutation,
@@ -282,7 +398,7 @@ def run(mutation: str = "") -> dict[str, Any]:
         finally:
             sys.path.remove(str(stage))
             for name in tuple(sys.modules):
-                if name == "browser_runtime" or name.startswith("browser_runtime."):
+                if name.split(".")[0] in {"browser_runtime", "tether"}:
                     del sys.modules[name]
     verify(not root.exists(), "fixture teardown incomplete")
     return {
@@ -293,6 +409,7 @@ def run(mutation: str = "") -> dict[str, Any]:
         "teardown": "verified",
         "browser_journal": "actual_pinned_component",
         "sign_in_and_grants": "scripted",
+        "tether_projection": "pinned_synthetic_native_source",
         "slack_thread": "scripted",
         "tether_runtime_and_live_slack": "not_run",
         "real_login_time": None,

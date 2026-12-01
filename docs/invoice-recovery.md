@@ -59,6 +59,9 @@ the original task revision and T1, the T2 sentinel, the exact account,
 invoice, amount and currency, and readback before confirmation.
 
 The owner, separate scoped grants, lease clock, Slack threads and destination
-are fixture adapters. The exact Root Tether pin is recorded, but Tether's
-provider delivery entry point, actual sign-in, live Slack, real operator time
-and spend are not run. Synthetic status is not live acceptance.
+are fixture adapters. The comparison probes the lease before and after expiry,
+and independently checks that the destination saw no early read or submit. The
+pinned Tether synthetic event source rejects the control thread and emits the
+two status events to the recorded original thread. Tether provider delivery,
+actual sign-in and live Slack are not run. Real operator time and spend are
+unmeasured.
