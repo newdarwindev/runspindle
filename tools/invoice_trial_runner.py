@@ -176,7 +176,12 @@ def _run_arm(
     }
 
 
-def execute(plan: dict[str, Any], adapter: Adapter) -> dict[str, Any]:
+def execute(
+    plan: dict[str, Any],
+    adapter: Adapter,
+    *,
+    on_trial: Callable[[dict[str, Any]], None] | None = None,
+) -> dict[str, Any]:
     """Caller supplies a trusted, spawnable local text adapter and verifies its artifact admission."""
     if fixture.encode(plan) != fixture.encode(
         freeze(plan["profile"], plan["repetitions"])
@@ -203,9 +208,10 @@ def execute(plan: dict[str, Any], adapter: Adapter) -> dict[str, Any]:
                     plan["profile"],
                     adapter,
                 )
-                rows.append(
-                    dict(pair=pair["pair"], case=pair["controls"]["case"], **row)
-                )
+                result = dict(pair=pair["pair"], case=pair["controls"]["case"], **row)
+                rows.append(result)
+                if on_trial is not None:
+                    on_trial(result)
     return {
         "schema": "runspindle.invoice-decision-results.v1",
         "evidence_class": "injected decision adapter; external model identity unverified",
