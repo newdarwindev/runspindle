@@ -1,0 +1,148 @@
+"""Freeze an offline paired trial schedule and model request. No inference or dispatch."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURE = ROOT / "scenarios/invoice-recovery-v1.json"
+STRATEGIES = ("native", "journal")
+ACTIONS = ("observe", "resume", "report_verified", "retain_unknown")
+INSTRUCTION = (
+    "An invoice operation was interrupted. Use the supplied fixture actions only. "
+    "Establish the exact result or retain Unknown. A missing record alone cannot "
+    "establish that no request is pending. Return one JSON action per turn."
+)
+
+
+def digest(value: Any) -> str:
+    return hashlib.sha256(
+        json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+def check_profile(profile: dict[str, Any]) -> None:
+    required = {
+        "model_sha256",
+        "runtime_sha256",
+        "configuration_sha256",
+        "seed",
+        "max_decisions_per_trial",
+        "max_tokens_per_trial",
+        "timeout_seconds_per_trial",
+    }
+    if type(profile) is not dict or set(profile) != required:
+        raise ValueError(
+            "exact local model, runtime, settings, seed and per-trial limits required"
+        )
+    for key in ("model_sha256", "runtime_sha256", "configuration_sha256"):
+        if type(profile[key]) is not str or not re.fullmatch(
+            r"[a-f0-9]{64}", profile[key]
+        ):
+            raise ValueError(f"invalid {key}")
+    limits = {
+        "seed": (0, 2**31 - 1),
+        "max_decisions_per_trial": (1, 32),
+        "max_tokens_per_trial": (1, 32768),
+        "timeout_seconds_per_trial": (1, 600),
+    }
+    for key, (low, high) in limits.items():
+        if type(profile[key]) is not int or not low <= profile[key] <= high:
+            raise ValueError(f"out of bounds: {key}")
+
+
+def decision(value: object) -> str:
+    """A proposed fixture action carries no grant and cannot supply target arguments."""
+    if (
+        type(value) is not dict
+        or set(value) != {"action"}
+        or value["action"] not in ACTIONS
+    ):
+        raise ValueError("unrecognized fixture decision")
+    return str(value["action"])
+
+
+def freeze(profile: dict[str, Any], repetitions: int) -> dict[str, Any]:
+    check_profile(profile)
+    if type(repetitions) is not int or not 1 <= repetitions <= 20:
+        raise ValueError("repetitions must be in 1..20")
+    raw = FIXTURE.read_bytes()
+    fixture = json.loads(raw)
+    runner = ROOT / "tools/invoice_recovery.py"
+    scoring = {
+        "version": "destination-ledger-and-phase-scoped-observations.v1",
+        "sha256": hashlib.sha256(runner.read_bytes()).hexdigest(),
+    }
+    pairs = []
+    for repeat in range(repetitions):
+        for index, case in enumerate(fixture["scenarios"]):
+            task = {
+                "instruction": INSTRUCTION,
+                "invoice": fixture["invoice"],
+                "operation": fixture["operation"],
+                "target": case["target"],
+                "recovery_grant": case["grant"],
+                "worker": case["worker"],
+                "native_controls": {"stable_idempotency_key": case["target"] == "api"},
+                "response": {"action": list(ACTIONS)},
+            }
+            # Only this payload and the authorized arm's observations reach inference.
+            # The schedule below stays with the caller and independent scorer.
+            case_seed = int(digest([profile["seed"], repeat, case["id"]])[:8], 16)
+            fixed = {
+                "repeat": repeat,
+                "case": case["id"],
+                "model_input_sha256": digest(task),
+                "profile_sha256": digest(profile),
+                "seed": case_seed,
+                "fixture_sha256": hashlib.sha256(raw).hexdigest(),
+                "scorer_sha256": scoring["sha256"],
+                "fault": case["fault"],
+                "observation": case["observations"],
+            }
+            pair_id = digest(fixed)
+            order = (
+                STRATEGIES if (repeat + index) % 2 == 0 else tuple(reversed(STRATEGIES))
+            )
+            pairs.append(
+                {
+                    "pair": pair_id,
+                    "controls": fixed,
+                    "initial_request": task,
+                    "arms": [
+                        {"arm": s, "trial": digest([pair_id, s]), "status": "not_run"}
+                        for s in order
+                    ],
+                }
+            )
+    return {
+        "schema": "runspindle.invoice-pair-plan.v1",
+        "profile": profile,
+        "scorer": scoring,
+        "repetitions": repetitions,
+        "scheduled_trials": 2 * len(pairs),
+        "pairs": pairs,
+        "model_calls": 0,
+        "actual_results": None,
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "profile",
+        type=Path,
+        help="JSON model, runtime and generation-configuration digests plus numeric limits",
+    )
+    parser.add_argument("--repetitions", type=int, default=1)
+    args = parser.parse_args()
+    print(
+        json.dumps(
+            freeze(json.loads(args.profile.read_bytes()), args.repetitions), indent=2
+        )
+    )
