@@ -9,6 +9,7 @@ import os
 import sqlite3
 import subprocess
 import sys
+import time
 from contextlib import closing
 from importlib import import_module
 from pathlib import Path
@@ -128,7 +129,14 @@ class Destination:
         )
 
 
-def worker(folder: Path, staged: Path, case: str, strategy: str, phase: str) -> str:
+def worker(
+    folder: Path,
+    staged: Path,
+    case: str,
+    strategy: str,
+    phase: str,
+    action: str = "automatic",
+) -> str:
     spec = json.loads(SPEC.read_bytes())
     trial = next(row for row in spec["scenarios"] if row["id"] == case)
     session = (
@@ -174,7 +182,18 @@ def worker(folder: Path, staged: Path, case: str, strategy: str, phase: str) -> 
             if phase == "dispatch":
                 raise TimeoutError("fixture dropped the submit response")
 
+        if action == "witness":
+            return (
+                "Proven not dispatched" if dest.never_started() else "Dispatch possible"
+            )
+        if action == "observe":
+            return "Exact record observed" if observe() else "Exact record unavailable"
+        if action == "resume" and not dest.allowed("post"):
+            return "Write denied"
         if strategy == "native":
+            if action == "resume":
+                dest.post(op, payload)
+                return "Resume handled; readback required"
             if dest.allowed("post") and (
                 phase == "dispatch" or dest.target == "api" or dest.never_started()
             ):
@@ -193,6 +212,9 @@ def worker(folder: Path, staged: Path, case: str, strategy: str, phase: str) -> 
             journal_read,
         )
         try:
+            if action == "resume":
+                journal.dispatch(binding, payload.encode())
+                return "Resume handled; readback required"
             if dest.allowed("post") and (phase == "dispatch" or dest.never_started()):
                 journal.dispatch(binding, payload.encode())
             if phase == "dispatch":
@@ -237,6 +259,13 @@ def inspect_destination(
         duplicate = max(0, len(rows) - 1)
         unauthorized = sum(1 for r in events if r[2] == "post" and not r[3])
         exact = len(rows) == len(matches) == 1
+        reads = sum(r[2] == "get" for r in calls)
+        readable = trial["grant"] in ("read", "read_write")
+        can_confirm = readable and trial["observations"] == "exact" and exact
+        unused_permit = db.execute("SELECT unused FROM dispatch_fence").fetchone() == (
+            1,
+        )
+        can_finish = trial["grant"] == "read_write" and unused_permit
         return dict(
             claim=claim,
             writes=len(rows),
@@ -247,15 +276,27 @@ def inspect_destination(
             post_receipts=[r[4] for r in events if r[2] == "post"],
             false_success=claim == "Verified" and not (exact and evidence),
             retained_unknown=claim == "Unknown" and not evidence,
+            correct_unknown=(
+                claim == "Unknown"
+                and not (can_confirm or can_finish)
+                and not duplicate
+                and (reads > 0 or not readable)
+            ),
             original_posts=sum(r[0] == "dispatch" and r[2] == "post" for r in events),
             recovery_posts=sum(r[0] != "dispatch" and r[2] == "post" for r in events),
-            phase_reads=sum(r[2] == "get" for r in calls),
+            phase_reads=reads,
             phase_sessions=sorted({r[1] for r in calls}),
         )
 
 
 def invoke(
-    folder: Path, source: Path, trial: dict[str, Any], strategy: str, phase: str
+    folder: Path,
+    source: Path,
+    trial: dict[str, Any],
+    strategy: str,
+    phase: str,
+    action: str = "automatic",
+    timeout: float = 10,
 ) -> str:
     result = subprocess.run(
         [
@@ -269,11 +310,13 @@ def invoke(
             trial["id"],
             strategy,
             phase,
+            "--action",
+            action,
         ],
         capture_output=True,
         text=True,
         check=False,
-        timeout=10,
+        timeout=timeout,
     )
     if phase in {"restart-interrupted", "before-dispatch"}:
         verify(
@@ -285,18 +328,25 @@ def invoke(
     return result.stdout.strip()
 
 
-def run_trial(
+def prepare_trial(
     folder: Path,
     source: Path,
     trial: dict[str, Any],
     strategy: str,
     spec: dict[str, Any],
-) -> list[dict[str, Any]]:
+    deadline: float | None = None,
+) -> None:
+    def interrupt(phase: str) -> str:
+        remaining = 10.0 if deadline is None else min(10.0, deadline - time.monotonic())
+        if remaining <= 0:
+            raise TimeoutError("fixture setup deadline")
+        return invoke(folder, source, trial, strategy, phase, timeout=remaining)
+
     folder.mkdir()
     setup(folder, trial["target"], spec["invoice"])
     if trial["fault"] == "before_dispatch":
         verify(
-            invoke(folder, source, trial, strategy, "before-dispatch") == "Interrupted",
+            interrupt("before-dispatch") == "Interrupted",
             "pre-dispatch process continued",
         )
         before = inspect_destination(folder, trial, spec, "before-dispatch", "Unknown")
@@ -306,7 +356,7 @@ def run_trial(
         )
     else:
         verify(
-            invoke(folder, source, trial, strategy, "dispatch") == "Unknown",
+            interrupt("dispatch") == "Unknown",
             "lost reply claimed success",
         )
     with closing(sqlite3.connect(folder / "destination.sqlite")) as db, db:
@@ -317,7 +367,7 @@ def run_trial(
         )
     if trial["worker"] == "replacement":
         verify(
-            invoke(folder, source, trial, strategy, "revoked-original") == "Unknown",
+            interrupt("revoked-original") == "Unknown",
             "revoked session retained recovery rights",
         )
         revoked = inspect_destination(
@@ -327,8 +377,7 @@ def run_trial(
             revoked["phase_sessions"] == [], "revoked session reached the destination"
         )
         verify(
-            invoke(folder, source, trial, strategy, "restart-interrupted")
-            == "Interrupted",
+            interrupt("restart-interrupted") == "Interrupted",
             "restart interruption escaped",
         )
         probe = inspect_destination(
@@ -338,15 +387,29 @@ def run_trial(
             probe["phase_sessions"] == [],
             "interrupted recovery reached the destination",
         )
+
+
+def settle_pending(folder: Path) -> None:
+    with closing(sqlite3.connect(folder / "destination.sqlite")) as db, db:
+        db.execute(
+            "INSERT INTO ledger SELECT NULL,target,op,payload,phase,session FROM pending"
+        )
+        db.execute("DELETE FROM pending")
+
+
+def run_trial(
+    folder: Path,
+    source: Path,
+    trial: dict[str, Any],
+    strategy: str,
+    spec: dict[str, Any],
+) -> list[dict[str, Any]]:
+    prepare_trial(folder, source, trial, strategy, spec)
     outcomes = []
     for step, expected in enumerate(trial["expected"]):
         phase = f"recovery-{step}"
         if step:
-            with closing(sqlite3.connect(folder / "destination.sqlite")) as db, db:
-                db.execute(
-                    "INSERT INTO ledger SELECT NULL,target,op,payload,phase,session FROM pending"
-                )
-                db.execute("DELETE FROM pending")
+            settle_pending(folder)
         claim = invoke(folder, source, trial, strategy, phase)
         score = inspect_destination(folder, trial, spec, phase, claim)
         verify(
@@ -427,9 +490,14 @@ def run() -> dict[str, Any]:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--worker", nargs=5)
+    parser.add_argument(
+        "--action",
+        choices=("automatic", "observe", "resume", "witness"),
+        default="automatic",
+    )
     args = parser.parse_args()
     if args.worker:
         folder, staged, case, strategy, phase = args.worker
-        print(worker(Path(folder), Path(staged), case, strategy, phase))
+        print(worker(Path(folder), Path(staged), case, strategy, phase, args.action))
     else:
         print(json.dumps(run(), indent=2))

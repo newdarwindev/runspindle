@@ -78,6 +78,16 @@ def freeze(profile: dict[str, Any], repetitions: int) -> dict[str, Any]:
         "version": "destination-ledger-and-phase-scoped-observations.v1",
         "sha256": hashlib.sha256(runner.read_bytes()).hexdigest(),
     }
+    sources = {
+        name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+        for name in (
+            "tools/invoice_trial_runner.py",
+            "tools/invoice_trial_plan.py",
+            "tools/browser_effect_hero.py",
+            "composition.lock.json",
+            "scenarios/browser-effect-recovery-v1.json",
+        )
+    }
     pairs = []
     for repeat in range(repetitions):
         for index, case in enumerate(fixture["scenarios"]):
@@ -102,6 +112,7 @@ def freeze(profile: dict[str, Any], repetitions: int) -> dict[str, Any]:
                 "seed": case_seed,
                 "fixture_sha256": hashlib.sha256(raw).hexdigest(),
                 "scorer_sha256": scoring["sha256"],
+                "sources_sha256": digest(sources),
                 "fault": case["fault"],
                 "observation": case["observations"],
             }
@@ -124,6 +135,7 @@ def freeze(profile: dict[str, Any], repetitions: int) -> dict[str, Any]:
         "schema": "runspindle.invoice-pair-plan.v1",
         "profile": profile,
         "scorer": scoring,
+        "sources": sources,
         "repetitions": repetitions,
         "scheduled_trials": 2 * len(pairs),
         "pairs": pairs,
