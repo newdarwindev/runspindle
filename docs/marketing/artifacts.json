@@ -1291,6 +1291,18 @@
       "implementation_evidence": false,
       "kind": "compiled_artifact_integration_validation",
       "source_relationship": "Additive local integrated-tree validation; exact native output evidence is separate, no new native build or publication."
+    },
+    {
+      "historical_original": false,
+      "implementation_evidence": false,
+      "kind": "native_candidate_review",
+      "path": "docs/marketing/SRC-003-004-candidate-review.md",
+      "sha256": "c661028986bdbfcab78acc19c45ec4d495338765018dfd525f28727dbbf6499d",
+      "source_ids": [
+        "SRC-003",
+        "SRC-004"
+      ],
+      "source_relationship": "Review of public slide inventory and locally rebuilt native candidates"
     }
   ],
   "migration_status": "partial",
@@ -1302,8 +1314,8 @@
       "visual_keyboard_zoom": "blocked"
     },
     "html": "browser_visual_qa_pending",
-    "pdf": "SRC-002 actual native paper candidate and SRC-013 compiled canonical mirror; two older ReportLab presentation PDFs remain unpaired with authored decks; legacy paper PDF preserved separately.",
-    "tex": "SRC-002/SRC-013 paper inputs compiled; SRC-003/SRC-004 authored sources remain uncompiled.",
+    "pdf": "SRC-002 native paper candidate and SRC-013 compiled canonical mirror. SRC-003/SRC-004 native review candidates and the two preserved seven-page ReportLab derivatives have separate receipts. Legacy paper PDF preserved separately.",
+    "tex": "SRC-002/SRC-013 paper inputs and SRC-003/SRC-004 native deck candidates compiled.",
     "SRC-013": {
       "static_integrity": "passed",
       "root_integration": "local_checks_passed_remote_pending",
@@ -1329,18 +1341,42 @@
     "SRC-003": {
       "scope_accounting": "accounted_with_safe_exclusions",
       "source": "full_original_proposal_with_safe_exclusions",
-      "native_compile": "not_run",
-      "pdf_matches_authored_source": false,
-      "all_pages_text_links": "not_run",
-      "runtime": "not_claimed"
+      "runtime": "not_claimed",
+      "canonical_pdf": {
+        "path": "docs/marketing/argument.pdf",
+        "classification": "preserved_prior_ReportLab_derivative",
+        "matches_current_authored_source": false
+      },
+      "independent_private_source_confirmation": "pending",
+      "migration_status": "partial",
+      "native_candidate": {
+        "source": "docs/marketing/argument.tex",
+        "render_receipt": "docs/marketing/visual-review/argument/receipt.json",
+        "native_compile": "passed_offline_candidate",
+        "pdf_matches_authored_source": true,
+        "all_pages_text_links": "checked_offline_candidate",
+        "compiled_evidence": "docs/marketing/SRC-003-004-candidate-review.md"
+      }
     },
     "SRC-004": {
       "scope_accounting": "accounted_with_safe_exclusions",
       "source": "full_original_proposal_with_safe_exclusions",
-      "native_compile": "not_run",
-      "pdf_matches_authored_source": false,
-      "all_pages_text_links": "not_run",
-      "runtime": "not_claimed"
+      "runtime": "not_claimed",
+      "canonical_pdf": {
+        "path": "docs/marketing/fleet.pdf",
+        "classification": "preserved_prior_ReportLab_derivative",
+        "matches_current_authored_source": false
+      },
+      "independent_private_source_confirmation": "pending",
+      "migration_status": "partial",
+      "native_candidate": {
+        "source": "docs/marketing/fleet.tex",
+        "render_receipt": "docs/marketing/visual-review/fleet/receipt.json",
+        "native_compile": "passed_offline_candidate",
+        "pdf_matches_authored_source": true,
+        "all_pages_text_links": "checked_offline_candidate",
+        "compiled_evidence": "docs/marketing/SRC-003-004-candidate-review.md"
+      }
     },
     "SRC-009": {
       "source_mapping": "checked_separately",
