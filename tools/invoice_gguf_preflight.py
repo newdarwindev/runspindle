@@ -140,7 +140,7 @@ def guarded(
 
 
 def completion_command(
-    native: Path, model: Path, maximum: int, context: int, seed: int
+    native: Path, model: Path, maximum: int, context: int, seed: int, batch: int = 64
 ) -> list[str]:
     return [
         str(native / "llama-completion"),
@@ -169,7 +169,7 @@ def completion_command(
         "--ctx-size",
         str(context),
         "--batch-size",
-        "64",
+        str(batch),
         "--ubatch-size",
         "32",
         "--seed",

@@ -133,3 +133,68 @@ class PairedNativeTests(unittest.TestCase):
             (260, 192, 256, 0),
         )
         self.assertEqual(receipt["measured_generations"], 18)
+
+    def test_largest_safe_native_batch_on_all_historical_token_masks(self) -> None:
+        from tools.invoice_paired_native import EOG_IDS, prompt_batch
+
+        data = json.loads(
+            (paired.EVIDENCE / "invoice-native-batch-regression.json").read_bytes()
+        )
+        self.assertEqual(set(data["eog_ids"]), EOG_IDS)
+        earlier = json.loads(
+            (paired.EVIDENCE / "invoice-paired-native-results.json").read_bytes()
+        )
+        measures = [m for r in earlier["trials"] for m in r["measurements"]]
+        self.assertEqual(len(measures), 19)
+        for row, observed in zip(data["rows"], measures, strict=True):
+            self.assertEqual(row["ids_sha256"], observed["token_ids_sha256"])
+            ids = [1] * row["input_tokens"]
+            for pos, token in row["eog_positions"]:
+                ids[pos - 1] = token
+            safe = [
+                size
+                for size in range(32, 65)
+                if all(
+                    ids[min(end, len(ids)) - 1] not in EOG_IDS
+                    for end in range(size, len(ids) + size, size)
+                )
+            ]
+            self.assertEqual(prompt_batch(ids), max(safe))
+            self.assertEqual(prompt_batch(ids), row["chosen_batch"])
+            self.assertEqual(prompt_batch(ids), 63 if row["index"] == 19 else 64)
+        for end in EOG_IDS:
+            for seq in (
+                [end],
+                [1] * 62 + [end],
+                [1] * 64 + [end],
+                [1] * 31 + [end] * 33 + [1] * 9,
+            ):
+                with self.assertRaises(ValueError):
+                    prompt_batch(seq)
+        with self.assertRaises(ValueError):
+            prompt_batch([])
+
+    def test_advertised_batch_and_full_prompt_are_audited_before_sampling(self) -> None:
+        from tools.invoice_paired_native import EOG_IDS, verify_prompt_batches
+
+        def record(level: str, text: str) -> bytes:
+            return json.dumps(dict(type="log", time=0, level=level, msg=text)).encode()
+
+        raw = [
+            record("info", f"print_info: EOG token = {t} 'eog'\n")
+            for t in sorted(EOG_IDS)
+        ]
+        raw.append(
+            record(
+                "info",
+                "generate: n_ctx = 4096, n_batch = 63, n_predict = 32, n_keep = 0\n",
+            )
+        )
+        for start in range(0, 260, 63):
+            raw.append(record("debug", f"embd_inp.size(): 260, n_consumed: {start}\n"))
+            raw.append(record("debug", f"n_past = {min(260, start + 63)}\n"))
+        raw.append(record("debug", "n_remain: 31\n"))
+        verify_prompt_batches(b"\n".join(raw), 260, 63, 32)
+        for rows, size in ((raw, 64), (raw[1:], 63), (raw[:-2] + raw[-1:], 63)):
+            with self.assertRaises(ValueError):
+                verify_prompt_batches(b"\n".join(rows), 260, size, 32)

@@ -1,0 +1,317 @@
+{
+  "eog_ids": [
+    128247,
+    151643,
+    151645,
+    151662,
+    151663,
+    151664
+  ],
+  "prior_result_sha256": "f3bc6437fe94d0b6b2edb10b56ee672d5dd31cf0206725d9a723fdb826d947d2",
+  "rows": [
+    {
+      "chosen_batch": 64,
+      "eog_positions": [
+        [
+          33,
+          151645
+        ],
+        [
+          257,
+          151645
+        ]
+      ],
+      "ids_sha256": "d82036b4866edfbce2b91d062c97226b3504c6c304d703e69e78875e226a55d1",
+      "index": 1,
+      "input_tokens": 261
+    },
+    {
+      "chosen_batch": 64,
+      "eog_positions": [
+        [
+          33,
+          151645
+        ],
+        [
+          286,
+          151645
+        ]
+      ],
+      "ids_sha256": "8204d00840bb92ba8c1fb233560b683393e93bca888fe8126682dde888d0822f",
+      "index": 2,
+      "input_tokens": 290
+    },
+    {
+      "chosen_batch": 64,
+      "eog_positions": [
+        [
+          33,
+          151645
+        ],
+        [
+          257,
+          151645
+        ]
+      ],
+      "ids_sha256": "d82036b4866edfbce2b91d062c97226b3504c6c304d703e69e78875e226a55d1",
+      "index": 3,
+      "input_tokens": 261
+    },
+    {
+      "chosen_batch": 64,
+      "eog_positions": [
+        [
+          33,
+          151645
+        ],
+        [
+          286,
+          151645
+        ]
+      ],
+      "ids_sha256": "8204d00840bb92ba8c1fb233560b683393e93bca888fe8126682dde888d0822f",
+      "index": 4,
+      "input_tokens": 290
+    },
+    {
+      "chosen_batch": 64,
+      "eog_positions": [
+        [
+          33,
+          151645
+        ],
+        [
+          257,
+          151645
+        ]
+      ],
+      "ids_sha256": "33234f3d49bd2144408a0f618d3e6975d6dcee3f642391ef42878e010f3ecd16",
+      "index": 5,
+      "input_tokens": 261
+    },
+    {
+      "chosen_batch": 64,
+      "eog_positions": [
+        [
+          33,
+          151645
+        ],
+        [
+          286,
+          151645
+        ]
+      ],
+      "ids_sha256": "e17770aeb499ca071aff24370eee037f43a352bdfe4d951fff0a2a0581329005",
+      "index": 6,
+      "input_tokens": 290
+    },
+    {
+      "chosen_batch": 64,
+      "eog_positions": [
+        [
+          33,
+          151645
+        ],
+        [
+          257,
+          151645
+        ]
+      ],
+      "ids_sha256": "33234f3d49bd2144408a0f618d3e6975d6dcee3f642391ef42878e010f3ecd16",
+      "index": 7,
+      "input_tokens": 261
+    },
+    {
+      "chosen_batch": 64,
+      "eog_positions": [
+        [
+          33,
+          151645
+        ],
+        [
+          286,
+          151645
+        ]
+      ],
+      "ids_sha256": "e17770aeb499ca071aff24370eee037f43a352bdfe4d951fff0a2a0581329005",
+      "index": 8,
+      "input_tokens": 290
+    },
+    {
+      "chosen_batch": 64,
+      "eog_positions": [
+        [
+          33,
+          151645
+        ],
+        [
+          259,
+          151645
+        ]
+      ],
+      "ids_sha256": "3f6694d83c27c45ea64ce480423c4ad4b179fa6a0dee48edb9401be190a558cb",
+      "index": 9,
+      "input_tokens": 263
+    },
+    {
+      "chosen_batch": 64,
+      "eog_positions": [
+        [
+          33,
+          151645
+        ],
+        [
+          288,
+          151645
+        ]
+      ],
+      "ids_sha256": "51228e4f7a8042304535ae56f12f95c47909a7794c35c12ac13d47fb6ea7c844",
+      "index": 10,
+      "input_tokens": 292
+    },
+    {
+      "chosen_batch": 64,
+      "eog_positions": [
+        [
+          33,
+          151645
+        ],
+        [
+          259,
+          151645
+        ]
+      ],
+      "ids_sha256": "3f6694d83c27c45ea64ce480423c4ad4b179fa6a0dee48edb9401be190a558cb",
+      "index": 11,
+      "input_tokens": 263
+    },
+    {
+      "chosen_batch": 64,
+      "eog_positions": [
+        [
+          33,
+          151645
+        ],
+        [
+          288,
+          151645
+        ]
+      ],
+      "ids_sha256": "51228e4f7a8042304535ae56f12f95c47909a7794c35c12ac13d47fb6ea7c844",
+      "index": 12,
+      "input_tokens": 292
+    },
+    {
+      "chosen_batch": 64,
+      "eog_positions": [
+        [
+          33,
+          151645
+        ],
+        [
+          257,
+          151645
+        ]
+      ],
+      "ids_sha256": "e500bb174691a3191dbb213f557e6d261985374ea78ad98123cd768d704e4b47",
+      "index": 13,
+      "input_tokens": 261
+    },
+    {
+      "chosen_batch": 64,
+      "eog_positions": [
+        [
+          33,
+          151645
+        ],
+        [
+          286,
+          151645
+        ]
+      ],
+      "ids_sha256": "30c6c9b4019dab1ebae4a6fc57450d6921752035d4b767403b3db9e3ed1067e7",
+      "index": 14,
+      "input_tokens": 290
+    },
+    {
+      "chosen_batch": 64,
+      "eog_positions": [
+        [
+          33,
+          151645
+        ],
+        [
+          307,
+          151645
+        ]
+      ],
+      "ids_sha256": "23358ed8d4e609baa441fe2b71f449dbee4dd2fd2768dc228b133f0473ebc4cf",
+      "index": 15,
+      "input_tokens": 311
+    },
+    {
+      "chosen_batch": 64,
+      "eog_positions": [
+        [
+          33,
+          151645
+        ],
+        [
+          257,
+          151645
+        ]
+      ],
+      "ids_sha256": "e500bb174691a3191dbb213f557e6d261985374ea78ad98123cd768d704e4b47",
+      "index": 16,
+      "input_tokens": 261
+    },
+    {
+      "chosen_batch": 64,
+      "eog_positions": [
+        [
+          33,
+          151645
+        ],
+        [
+          286,
+          151645
+        ]
+      ],
+      "ids_sha256": "30c6c9b4019dab1ebae4a6fc57450d6921752035d4b767403b3db9e3ed1067e7",
+      "index": 17,
+      "input_tokens": 290
+    },
+    {
+      "chosen_batch": 64,
+      "eog_positions": [
+        [
+          33,
+          151645
+        ],
+        [
+          307,
+          151645
+        ]
+      ],
+      "ids_sha256": "23358ed8d4e609baa441fe2b71f449dbee4dd2fd2768dc228b133f0473ebc4cf",
+      "index": 18,
+      "input_tokens": 311
+    },
+    {
+      "chosen_batch": 63,
+      "eog_positions": [
+        [
+          33,
+          151645
+        ],
+        [
+          256,
+          151645
+        ]
+      ],
+      "ids_sha256": "f4be62cd57a21e2d146604944e77fee0e979521099f1f600b91b9edf15bef556",
+      "index": 19,
+      "input_tokens": 260
+    }
+  ]
+}

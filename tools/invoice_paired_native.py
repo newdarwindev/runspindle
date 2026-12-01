@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import re
 import subprocess
 import time
 from pathlib import Path
@@ -14,12 +15,62 @@ from tools import invoice_cpu_trial as cpu
 from tools import invoice_gguf_preflight as native
 from tools import invoice_trial_plan as planner
 from tools import invoice_trial_runner as controller
-from tools.invoice_gguf_meter import measured_action
+from tools.invoice_gguf_meter import measured_action, native_log_records
 
 EVIDENCE = cpu.ROOT / "docs/experiments"
 CAPSULE = EVIDENCE / "invoice-capability-capsule-v2.json"
 GATE = EVIDENCE / "invoice-capability-observations-v3.json"
 CONTEXT = 4096
+
+
+# All six EOG IDs printed by this pinned Q5_K_M model and binary in the original logs.
+EOG_IDS = frozenset({128247, 151643, 151645, 151662, 151663, 151664})
+
+
+def prompt_batch(ids: list[int]) -> int:
+    if not ids or ids[-1] in EOG_IDS:
+        raise ValueError("no safe final input chunk")
+    for size in range(64, 31, -1):
+        if all(ids[end - 1] not in EOG_IDS for end in range(size, len(ids) + 1, size)):
+            return size
+    raise ValueError("no admissible logical input batch")
+
+
+def verify_prompt_batches(raw: bytes, length: int, batch: int, maximum: int) -> None:
+    """Require native pre-sampling configuration, input offsets and decoded positions."""
+    starts = []
+    decoded = []
+    config = []
+    eogs = []
+    for entry in native_log_records(raw):
+        msg = entry["msg"]
+        if entry["level"] == "info":
+            if msg.startswith("generate: n_ctx ="):
+                config.append(msg)
+            eog = re.fullmatch(r"print_info: EOG token\s*= (\d+) '[^']*'\n", msg)
+            if eog:
+                eogs.append(int(eog[1]))
+        if entry["level"] != "debug":
+            continue
+        if msg.startswith("n_remain:"):
+            break
+        inp = re.fullmatch(r"embd_inp.size\(\): (\d+), n_consumed: (\d+)\n", msg)
+        if inp:
+            starts.append((int(inp[1]), int(inp[2])))
+        past = re.fullmatch(r"n_past = (\d+)\n", msg)
+        if past:
+            decoded.append(int(past[1]))
+    offsets = list(range(0, length, batch))
+    if (
+        config
+        != [
+            f"generate: n_ctx = {CONTEXT}, n_batch = {batch}, n_predict = {maximum}, n_keep = 0\n"
+        ]
+        or sorted(eogs) != sorted(EOG_IDS)
+        or starts != [(length, start) for start in offsets]
+        or decoded != [min(start + batch, length) for start in offsets]
+    ):
+        raise ValueError("native input configuration or prompt processing mismatch")
 
 
 def render_messages(
@@ -124,8 +175,15 @@ class NativeTurns:
             native_ids = json.loads(tok_stem.with_suffix(".out").read_bytes())
             if native_ids != ids:
                 raise ValueError("native and reference tokenizer disagree")
+            batch = prompt_batch(native_ids)
+            row["input_batch_size"] = batch
             args = native.completion_command(
-                self.binaries, self.model, maximum, CONTEXT, request["seed"]
+                self.binaries,
+                self.model,
+                maximum,
+                CONTEXT,
+                request["seed"],
+                batch,
             )
             row["generation_worker"] = {}
             row["started_generation"] = True
@@ -133,7 +191,9 @@ class NativeTurns:
                 args, path, stem, deadline - time.monotonic(), row["generation_worker"]
             )
             output = stem.with_suffix(".out")
-            met = measured_action(output.read_bytes(), len(ids), maximum)
+            raw = output.read_bytes()
+            verify_prompt_batches(raw, len(ids), batch, maximum)
+            met = measured_action(raw, len(ids), maximum)
             if time.monotonic() >= deadline:
                 raise TimeoutError("trial deadline after accounting")
             row.update(
@@ -202,6 +262,9 @@ def freeze_inputs(
     }
     config = dict(
         context=CONTEXT,
+        input_batch_rule="largest 32..64 with no GGUF EOG ID at any complete or final input chunk end; otherwise refuse before generation",
+        bound_eog_ids=sorted(EOG_IDS),
+        physical_microbatch=32,
         maximum_new_tokens=32,
         capsule_sha256=cpu.sha(CAPSULE),
         capability_receipt_sha256=cpu.sha(GATE),
@@ -225,7 +288,7 @@ def freeze_inputs(
         timeout_seconds_per_trial=120,
     )
     return dict(
-        schema="runspindle.paired-native-efficacy.v1",
+        schema="runspindle.paired-native-efficacy.v2",
         model_calls_before_run=0,
         config=config,
         tokenizer_files=cap["tokenizer_files"],
