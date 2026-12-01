@@ -4,12 +4,11 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 import subprocess
 import sys
-from typing import Any
 import unittest
-
+from pathlib import Path
+from typing import Any
 
 SCRIPT = Path(__file__).resolve()
 FIXTURE = SCRIPT.with_name("fixtures") / "synthetic-source-review.json"
@@ -24,10 +23,13 @@ CASES = {
 
 
 def review(request: dict[str, Any], grants: list[dict[str, Any]]) -> str:
-    if any(not isinstance(request.get(field), str) or not request[field] for field in SCOPE):
+    if any(
+        not isinstance(request.get(field), str) or not request[field] for field in SCOPE
+    ):
         return "request_scope_missing"
     matching = [
-        grant for grant in grants
+        grant
+        for grant in grants
         if all(grant.get(field) == request[field] for field in SCOPE)
     ]
     decisions = {grant.get("decision") for grant in matching}
@@ -36,7 +38,9 @@ def review(request: dict[str, Any], grants: list[dict[str, Any]]) -> str:
     if decisions != {"allow"}:
         return "grant_missing"
     notices = {grant.get("notice") for grant in matching}
-    if len(notices) != 1 or not all(isinstance(notice, str) and notice for notice in notices):
+    if len(notices) != 1 or not all(
+        isinstance(notice, str) and notice for notice in notices
+    ):
         return "grant_notice_conflict"
     if not request.get("notice"):
         return "notice_missing"
@@ -59,10 +63,18 @@ def rehearse(case: str) -> dict[str, Any]:
         imports[0]["use"] = "fixture-unreviewed-use"
 
     outcomes = [
-        {"source": request["source"], "destination": request["destination"], "outcome": review(request, grants)}
+        {
+            "source": request["source"],
+            "destination": request["destination"],
+            "outcome": review(request, grants),
+        }
         for request in imports
     ]
-    denied = {row["source"]: row["outcome"] for row in outcomes if row["outcome"] != "mock_allowed"}
+    denied = {
+        row["source"]: row["outcome"]
+        for row in outcomes
+        if row["outcome"] != "mock_allowed"
+    }
     return {
         "synthetic_only": True,
         "actual_rights_verified": False,
@@ -91,7 +103,11 @@ class SyntheticSourceReviewTests(unittest.TestCase):
                     {"fixture/alpha", "fixture/beta", "fixture/gamma"} - denied.keys(),
                 )
                 self.assertEqual(
-                    {r["source"]: r["outcome"] for r in receipt["decisions"] if r["outcome"] != "mock_allowed"},
+                    {
+                        r["source"]: r["outcome"]
+                        for r in receipt["decisions"]
+                        if r["outcome"] != "mock_allowed"
+                    },
                     denied,
                 )
 
