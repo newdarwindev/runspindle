@@ -24,7 +24,7 @@ OWNER = "session-owner-A"
 PAYLOAD = {"account": "A", "invoice": 107, "amount_cents": 54000, "currency": "USD"}
 
 
-class OwnerDestination(Destination):  # type: ignore[misc]
+class OwnerDestination(Destination):
     """Same destination, with independently scoped synthetic owner grants."""
 
     def allowed(self, action: str) -> bool:
