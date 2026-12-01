@@ -87,8 +87,8 @@ the table. The reader must resume the preceding paragraph after the page-top
 figure. Page 6 defines the currency period, costs and accepted-completion
 denominator. Its worked example continues on page 7 and explicitly reports
 undefined unit cost for zero accepted completions. The visual and extracted
-text preserve those conditions. The economics paragraph cites historical costs
-as synthetic inputs. References occupy pages 11–12. The receipt records 18
+text preserve those conditions. The economics paragraph labels its ten attempts
+and 20 USD total cost as a synthetic illustration. References occupy pages 11–12. The receipt records 18
 distinct external link targets and an 8.847 pt minimum extracted word-box
 height. [Paper receipt](visual-review/paper/receipt.json)
 
