@@ -33,6 +33,24 @@ def denied(call: Any, reason: str) -> None:
         raise AssertionError("gate accepted invalid evidence")
 
 
+def qualified_approval(
+    store: Any, registry: Any, version: str, identity: str, policy: Any
+) -> tuple[str, Any]:
+    """Construct a proposed approval for this exact durable evaluation."""
+    serving = import_module("refinery.serving")
+    key = registry.qualify(version, identity, policy)
+    candidate = store.get("candidate", key)
+    approval = serving.Approval(
+        candidate["candidate_sha256"],
+        candidate["evaluation_sha256"],
+        candidate["policy_sha256"],
+        "local",
+        "operator",
+        "fixture-approval",
+    )
+    return key, approval
+
+
 def invoice_fixture(store: Any, spec: dict[str, Any], mode: str) -> Any:
     lin = import_module("refinery.lineage")
     storage = import_module("refinery.storage")
@@ -289,17 +307,7 @@ def worker(stage: Path, root: Path, mode: str) -> dict[str, Any]:
         )
 
         def qualified(identity: str) -> tuple[str, Any]:
-            key = registry.qualify(version, identity, policy)
-            candidate = store.get("candidate", key)
-            approval = s.Approval(
-                candidate["candidate_sha256"],
-                candidate["evaluation_sha256"],
-                candidate["policy_sha256"],
-                "local",
-                "operator",
-                "fixture-approval",
-            )
-            return key, approval
+            return qualified_approval(store, registry, version, identity, policy)
 
         def activate(identity: str, key: str, approval: Any, generation: int) -> None:
             approvals.append(approval)
