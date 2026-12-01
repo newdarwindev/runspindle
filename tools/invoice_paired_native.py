@@ -114,24 +114,42 @@ class NativeTurns:
         self.model = model
         self.output = output
         self.capsule = capsule
-        self.tok = importlib.import_module(
-            "transformers"
-        ).AutoTokenizer.from_pretrained(
-            tokenizer, local_files_only=True, trust_remote_code=False, token=False
+        config = json.loads((tokenizer / "tokenizer_config.json").read_bytes())
+        environment = importlib.import_module(
+            "jinja2.sandbox"
+        ).ImmutableSandboxedEnvironment(trim_blocks=True, lstrip_blocks=True)
+        self.template = environment.from_string(config["chat_template"])
+        self.tokenizer = importlib.import_module("tokenizers").Tokenizer.from_file(
+            str(tokenizer / "tokenizer.json")
         )
         self.events: list[dict[str, Any]] = []
         self.index = 0
+
+    def render_prompt(self, messages: list[dict[str, str]]) -> tuple[str, list[int]]:
+        # The controller always supplies one system message and one serialized user task.
+        if (
+            type(messages) is not list
+            or len(messages) != 2
+            or any(
+                type(message) is not dict
+                or set(message) != {"role", "content"}
+                or message["role"] != role
+                or type(message["content"]) is not str
+                for message, role in zip(messages, ("system", "user"))
+            )
+        ):
+            raise ValueError("invalid paired decision messages")
+        prompt = self.template.render(
+            messages=messages, tools=None, add_generation_prompt=True
+        )
+        ids = self.tokenizer.encode(prompt, add_special_tokens=False).ids
+        return prompt, ids
 
     def decide(self, request: dict[str, Any], deadline: float) -> dict[str, Any]:
         self.index += 1
         stem = self.output / f"turn-{self.index:03d}"
         messages = render_messages(request, self.capsule)
-        prompt = self.tok.apply_chat_template(
-            messages, tokenize=False, add_generation_prompt=True
-        )
-        ids = self.tok.apply_chat_template(
-            messages, tokenize=True, add_generation_prompt=True, return_dict=False
-        )
+        prompt, ids = self.render_prompt(messages)
         path = stem.with_suffix(".txt")
         with path.open("x") as stream:
             stream.write(prompt)
@@ -262,6 +280,7 @@ def freeze_inputs(
     }
     config = dict(
         context=CONTEXT,
+        reference_tokenizer="pinned upstream Qwen chat template and tokenizer.json via Jinja2 and tokenizers",
         input_batch_rule="largest 32..64 with no GGUF EOG ID at any complete or final input chunk end; otherwise refuse before generation",
         bound_eog_ids=sorted(EOG_IDS),
         physical_microbatch=32,
@@ -288,7 +307,7 @@ def freeze_inputs(
         timeout_seconds_per_trial=120,
     )
     return dict(
-        schema="runspindle.paired-native-efficacy.v2",
+        schema="runspindle.paired-native-efficacy.v3",
         model_calls_before_run=0,
         config=config,
         tokenizer_files=cap["tokenizer_files"],

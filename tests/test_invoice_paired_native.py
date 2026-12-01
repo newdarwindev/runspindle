@@ -10,6 +10,31 @@ from tools import invoice_trial_runner as runner
 
 
 class PairedNativeTests(unittest.TestCase):
+    def test_paired_reference_rejects_malformed_message_envelopes(self) -> None:
+        renderer = paired.NativeTurns.__new__(paired.NativeTurns)
+        system = {"role": "system", "content": "s"}
+        user = {"role": "user", "content": "u"}
+        malformed: list[Any] = [
+            None,
+            (system, user),
+            [None, user],
+            [5, user],
+            [],
+            [system],
+            [user, system],
+            [dict(system, content=5), user],
+            [system, dict(user, tool_calls=[])],
+            [dict(system, role="assistant"), dict(user, role="tool")],
+            [system, user, user],
+            [{"role": "system"}, user],
+        ]
+        for messages in malformed:
+            with self.subTest(messages=messages):
+                with self.assertRaisesRegex(
+                    ValueError, "invalid paired decision messages"
+                ):
+                    renderer.render_prompt(messages)
+
     def test_exact_neutral_request_and_remaining_budget(self) -> None:
         evidence = Path(__file__).resolve().parents[1] / "docs/experiments"
         cap = json.loads(paired.CAPSULE.read_bytes())
