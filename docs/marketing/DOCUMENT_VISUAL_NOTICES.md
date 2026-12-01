@@ -82,10 +82,40 @@ notice-preservation condition in prose. The French and reformed German files
 identify MIT. These counts index the files' labels. Versions, alternatives
 and individual conditions remain in the files.
 
-The remaining notice review covers encoding vectors, metrics, mapping files,
-language loaders and files with custom conditions. Applying any distribution
-obligations to a particular deliverable, source and diagram reuse disposition,
-and owner approval for baseline changes and publication remain open.
+## Complete dependency trace
+
+The input inventory accounts for every member used to prepare the pinned
+cache. It distinguishes an exact upstream byte match from the evidence for a
+particular file's terms. The `notice_evidence` column locates the statement
+in a pinned file, names the upstream package notice, or marks the individual
+terms unresolved. Package catalogue labels come directly from the historical
+TeX Live database. Some packages contain files with different terms.
+[481-file notice inventory](visual-dependency-notices.tsv)
+
+| Members | Independent byte comparison |
+| ---: | --- |
+| 472 | Matched individual files in 111 archives from the final TeX Live 2023 repository. Each downloaded archive matched the size and SHA-512 in its historical package database. Its compressed database SHA-256 is `c3ed3818114393f3ff5ef5bb4fd3e8b460f49d0b2532457d72875c6b6bab34ae`. [Package database](https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2023/tlnet-final/tlpkg/texlive.tlpdb.xz) · [Package archives](https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2023/tlnet-final/archive/) |
+| 4 | The two German pattern files and their two wrappers match `dehyph-exptl` revision 70233 from the March 16 repository. Both pattern headers identify MIT. The wrappers carry Werner Lemberg's express use, modification and distribution notice. [Historical package](https://texlive.info/tlnet-archive/2024/03/16/tlnet/archive/dehyph-exptl.tar.xz) |
+| 3 | The installed `kanjix.map`, `pdftex.map` and `language.dat` match members of the March 12 TeX Live 2024 distribution. The review decoded XZ blocks 167, 169 and 303 by byte range and compared the individual tar members. The maps identify updmap as generator. The language file identifies tlmgr and labels the `language.us` preamble public domain. Its table refers to separately sourced language patterns. [TeX Live 2024 release tree](https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2024/texlive-20240312-texmf.tar.xz) |
+| 1 | The archived LaTeX kernel plus the matching Tectonic missing-file error patch produces the exact pinned `latex.ltx`. [Upstream patch](https://github.com/tectonic-typesetting/tectonic-texlive-bundles/blob/4b111c1f32492ca36d8656b670d3acab8d4bc066/bundles/texlive2023/patches/texlive/latex.ltx.diff) |
+| 1 | The one-line format entry point byte-matches Tectonic's published wrapper. The upstream repository retains its MIT notice. [Format wrapper](https://github.com/tectonic-typesetting/tectonic-texlive-bundles/blob/4b111c1f32492ca36d8656b670d3acab8d4bc066/bundles/texlive2023/include/tectonic/tectonic-format-latex.tex) · [Repository notice](https://github.com/tectonic-typesetting/tectonic-texlive-bundles/blob/4b111c1f32492ca36d8656b670d3acab8d4bc066/LICENSE) |
+
+All 76 Latin Modern inputs, including the metrics, outlines, encodings and
+LaTeX definitions, match CTAN archive members. All 39 Beamer input names
+appear in its code manifest, including the cached bibliography icon PDFs.
+For PGF, 51 of 52 files also match individual code blobs in the upstream
+3.1.10 tag. The remaining `pgf.revision.tex` sets the version and date.
+[Beamer code manifest](https://github.com/josephwright/beamer/blob/v3.71/doc/licenses/manifest-code.txt) · [PGF 3.1.10 code and documentation terms](https://github.com/pgf-tikz/pgf/blob/3.1.10/doc/generic/pgf/licenses/LICENSE)
+
+The inventory explicitly marks 56 inputs with unresolved individual or
+component terms.
+Examples include compiled TeX metrics, generated quote-pattern supplements
+without notice headers, two supplemental glyph lists and the component
+mappings in the generated updmap tables. The header line numbers are pointers
+for review. Some point to separate license texts or terms in another source
+file. The inventory describes the preparation cache, which includes inputs
+beyond the font subsets embedded in the PDFs. Any decision to redistribute a
+complete cache would require reviewing that broader set.
 
 ## Reconstructing the historical cache
 

@@ -141,9 +141,50 @@ the positive-denominator condition and its explicit zero case. Fleet slide 7
 preserved the aligned control conditions and the concluding qualification.
 PDFKit text extraction retained each inspected fleet label and associated
 control on the same line, and the paper's page-top table preceded its caption.
-All three PDFs are untagged. Assistive-technology navigation, semantic table
-associations and link traversal still await assessment.
+All three PDFs are untagged.
 
-The original source and diagram reuse dispositions, remaining transitive
-dependency notices, baseline decision and publication approval remain open.
-[Paper notices](SRC-002-NOTICES.md) · [Deck disposition](SRC-003-004-review.md)
+**Accessibility navigation.** A local macOS PDFKit view exposed 12, 12 and
+14 page nodes in its accessibility tree. The in-process inspection descended
+through each page's accessible children and found static text and link nodes
+for all three documents. On argument slide 8, the tree placed the equation,
+positive-denominator condition, symbol definitions and zero case in that
+order. On fleet slide 7, the title preceded one flattened text element
+containing both control-table columns. On paper page 4, the figure captions
+appeared after their table text. The view exposed no heading, table, row or
+cell roles in the three documents. A screen-reader user would therefore
+lack those navigation targets in the inspected tree. The inspection exercised
+PDFKit's exposed tree in a private window. Interactive VoiceOver speech,
+rotor navigation and keyboard link traversal remain untested.
+
+**Authored text, diagrams and external assets.** The receipt source commit
+`e7419bb79684431cc117bec4029e3d55843224c2`, the independently reviewed
+composition commit and this draft have identical hashes for each artifact's
+authored inputs and disposition file. The paper has six inputs, its root
+and five editable diagram tables. Each deck has 12, its root plus 11 TeX
+style or frame files. The paper disposition digest is
+`f94f360dd605645970c48e778e11d22369be9259ffd4219548e8f644d1968bee`. Both
+decks use `442d792ee20b93b990c0e3ecf808ebb26c71dca771ec9122c5222c6ca040b03f`.
+
+| Candidate | Historical material accounted for | What the candidate contains |
+| --- | --- | --- |
+| Paper | The map accounts for all 28 selected units, including 18 in the recursive paper closure and ten excluded units. | F01–F04 and F07 map to the five editable comparison, triage, effort, workflow and evaluation tables. F05–F06 map to the economics prose and its separate disposition. The original plotted expressions and coordinates were excluded. |
+| Argument | Ten original slide instances map to ten labeled frames. | The TeX supplies the text and table cells. Two reference frames bring the total to 12. |
+| Fleet | Ten original slide instances map to 12 labeled frames, including three separate identity, observation and control frames. | The TeX supplies the text and table cells. Two reference frames bring the total to 14. |
+
+Each source map records original expression exclusions. The compiled source
+closure has no imported illustration or historical PDF. Inspection of the
+candidate PDF objects found nine embedded Type 1C subset streams in each
+document and zero raster images (including inline images), form XObjects or
+file attachments in all three. The paper diagrams are typeset tables with
+captions. The decks use the authored style and stock typesetting primitives.
+The 23 paper-source and 20 deck-source tests passed. The historical originals
+are recorded in the private provenance manifest. This review checked the
+public disposition, exact inputs and compiled output. An independent wording
+comparison against the private originals was outside this evidence.
+[Paper disposition](SRC-002-disposition.json) · [Deck disposition](SRC-003-004-disposition.json) · [Economics disposition](SRC-005-disposition.json)
+
+The candidates implement the recorded exclusions for historical text, diagrams
+and binaries. Reusing the original expressions would require a separate rights
+decision. The remaining file-level notice questions are identified in the
+dependency inventory. Baseline acceptance and publication remain owner decisions.
+[Typesetting inputs and notices](DOCUMENT_VISUAL_NOTICES.md)
