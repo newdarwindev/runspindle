@@ -14,13 +14,28 @@ class WorkflowPrerequisites(unittest.TestCase):
         self.assertIn("  workflow_dispatch:", workflow)
         self.assertIn("tools/acceptance_gate.py system-test", workflow)
 
-    def test_every_validation_partition_initializes_pinned_submodules(self) -> None:
+    def test_validation_checkout_matches_each_job_role(self) -> None:
         workflow = (ROOT / ".github/workflows/validation.yml").read_text()
-        checkouts = re.findall(
-            r"(?ms)^      - uses: actions/checkout@[^\n]+\n(.*?)(?=^      -|\Z)",
-            workflow,
-        )
-        self.assertEqual(len(checkouts), 8)
-        for checkout in checkouts:
-            self.assertIn("          submodules: recursive", checkout)
-            self.assertIn("          persist-credentials: false", checkout)
+        jobs = dict(re.findall(
+            r"(?ms)^  ([\w-]+):\n(.*?)(?=^  [\w-]+:|\Z)",
+            workflow.split("\njobs:\n", 1)[1],
+        ))
+        partitions = {"quality", "component", "rust", *(f"mutation_{i}" for i in range(1, 5))}
+        aggregate = "strix-linux-x64"
+        self.assertEqual(set(jobs), partitions | {aggregate})
+        for name, job in jobs.items():
+            with self.subTest(job=name):
+                checkouts = re.findall(
+                    r"(?ms)^      - uses: actions/checkout@[^\n]+\n(.*?)(?=^      -|\Z)",
+                    job,
+                )
+                self.assertEqual(len(checkouts), 1)
+                checkout = checkouts[0]
+                self.assertNotRegex(checkout, r"(?m)^          (?:repository|path):")
+                self.assertRegex(checkout, r"(?m)^          persist-credentials: false$")
+                if name == aggregate:
+                    self.assertRegex(checkout, r"(?m)^          fetch-depth: 1$")
+                    self.assertRegex(checkout, r"(?m)^          submodules: false$")
+                    self.assertIn("          ref: ${{ github.sha }}", checkout.splitlines())
+                else:
+                    self.assertRegex(checkout, r"(?m)^          submodules: recursive$")
