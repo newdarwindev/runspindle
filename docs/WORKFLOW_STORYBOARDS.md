@@ -49,3 +49,15 @@ The [evidence manifest](../visual/reference/evidence.json) includes a later
 actual-render slot for each story. Review approval is pending. Actual-product
 screenshots, keyboard audit of the implemented product, document slide review,
 runtime behavior and live acceptance are separate evidence.
+
+## Candidate review for retained source times
+
+At composition revision `e4a512f`, the H01 unknown and H09 stale cards
+referred to a timestamp without showing one. The revised H01 card shows the
+last Tether update at 12:00:00 UTC. At the shared noon fixture clock, H09
+shows the fresh host observation at 11:59:55 UTC and the stale observation
+at 11:50:00 UTC. Disconnect preserves the stale source time.
+
+The candidate was rendered twice with the pinned headless shell. Inspection
+of the H01 and H09 reference frames confirmed the timestamps are visible in
+their corresponding cards. Baseline acceptance remains pending review.

@@ -51,9 +51,9 @@
       "font_notice": "docs/marketing/SRC-002-NOTICES.md"
     },
     {
-      "adaptation_limits": "Original full-scope concept adaptation with safe expression exclusions; native compilation not run. Preserved old PDF does not render this authored source.",
+      "adaptation_limits": "Original concept adaptation with the recorded exclusions. The pinned native review candidate renders the editable deck. The preserved seven-page ReportLab derivative retains its prior pairing.",
       "destination": "docs/marketing/argument.tex",
-      "license_review": "No verified historical expression reuse license. Original prose and native editable tables only; historical diagrams/style/binaries/private navigation excluded. Dependency/font notices require installed-closure review before build.",
+      "license_review": "Historical expression, diagrams, style, binaries and private navigation excluded. Embedded-font tracing and remaining build-cache notice questions are recorded in DOCUMENT_VISUAL_NOTICES.md. Independent confirmation of the private mapping and relevant rights remains open.",
       "migration_status": "partial",
       "modifications": "Every original slide and variant accounted for. Original Runspindle content, six attributed method references and explicit unsupported/live-not-run capability labels.",
       "published_adaptations": [
@@ -69,14 +69,15 @@
       "review_record": "docs/marketing/SRC-003-004-review.md",
       "source_receipt": "docs/marketing/SRC-003-004-source-receipt.json",
       "executable_implementation": "none_in_decks",
-      "verified_behavior": "static_source_integrity_only",
-      "artifact_acceptance": "blocked_native_build_and_all_pages_review",
-      "preserved_pdf": "older_ReportLab_derivative_not_authored_source_rendering"
+      "verified_behavior": "static_source_and_candidate_render_review_only",
+      "artifact_acceptance": "native_candidate_verified_final_migration_review_pending",
+      "preserved_pdf": "older_ReportLab_derivative_not_authored_source_rendering",
+      "compiled_evidence": "docs/marketing/SRC-003-004-candidate-review.md"
     },
     {
-      "adaptation_limits": "Original full-scope concept adaptation with safe expression exclusions; native compilation not run. Preserved old PDF does not render this authored source.",
+      "adaptation_limits": "Original concept adaptation with the recorded exclusions. The pinned native review candidate renders the editable deck. The preserved seven-page ReportLab derivative retains its prior pairing.",
       "destination": "docs/marketing/fleet.tex",
-      "license_review": "No verified historical expression reuse license. Original prose and native editable tables only; historical diagrams/style/binaries/private navigation excluded. Dependency/font notices require installed-closure review before build.",
+      "license_review": "Historical expression, diagrams, style, binaries and private navigation excluded. Embedded-font tracing and remaining build-cache notice questions are recorded in DOCUMENT_VISUAL_NOTICES.md. Independent confirmation of the private mapping and relevant rights remains open.",
       "migration_status": "partial",
       "modifications": "Every original slide and variant accounted for. Original Runspindle content, six attributed method references and explicit unsupported/live-not-run capability labels.",
       "published_adaptations": [
@@ -92,9 +93,10 @@
       "review_record": "docs/marketing/SRC-003-004-review.md",
       "source_receipt": "docs/marketing/SRC-003-004-source-receipt.json",
       "executable_implementation": "none_in_decks",
-      "verified_behavior": "static_source_integrity_only",
-      "artifact_acceptance": "blocked_native_build_and_all_pages_review",
-      "preserved_pdf": "older_ReportLab_derivative_not_authored_source_rendering"
+      "verified_behavior": "static_source_and_candidate_render_review_only",
+      "artifact_acceptance": "native_candidate_verified_final_migration_review_pending",
+      "preserved_pdf": "older_ReportLab_derivative_not_authored_source_rendering",
+      "compiled_evidence": "docs/marketing/SRC-003-004-candidate-review.md"
     },
     {
       "adaptation_limits": "Selected concepts and citations accounted for with explicit safe exclusions. Original expression rights and historical native rendering remain unresolved; no live economics.",
