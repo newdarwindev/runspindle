@@ -44,6 +44,14 @@ class GGUFAccountingTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 measured_action(log(changed), 123, 32)
+        for bad in (
+            records[:4] + records[5:],
+            records[:5] + records[6:],
+            records[:1] + [records[-1]] + records[1:-1],
+            records[:-1] + [("debug", "n_remain: 29\n"), records[-1]],
+        ):
+            with self.assertRaises(ValueError):
+                measured_action(log(bad), 123, 32)
         forged = records.copy()
         forged[2] = ("none", "n_remain: 29\n")
         self.assertEqual(

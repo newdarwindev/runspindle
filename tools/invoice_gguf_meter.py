@@ -71,7 +71,7 @@ def measured_action(
     log: bytes, expected_prompt: int, maximum_new: int
 ) -> dict[str, Any]:
     """Accept only a single noninteractive run with matching native token counters."""
-    if not 1 <= expected_prompt <= 4095 or not 1 <= maximum_new <= min(
+    if not 1 <= expected_prompt <= 4092 or not 1 <= maximum_new <= min(
         32, 4096 - expected_prompt
     ):
         raise ValueError("invalid prompt/output budget")
@@ -80,8 +80,15 @@ def measured_action(
     sampler_counts = []
     pieces = []
     content_pending = False
+    eog_seen = False
     for entry in native_log_records(log):
         msg, level = entry["msg"], entry["level"]
+        if content_pending:
+            if level != "none":
+                raise ValueError("missing immediate generated token piece")
+            pieces.append(msg)
+            content_pending = False
+            continue
         if level == "info":
             match = re.fullmatch(
                 r"llama_completion: number of tokens in prompt = (\d+)\n", msg
@@ -93,20 +100,25 @@ def measured_action(
                 msg,
             )
             if match:
+                if not remainders or sampler_counts:
+                    raise ValueError("premature or repeated sampling footer")
                 sampler_counts.append(int(match[1]))
         elif level == "debug":
             match = re.fullmatch(r"n_remain: (\d+)\n", msg)
             if match:
-                if content_pending:
-                    raise ValueError("missing generated token piece")
+                if prompt_counts != [expected_prompt] or sampler_counts or eog_seen:
+                    raise ValueError("sample outside the active generation")
                 remainders.append(int(match[1]))
                 content_pending = True
-        elif level == "none" and content_pending:
-            pieces.append(msg)
-            content_pending = False
+            elif msg == "found an EOG token\n":
+                if not remainders or sampler_counts or eog_seen:
+                    raise ValueError("unexpected end-of-generation event")
+                eog_seen = True
     count = len(remainders)
     if (
-        prompt_counts != [expected_prompt]
+        content_pending
+        or (not eog_seen and count != maximum_new)
+        or prompt_counts != [expected_prompt]
         or not 1 <= count <= maximum_new
         or remainders != list(range(maximum_new - 1, maximum_new - count - 1, -1))
         or sampler_counts != [expected_prompt + count]

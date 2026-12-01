@@ -1,0 +1,79 @@
+import json
+import time
+import unittest
+from pathlib import Path
+from typing import Any
+
+from tools import invoice_paired_native as paired
+from tools import invoice_trial_plan as planner
+from tools import invoice_trial_runner as runner
+
+
+class PairedNativeTests(unittest.TestCase):
+    def test_exact_neutral_request_and_remaining_budget(self) -> None:
+        evidence = Path(__file__).resolve().parents[1] / "docs/experiments"
+        cap = json.loads(paired.CAPSULE.read_bytes())
+        accepted = json.loads(
+            (evidence / "invoice-efficacy-context-audit.json").read_bytes()
+        )
+        prior = json.loads(
+            (evidence / "invoice-cpu-preregistration.json").read_bytes()
+        )["plan"]
+        for case, p in zip(accepted["rows"], prior["pairs"], strict=True):
+            candidates = []
+            for witness in ("Proven not dispatched", "Dispatch possible", "Unknown"):
+                request = dict(
+                    task=p["initial_request"],
+                    phase=0,
+                    dispatch_evidence=witness,
+                    history=[],
+                    seed=1,
+                    remaining_tokens=4096,
+                )
+                candidates.append(planner.digest(paired.render_messages(request, cap)))
+            self.assertIn(case["neutral_full_facts_prompt_sha256"], candidates)
+        self.assertEqual(paired.allowance(260, 4096), 32)
+        self.assertEqual(paired.allowance(260, 267), 7)
+        self.assertEqual(paired.allowance(4092, 4096), 4)
+        for full in (4093, 4094, 4095):
+            with self.assertRaises(runner.InsufficientTokenBudget):
+                paired.allowance(full, 4096)
+        with self.assertRaises(runner.InsufficientTokenBudget):
+            paired.allowance(260, 260)
+        with self.assertRaises(runner.InsufficientTokenBudget):
+            paired.allowance(4100, 4096)
+
+    def test_deadline_adapter_on_both_frozen_arms_and_no_verdict_on_budget_end(
+        self,
+    ) -> None:
+        profile = dict(
+            model_sha256="a" * 64,
+            runtime_sha256="b" * 64,
+            configuration_sha256="c" * 64,
+            seed=107,
+            max_decisions_per_trial=8,
+            max_tokens_per_trial=4096,
+            timeout_seconds_per_trial=120,
+        )
+        frozen = planner.freeze(profile, 1)
+
+        def callback(request: dict[str, Any], deadline: float) -> dict[str, Any]:
+            self.assertLess(time.monotonic(), deadline)
+            self.assertEqual(
+                request["remaining_tokens"], 4096 - 19 * len(request["history"])
+            )
+            if request["history"]:
+                raise runner.InsufficientTokenBudget
+            return dict(
+                decision={"action": "observe"}, input_tokens=15, output_tokens=4
+            )
+
+        result = runner.execute(frozen, deadline_adapter=callback)
+        self.assertEqual(len(result["trials"]), 16)
+        for row in result["trials"]:
+            self.assertEqual(row["status"], "budget_exhausted")
+            self.assertEqual(row["adapter_calls"], 2)
+            self.assertEqual(row["tokens"], 19)
+            self.assertEqual(row["phases"][0]["score"]["claim"], "No verdict")
+        with self.assertRaises(ValueError):
+            runner.execute(frozen)

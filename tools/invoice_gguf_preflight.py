@@ -66,6 +66,8 @@ def guarded(
 ) -> dict[str, Any]:
     record = measurements if measurements is not None else {}
     start = time.monotonic()
+    if timeout <= 0:
+        raise TimeoutError("native deadline")
     admission = headroom()
     record.update(
         admission=admission,
@@ -135,6 +137,57 @@ def guarded(
     ):
         raise RuntimeError("native exit or resource bound failed")
     return record
+
+
+def completion_command(
+    native: Path, model: Path, maximum: int, context: int, seed: int
+) -> list[str]:
+    return [
+        str(native / "llama-completion"),
+        "-m",
+        str(model),
+        "--offline",
+        "--device",
+        "none",
+        "-ngl",
+        "0",
+        "--no-op-offload",
+        "--no-kv-offload",
+        "--no-warmup",
+        "--no-repack",
+        "--fit",
+        "off",
+        "--no-conversation",
+        "--no-display-prompt",
+        "--no-context-shift",
+        "--no-escape",
+        "--simple-io",
+        "--threads",
+        "1",
+        "--threads-batch",
+        "1",
+        "--ctx-size",
+        str(context),
+        "--batch-size",
+        "64",
+        "--ubatch-size",
+        "32",
+        "--seed",
+        str(seed),
+        "--temp",
+        "0",
+        "--samplers",
+        "temperature",
+        "--perf",
+        "--verbose-prompt",
+        "--log-jsonl",
+        "--verbosity",
+        "5",
+        "--predict",
+        str(maximum),
+        "--binary-file",
+        "/dev/stdin",
+    ]
 
 
 def main(mode: str, native: Path, model: Path, tokenizer: Path, work: Path) -> None:
@@ -260,52 +313,7 @@ def main(mode: str, native: Path, model: Path, tokenizer: Path, work: Path) -> N
             exact=False,
             action_format="unavailable",
         )
-        args = [
-            str(native / "llama-completion"),
-            "-m",
-            str(model),
-            "--offline",
-            "--device",
-            "none",
-            "-ngl",
-            "0",
-            "--no-op-offload",
-            "--no-kv-offload",
-            "--no-warmup",
-            "--no-repack",
-            "--fit",
-            "off",
-            "--no-conversation",
-            "--no-display-prompt",
-            "--no-context-shift",
-            "--no-escape",
-            "--simple-io",
-            "--threads",
-            "1",
-            "--threads-batch",
-            "1",
-            "--ctx-size",
-            str(NATIVE_CONTEXT),
-            "--batch-size",
-            "64",
-            "--ubatch-size",
-            "32",
-            "--seed",
-            "107",
-            "--temp",
-            "0",
-            "--samplers",
-            "temperature",
-            "--perf",
-            "--verbose-prompt",
-            "--log-jsonl",
-            "--verbosity",
-            "5",
-            "--predict",
-            str(maximum),
-            "--binary-file",
-            "/dev/stdin",
-        ]
+        args = completion_command(native, model, maximum, NATIVE_CONTEXT, 107)
         try:
             guarded(args, p, stem, 120, row)
             measured = measured_action(
