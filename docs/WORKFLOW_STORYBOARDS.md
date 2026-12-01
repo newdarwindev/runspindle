@@ -61,3 +61,9 @@ at 11:50:00 UTC. Disconnect preserves the stale source time.
 The candidate was rendered twice with the pinned headless shell. Inspection
 of the H01 and H09 reference frames confirmed the timestamps are visible in
 their corresponding cards. Baseline acceptance remains pending review.
+
+## Parent coverage and baseline review
+
+[Coverage manifest](../visual/coverage.json) records the 60 issue dispositions from #30, the composition parent and five hero parents' visual criteria, and the six canonical generation families. A hero ID and state locate a frame in the scenario manifest and its named PNG in the evidence manifest. A family and state identify a canonical source at the pinned revision. Entries marked behavioral remain with their parent. Document families use their own page or slide dimensions. The family slots track later composition comparisons.
+
+The independent review entry records acceptance of the five generated storyboard references at the tested revision and the zero-pixel threshold. The retained rendering receipt predates that decision. Reopen the affected review if its source, fixture, state vocabulary, geometry, threshold or reference bytes change. When a parent adds a visible surface, update its disposition and canonical family, or add a new state in the existing family. Record its fixture, geometry, reference and later capture slot before extending the coverage claim.
