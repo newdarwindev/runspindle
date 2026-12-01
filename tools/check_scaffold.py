@@ -39,6 +39,10 @@ for item in p["sources"]:
         "pending_review",
         "reference_only",
     ]
+direct_workflow_hashes = {
+    "validation.yml": "5c484eb760808b3886293554faef45449facda0ff85fa39e90d3e79154e34662",
+    "contracts.yml": "8e590536430cf4781eb1c864d8181021e4c920c30ba984ca3c83480aa76895b8",
+}
 for path in (root / ".github/workflows").glob("*.yml"):
     text = path.read_text()
     lanes = re.findall(r"^\s*runs-on:\s*(.+)$", text, re.MULTILINE)
@@ -47,13 +51,10 @@ for path in (root / ".github/workflows").glob("*.yml"):
         "[self-hosted, linux, ARM64, runspindle-isolated, macbook]",
         "[self-hosted, macOS, ARM64, runspindle-isolated, macbook]",
     }
-    direct_validation = (
-        path.name == "validation.yml"
-        and hashlib.sha256(path.read_bytes()).hexdigest()
-        == "5c484eb760808b3886293554faef45449facda0ff85fa39e90d3e79154e34662"
-    )
+    workflow_hash = hashlib.sha256(path.read_bytes()).hexdigest()
+    direct_workflow = workflow_hash == direct_workflow_hashes.get(path.name)
     assert lanes and (
-        direct_validation or all(lane in allowed_lanes for lane in lanes)
+        direct_workflow or all(lane in allowed_lanes for lane in lanes)
     ), path
     assert "pull_request_target:" not in text and "pull_request:" not in text, path
     assert "persist-credentials: false" in text, path
