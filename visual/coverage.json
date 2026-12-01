@@ -1,0 +1,522 @@
+{
+  "schema": "runspindle.visual-coverage.v1",
+  "scope": "Generation and later capture slots for the issue #30 inventory.",
+  "inventory_source": "https://github.com/newdarwindev/runspindle/issues/30",
+  "inventory_body_sha256": "9086e331859af1d765aa62ad9cc0d9f0aa888984f75a8d047eafa3af92cc256f",
+  "generation_fixture": "visual/storyboards.json",
+  "composition_evidence": "visual/reference/evidence.json",
+  "canonical_families": {
+    "messages": {
+      "owner_issue": "runspindle-tether#6",
+      "revision": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921",
+      "source_or_evidence": "docs/visual-reference/evidence.json",
+      "geometry_source": "web viewports recorded by canonical renderer",
+      "later_actual_render": {
+        "status": "not_run",
+        "capture": null,
+        "scope": "Later composition comparison to the named baseline; component-owned results remain in the linked evidence."
+      }
+    },
+    "fleet": {
+      "owner_issue": "runspindle-console#6",
+      "revision": "a0706bc907beb17fa5b4a6ad11639d45a02bf9be",
+      "source_or_evidence": "visual/scenarios.mjs",
+      "geometry_source": "visual/build.mjs and tests/probe_console_visuals.py",
+      "later_actual_render": {
+        "status": "not_run",
+        "capture": null,
+        "scope": "Later composition comparison to the named baseline; component-owned results remain in the linked evidence."
+      }
+    },
+    "vision": {
+      "owner_issue": "runspindle-console#7",
+      "revision": "f533868a1e0d7b215fce285b9c46c9d81c6e21aa",
+      "source_or_evidence": "docs/visual/vision/generated/evidence.json",
+      "geometry_source": "cases in source_or_evidence",
+      "later_actual_render": {
+        "status": "not_run",
+        "capture": null,
+        "scope": "Later composition comparison to the named baseline; component-owned results remain in the linked evidence."
+      }
+    },
+    "browser_page": {
+      "owner_issue": "runspindle-browser#11",
+      "revision": "bd41b3849be0fde81d2d34586c7ba8ca5a13f974",
+      "source_or_evidence": "docs/visual/generated/evidence.json",
+      "geometry_source": "scenarios in source_or_evidence",
+      "later_actual_render": {
+        "status": "not_run",
+        "capture": null,
+        "scope": "Later composition comparison to the named baseline; component-owned results remain in the linked evidence."
+      }
+    },
+    "paper_and_decks": {
+      "owner_issue": "runspindle#29",
+      "revision": "64be21243749cecc4d214b6f372ff42eda0b0c61",
+      "source_or_evidence": "docs/marketing/visual-review/repeat-comparison.json",
+      "geometry_source": "geometry_points in each paper, argument and fleet receipt",
+      "later_actual_render": {
+        "status": "not_run",
+        "capture": null,
+        "scope": "Later composition comparison to the named baseline; component-owned results remain in the linked evidence."
+      }
+    },
+    "refinery_paper": {
+      "owner_issue": "runspindle-refinery#11",
+      "revision": "ba1efe1e5aa3b3874b48dfd4f347c9ecf428c29e",
+      "source_or_evidence": "docs/paper-visual/manifest.json",
+      "geometry_source": "references in source_or_evidence",
+      "later_actual_render": {
+        "status": "not_run",
+        "capture": null,
+        "scope": "Later composition comparison to the named baseline; component-owned results remain in the linked evidence."
+      }
+    }
+  },
+  "issue_dispositions": {
+    "runspindle#1": {
+      "families": [
+        "messages",
+        "fleet",
+        "vision",
+        "browser_page",
+        "paper_and_decks",
+        "refinery_paper"
+      ],
+      "disposition": "Shared synthetic schema/fixture work: reuse across all generation lanes; no independent visual surface."
+    },
+    "runspindle#2": {
+      "families": [
+        "composition"
+      ],
+      "disposition": "This coverage/composition sibling owns the shared manifest and cross-surface storyboard, not duplicate component mockups."
+    },
+    "runspindle#3": {
+      "families": [
+        "fleet",
+        "vision",
+        "browser_page",
+        "paper_and_decks"
+      ],
+      "disposition": "Requirement/source disposition mapping has no independent visual surface; map its requirements into actual console, pages and document lanes."
+    },
+    "runspindle#4": {
+      "families": [
+        "paper_and_decks"
+      ],
+      "disposition": "Paper pages/figures: documents."
+    },
+    "runspindle#5": {
+      "families": [
+        "paper_and_decks"
+      ],
+      "disposition": "Argument slides: documents, with an artifact-specific manifest."
+    },
+    "runspindle#6": {
+      "families": [
+        "paper_and_decks"
+      ],
+      "disposition": "Fleet slides: documents, with separate capability-label review."
+    },
+    "runspindle#7": {
+      "families": [
+        "paper_and_decks"
+      ],
+      "disposition": "Existing paper equations/assumptions: documents; mathematical correctness remains in the parent, no invented economics UI."
+    },
+    "runspindle#8": {
+      "families": [
+        "messages"
+      ],
+      "disposition": "H01 progress presentation: tether; end-to-end correctness remains separate."
+    },
+    "runspindle#9": {
+      "families": [
+        "fleet"
+      ],
+      "disposition": "H02 host/session status reuses console where displayed; native lifecycle has no additional visual surface."
+    },
+    "runspindle#10": {
+      "families": [],
+      "disposition": "H03 origin/account enforcement is a trusted-observation/vault invariant; no new credential UI is specified."
+    },
+    "runspindle#11": {
+      "families": [],
+      "disposition": "H04 encrypted profile isolation/forgetting is a storage invariant; no standalone UI is specified."
+    },
+    "runspindle#12": {
+      "families": [],
+      "disposition": "H05 website-effect reconciliation uses a controlled website fixture; no product-owned website UI is specified. Do not redesign third-party pages."
+    },
+    "runspindle#13": {
+      "families": [
+        "fleet"
+      ],
+      "disposition": "H06 takeover/handback presentation: console; no second authority UI or screenshot proof of fencing."
+    },
+    "runspindle#14": {
+      "families": [
+        "messages",
+        "fleet"
+      ],
+      "disposition": "H07 artifact/receipt presentation: tether and console; exact bytes/durable delivery remain behavioral."
+    },
+    "runspindle#15": {
+      "families": [
+        "fleet"
+      ],
+      "disposition": "H08 freshness/correlation/readback presentation: console; telemetry persistence remains behavioral."
+    },
+    "runspindle#16": {
+      "families": [
+        "fleet"
+      ],
+      "disposition": "H09 fleet/task/desktop presentation: console; actual stream compatibility remains separate."
+    },
+    "runspindle#17": {
+      "families": [
+        "messages"
+      ],
+      "disposition": "H10 existing reply/reaction text can reuse tether; lineage/split validity needs no new review dashboard."
+    },
+    "runspindle#18": {
+      "families": [],
+      "disposition": "H11 evaluation, exact approval and serving rollback define no owned UI; no invented optimizer dashboard."
+    },
+    "runspindle#19": {
+      "families": [],
+      "disposition": "H12 release pins/install/rollback define no GUI; actual target evidence is not replaceable by mockups."
+    },
+    "runspindle#22": {
+      "families": [
+        "messages"
+      ],
+      "disposition": "Existing API-key H01 sibling reuses tether; no duplicate visual issue or change to its deferred label."
+    },
+    "runspindle#23": {
+      "families": [
+        "fleet"
+      ],
+      "disposition": "Existing API-key H02 sibling reuses console for displayed session states; no new UI or relabeling."
+    },
+    "runspindle#24": {
+      "families": [
+        "fleet"
+      ],
+      "disposition": "Existing API-key H08 sibling reuses console; provider/telemetry acceptance remains separate."
+    },
+    "runspindle#25": {
+      "families": [],
+      "disposition": "Existing API-key H11 sibling has no specified visual UI; preserve its live-evaluation gates and labels."
+    },
+    "runspindle#26": {
+      "families": [],
+      "disposition": "Existing live-provider coverage issue coordinates provider-backed lanes, not another visual surface; this generation map is distinct."
+    },
+    "runspindle-core#1": {
+      "families": [
+        "messages",
+        "fleet"
+      ],
+      "disposition": "Orchestration/recovery/artifact adapter harness; UI fixtures are shared with console/Tether rather than duplicated."
+    },
+    "runspindle-core#2": {
+      "families": [
+        "messages"
+      ],
+      "disposition": "Admission/identity enforcement is backend behavior; displayed request states reuse Tether."
+    },
+    "runspindle-core#3": {
+      "families": [
+        "messages",
+        "fleet"
+      ],
+      "disposition": "Pinned coordination and uncertain-effect recovery are backend behavior; displayed status reuses console/Tether."
+    },
+    "runspindle-core#4": {
+      "families": [
+        "messages",
+        "fleet"
+      ],
+      "disposition": "Exact artifact-byte validation is not a visual assertion; existing artifact presentation reuses console/Tether."
+    },
+    "runspindle-core#5": {
+      "families": [
+        "messages",
+        "fleet"
+      ],
+      "disposition": "Exact-target delivery is backend behavior; receipt presentation reuses console/Tether."
+    },
+    "runspindle-core#8": {
+      "families": [
+        "messages",
+        "fleet"
+      ],
+      "disposition": "Existing F03 API-key lane adds no UI; reuse existing displayed states without a duplicate sibling."
+    },
+    "runspindle-host#1": {
+      "families": [],
+      "disposition": "Native protocol/lifecycle fake harness defines no product-owned UI."
+    },
+    "runspindle-host#2": {
+      "families": [
+        "fleet"
+      ],
+      "disposition": "Actual native session lifecycle is an adapter contract; console owns session presentation."
+    },
+    "runspindle-host#4": {
+      "families": [
+        "fleet"
+      ],
+      "disposition": "Existing F04 API-key lane has no separate UI; console references are not native-client compatibility evidence."
+    },
+    "runspindle-browser#1": {
+      "families": [
+        "fleet"
+      ],
+      "disposition": "Handoff-state fixtures are reused by console; vault/browser mocks do not need another UI."
+    },
+    "runspindle-browser#2": {
+      "families": [],
+      "disposition": "Credential-storage specification lift is document/contract work, not a visual product surface."
+    },
+    "runspindle-browser#3": {
+      "families": [],
+      "disposition": "OpenBao resolver port is backend behavior, not a new vault UI."
+    },
+    "runspindle-browser#4": {
+      "families": [
+        "fleet"
+      ],
+      "disposition": "Gateway authority state presentation reuses console; durable fencing remains behavioral."
+    },
+    "runspindle-browser#5": {
+      "families": [
+        "browser_page"
+      ],
+      "disposition": "Product page/architecture assets: browserpage."
+    },
+    "runspindle-browser#6": {
+      "families": [],
+      "disposition": "Origin/account/epoch-scoped credential resolution is backend enforcement, not a new login mockup."
+    },
+    "runspindle-browser#7": {
+      "families": [],
+      "disposition": "Encrypted profile/forgetting contract has no specified independent UI."
+    },
+    "runspindle-browser#8": {
+      "families": [],
+      "disposition": "Website reconciliation uses a local synthetic external-site fixture; do not add an invented product UI."
+    },
+    "runspindle-browser#9": {
+      "families": [
+        "fleet"
+      ],
+      "disposition": "Exclusive takeover/handback presentation: console, shared with F12/H06."
+    },
+    "runspindle-tether#1": {
+      "families": [
+        "messages"
+      ],
+      "disposition": "Synthetic payload/render fixtures: tether; no duplicate harness."
+    },
+    "runspindle-tether#2": {
+      "families": [
+        "messages"
+      ],
+      "disposition": "Audit event/receipt distinctions reuse tether; source mapping remains document work."
+    },
+    "runspindle-tether#3": {
+      "families": [
+        "messages"
+      ],
+      "disposition": "Identity-bound progress/message/attachment presentation: tether."
+    },
+    "runspindle-refinery#1": {
+      "families": [],
+      "disposition": "Offline lineage/provider/approval test doubles have no specified UI."
+    },
+    "runspindle-refinery#2": {
+      "families": [],
+      "disposition": "Experiment helper port defines no UI; do not invent an experiment dashboard."
+    },
+    "runspindle-refinery#3": {
+      "families": [
+        "refinery_paper"
+      ],
+      "disposition": "Paper pages and eight selected figure slots: refinerypaper."
+    },
+    "runspindle-refinery#4": {
+      "families": [],
+      "disposition": "Immutable feedback lineage and leakage-safe datasets are data invariants, not visual acceptance."
+    },
+    "runspindle-refinery#5": {
+      "families": [],
+      "disposition": "Evaluation budgets/evidence locks define no UI; synthetic chart correctness in paper is covered separately."
+    },
+    "runspindle-refinery#6": {
+      "families": [],
+      "disposition": "Exact candidate approval/rollback is an authority/serving invariant, not an invented approval UI."
+    },
+    "runspindle-refinery#9": {
+      "families": [],
+      "disposition": "Existing F14 API-key evaluation sibling adds no UI; no separate visual issue."
+    },
+    "runspindle-refinery#10": {
+      "families": [],
+      "disposition": "Existing F15 API-key attribution/rollback sibling adds no UI; no separate visual issue."
+    },
+    "runspindle-console#1": {
+      "families": [
+        "fleet"
+      ],
+      "disposition": "Canonical synthetic visual fixture family: console."
+    },
+    "runspindle-console#2": {
+      "families": [
+        "vision"
+      ],
+      "disposition": "Vision product page: vision, separate from runtime UI."
+    },
+    "runspindle-console#3": {
+      "families": [
+        "fleet"
+      ],
+      "disposition": "F12 runtime fleet/desktop state references: console."
+    },
+    "runspindle-platform#1": {
+      "families": [
+        "fleet"
+      ],
+      "disposition": "Dependency/telemetry/distribution harness defines no product UI; displayed telemetry reuses console."
+    },
+    "runspindle-platform#2": {
+      "families": [],
+      "disposition": "Monitoring document/support matrix lift is not a new dashboard."
+    },
+    "runspindle-platform#3": {
+      "families": [
+        "fleet"
+      ],
+      "disposition": "Telemetry state and correlation presentation reuses console; collector persistence/privacy remain backend gates."
+    },
+    "runspindle-platform#4": {
+      "families": [],
+      "disposition": "Pinned release/install/rollback contract has no specified GUI; no mockup proves installed bytes."
+    }
+  },
+  "composition_parent_criteria": {
+    "parent": "runspindle#2",
+    "section": "Deliverables (ordered as in the parent)",
+    "rows": [
+      [
+        "Bind composition, component and fixture revisions",
+        "visual/reference/evidence.json#source"
+      ],
+      [
+        "Select component and full isolated modes",
+        "behavioral only"
+      ],
+      [
+        "Exercise the nine-step lifecycle",
+        "h01,h06,h07,h08,h09; remaining backend steps have no separate surface"
+      ],
+      [
+        "Recover from interrupted transitions",
+        "h01:unknown,h06:incomplete-handback,h07:unknown,h08:telemetry-exported; restart proof stays in parent"
+      ],
+      [
+        "Assert forbidden effects independently",
+        "behavioral only"
+      ],
+      [
+        "Handle late, duplicate or missing observations",
+        "h01:admitted,h07:unknown,h08:telemetry-readback,h09:stale"
+      ],
+      [
+        "Publish truthful bounded evidence",
+        "visual/reference/evidence.json#coverage; separate application capture slots"
+      ],
+      [
+        "Document local reproduction, cleanup and mutations",
+        "docs/WORKFLOW_STORYBOARDS.md"
+      ]
+    ],
+    "acceptance": "Component isolation, real adapter availability, persistence, normalized runtime results, rollback and cleanup remain parent-owned. Only normalized reference image bytes are compared here."
+  },
+  "hero_parent_criteria": {
+    "runspindle#8": {
+      "One admitted original intent": "h01:admitted",
+      "explicit revision identity": "messages:edited",
+      "exact thread/task/session chain": "h01:running",
+      "zero unauthorized dispatch, hidden-event mirroring or blind delivery retries.": "behavioral only",
+      "Record independently observed call counts/order, external-effect ledger, identity chain and forbidden-call assertions. At least one deliberately broken identity/state/digest/authority mutation must make this scenario fail.": "behavioral only",
+      "Cover duplicate/reordered delivery, stale revisions/observations, timeout/dependency outage and interruption at each consequential transition applicable to this case. Recovery claims use fresh processes with actual durable stores; all-fake restart results remain model evidence.": "behavioral only",
+      "Repeat with fixed seed and injected clock/IDs; normalized outcomes and fixture digests match. Preserve not-run/passed/failed/blocked/unknown separately, and make required blocked/failed/not-run gates a non-success aggregate.": "behavioral only"
+    },
+    "runspindle#13": {
+      "Passive view grants zero control": "h06:simulated",
+      "no concurrent agent/human authority": "h06:takeover-granted",
+      "stale/forged/wrong-holder release denied": "fleet:wrong-holder,stale-epoch",
+      "interrupted closure/restart cannot restore agent authority.": "h06:incomplete-handback",
+      "Record independently observed call counts/order, external-effect ledger, identity chain and forbidden-call assertions. At least one deliberately broken identity/state/digest/authority mutation must make this scenario fail.": "behavioral only",
+      "Cover duplicate/reordered delivery, stale revisions/observations, timeout/dependency outage and interruption at each consequential transition applicable to this case. Recovery claims use fresh processes with actual durable stores; all-fake restart results remain model evidence.": "behavioral only",
+      "Repeat with fixed seed and injected clock/IDs; normalized outcomes and fixture digests match. Preserve not-run/passed/failed/blocked/unknown separately, and make required blocked/failed/not-run gates a non-success aggregate.": "behavioral only"
+    },
+    "runspindle#14": {
+      "Altered bytes/stale validator/forged or wrong-target receipt rejected": "h07:accepted-delivery-unknown; rejection is behavioral",
+      "accepted bytes reused without regeneration": "h07:accepted-delivery-unknown",
+      "delivered requires matching verified receipt": "h07:delivered",
+      "unknown preserved without duplicate effects.": "h07:unknown",
+      "Record independently observed call counts/order, external-effect ledger, identity chain and forbidden-call assertions. At least one deliberately broken identity/state/digest/authority mutation must make this scenario fail.": "behavioral only",
+      "Cover duplicate/reordered delivery, stale revisions/observations, timeout/dependency outage and interruption at each consequential transition applicable to this case. Recovery claims use fresh processes with actual durable stores; all-fake restart results remain model evidence.": "behavioral only",
+      "Repeat with fixed seed and injected clock/IDs; normalized outcomes and fixture digests match. Preserve not-run/passed/failed/blocked/unknown separately, and make required blocked/failed/not-run gates a non-success aggregate.": "behavioral only"
+    },
+    "runspindle#15": {
+      "Emitted/queued/rejected/persisted distinct": "h08:telemetry-queued,telemetry-exported,telemetry-persisted; rejection is behavioral",
+      "local HTTP success insufficient": "h08:telemetry-exported",
+      "duplication/loss visible": "fleet:duplicate-events,event-gap",
+      "correlated IDs survive": "h08:telemetry-readback",
+      "whole-envelope canaries tested and schema-URL masking gap remains blocked until qualified.": "behavioral only",
+      "Record independently observed call counts/order, external-effect ledger, identity chain and forbidden-call assertions. At least one deliberately broken identity/state/digest/authority mutation must make this scenario fail.": "behavioral only",
+      "Cover duplicate/reordered delivery, stale revisions/observations, timeout/dependency outage and interruption at each consequential transition applicable to this case. Recovery claims use fresh processes with actual durable stores; all-fake restart results remain model evidence.": "behavioral only",
+      "Repeat with fixed seed and injected clock/IDs; normalized outcomes and fixture digests match. Preserve not-run/passed/failed/blocked/unknown separately, and make required blocked/failed/not-run gates a non-success aggregate.": "behavioral only"
+    },
+    "runspindle#16": {
+      "Older/late responses do not overwrite current task": "fleet:task-switch-late",
+      "unknown timestamps never imply live freshness": "fleet:missing-timestamp",
+      "passive view emits no control": "h06:simulated",
+      "actual-stream integration gate is separate from simulated UI evidence.": "h09:desktop-disconnected; actual-stream gate is behavioral",
+      "Record independently observed call counts/order, external-effect ledger, identity chain and forbidden-call assertions. At least one deliberately broken identity/state/digest/authority mutation must make this scenario fail.": "behavioral only",
+      "Cover duplicate/reordered delivery, stale revisions/observations, timeout/dependency outage and interruption at each consequential transition applicable to this case. Recovery claims use fresh processes with actual durable stores; all-fake restart results remain model evidence.": "behavioral only",
+      "Repeat with fixed seed and injected clock/IDs; normalized outcomes and fixture digests match. Preserve not-run/passed/failed/blocked/unknown separately, and make required blocked/failed/not-run gates a non-success aggregate.": "behavioral only"
+    }
+  },
+  "identity_binding": {
+    "fixture": "visual/storyboards.json#identity",
+    "render_scope": "All frame sections use the six shared values in the page identity header. Tether and Console links identify state vocabulary. Standalone component examples retain their own identities.",
+    "canonical_examples": {
+      "tether_task": "synthetic-task-007",
+      "console_task": "task-synthetic-1",
+      "console_host": "host-synthetic",
+      "console_trace": "trace-synthetic",
+      "console_session": "native-synthetic-007"
+    },
+    "actual_application_identity": "not_run"
+  },
+  "independent_storyboard_review": {
+    "reviewed_composition_commit": "64be21243749cecc4d214b6f372ff42eda0b0c61",
+    "retained_generation_receipt_sha256": "85bd32e8cf1f0d775bba8de696e40a6132a88cfd344300467b6b23234e3c50ae",
+    "disposition": "accepted for the five generated storyboard references",
+    "approved_pixel_difference_threshold": 0,
+    "observations": [
+      "Two fresh captures reproduced all retained PNG bytes using the pinned render profile.",
+      "H01 shows 12:00:00 UTC at interruption. H09 shows 11:59:55 UTC for fresh and retains 11:50:00 UTC from stale through disconnect.",
+      "H06 differentiates denied, reported grant and pending handback. H07 separates acceptance, unknown delivery and readback. H08 separates queue, export, persistence and readback.",
+      "Reviewed all five figures and the 320px and 200% views. The 27 links received unobscured focus in DOM order at each of the four widths and moved backwards in order. All six identity values matched the composition fixture at every width.",
+      "Out-of-bounds card and heading mutations tripped layout checks. Long identities wrapped at 200% CSS zoom."
+    ],
+    "later_actual_render": "not_run",
+    "publication": "not_assessed"
+  }
+}
