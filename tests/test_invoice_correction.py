@@ -33,6 +33,7 @@ class InvoiceCorrectionTests(unittest.TestCase):
         for case, error in [
             ("forged-cost", "retained totals disagree"),
             ("forged-pass", "advertised pass contradicts"),
+            ("forged-receipt", "wrong decision bytes"),
         ]:
             with (
                 self.subTest(case=case),
