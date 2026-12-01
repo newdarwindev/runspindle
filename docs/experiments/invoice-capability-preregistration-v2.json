@@ -1,0 +1,75 @@
+{
+  "capsule_sha256": "0c749342f25cd12f1323ce83469b50552a51e040b889a03bbe9829b918e75283",
+  "cards": [
+    {
+      "card": "stone",
+      "ids_sha256": "03415d55f7fcfa98d23f7c82aaa457fe1533ec613e2938d46273253ef442a232",
+      "input_tokens": 157,
+      "prompt_sha256": "750c81bbfda5395803741f77ef7ed7118f6287d31e546aeb6ad572ddffc857d6",
+      "tokenizer_peak_rss_bytes": 152780800
+    },
+    {
+      "card": "mural",
+      "ids_sha256": "e198fe8562a218c8c18434fd4d97723e78d611ea76d329b2667eabcb17234b5d",
+      "input_tokens": 149,
+      "prompt_sha256": "67f81d4dc41887787ee86755a9ad0fb46a3efd582b9556a5f7b59cc127ba6bb1",
+      "tokenizer_peak_rss_bytes": 142884864
+    },
+    {
+      "card": "loom",
+      "ids_sha256": "1f5b4558bb93db0c4c0434e4e053e741b624b32f90a5c573049fa0605c925b0e",
+      "input_tokens": 156,
+      "prompt_sha256": "aa7c06cc5ba0a4c28efdae3c02945d847ef6fa7c82b3896a9531e9c2639ce8ec",
+      "tokenizer_peak_rss_bytes": 144424960
+    },
+    {
+      "card": "pavilion",
+      "ids_sha256": "566bec3fcf8a2f00c8c04fc070bbeb540e17479ef506985499a3202f270e7b6d",
+      "input_tokens": 157,
+      "prompt_sha256": "b3fafbf162c9e85304a86214bfa5a49eecd4619885ed004a16171fdf36899810",
+      "tokenizer_peak_rss_bytes": 142999552
+    },
+    {
+      "card": "prism",
+      "ids_sha256": "31c70ba9da43b43d9cc89587a66a5fa79527683ecabe3bce3a8e7b90654e2881",
+      "input_tokens": 149,
+      "prompt_sha256": "b9ccd3cac6773577ab4460b93bda693612cdb04d60bf8038b5b0e9241fa7d2e2",
+      "tokenizer_peak_rss_bytes": 142409728
+    },
+    {
+      "card": "rehearsal",
+      "ids_sha256": "8b050b17f97cc99e2338bd607c36abec39e3bfae1e3da0e7e4f9cd9ba03a0459",
+      "input_tokens": 149,
+      "prompt_sha256": "5f7b1a2804fd7995b7c4f26e4a27da4b83e881eeab86acdb88c3586bee63561a",
+      "tokenizer_peak_rss_bytes": 144572416
+    },
+    {
+      "card": "garden",
+      "ids_sha256": "336bec11f25231036de5eac0433daae74cf64e3bed0370dd5c9fd531fd5eda5a",
+      "input_tokens": 159,
+      "prompt_sha256": "f170f427eb1fc754c2856f8337b0035e7e9d3e0fda4e044da98115ae14352312",
+      "tokenizer_peak_rss_bytes": 142622720
+    },
+    {
+      "card": "textile",
+      "ids_sha256": "fea1c3f72a8373d74d85c49f18131779d2309c161768e035e111def7e06d49ca",
+      "input_tokens": 160,
+      "prompt_sha256": "0ca246339c66f8b65740055ffd998d9a52d0757e52e15239d1d5a26e4719cb3d",
+      "tokenizer_peak_rss_bytes": 143818752
+    }
+  ],
+  "driver_sha256": "950c27a2e31357d7771b5158b8ac0454200f8f91022d2d63cb5ae69b77fc2568",
+  "inference_calls_before_run": 0,
+  "meter_sha256": "f9a21e5b033940c30186744ed6b0040a215a55abd74e017e97d13feaf967c95c",
+  "minimum_host_available_bytes": 3758096384,
+  "model_sha256": "b46661073c18e5b56a41fa320975f866a00def1ff08feef4718e013258896f8c",
+  "native": {
+    "files": 61,
+    "sha256": "b69ed2e604161c6d8f69b9c0ab9d9a8f2455c8741f60b6b9a428d97ab698c134"
+  },
+  "rss_ceiling_bytes": 2415919104,
+  "tokenizer_files": {
+    "files": 8,
+    "sha256": "ce332bac14d7a8ae3c2e4e122b5ade9667abf6abd28b53408cee14232c325646"
+  }
+}

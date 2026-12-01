@@ -17,6 +17,8 @@ from tools.invoice_trial_plan import digest
 def snapshot(native: Path | None = None) -> dict[str, Any]:
     check_isolation()
     torch = importlib.import_module("torch")
+    if not os.__file__ or not torch.__file__:
+        raise RuntimeError("runtime paths unavailable")
     probes = {
         "interpreter": Path(sys.executable).resolve(),
         "standard_library": Path(os.__file__).resolve(),
