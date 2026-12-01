@@ -97,7 +97,15 @@ def reaction(removed: bool, event_id: str | None = None) -> bytes:
 
 
 def open_tether(
-    root: Path, dep: Any, stack: ExitStack, payload: Any, output_sha: str, prepare: bool
+    root: Path,
+    dep: Any,
+    stack: ExitStack,
+    payload: Any,
+    output_sha: str,
+    prepare: bool,
+    *,
+    task: str = TASK,
+    retain_reaction: bool = True,
 ) -> tuple[Any, dict[str, Any], Any]:
     a, j, f, t, ingress, slack = (
         dep.modules["tether." + name]
@@ -137,7 +145,7 @@ def open_tether(
                 type="message",
                 channel=CHANNEL,
                 user=ACTOR,
-                text=TASK,
+                text=task,
                 ts="1900000000.000002",
                 thread_ts=THREAD,
             ),
@@ -196,7 +204,7 @@ def open_tether(
         authorize_invalidation=lambda _: True,
     )
     stack.callback(app.close)
-    if prepare:
+    if prepare and retain_reaction:
         raw = reaction(False)
         try:
             app.react(

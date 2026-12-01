@@ -31,3 +31,5 @@ The companion signed boundary can be replayed with
 `python3 -B -m tools.materialized_feedback_hero` on the exact Tether and
 Refinery pins. It checks signature rejection, withdrawal, source revocation,
 wrong-purpose/missing-consent refusal and recovery after interrupted commit.
+
+A separate probe now exercises the actual invoice-specific signed handoff and records the materialization refusal against the Current pins. [Signed invoice correction evidence](invoice-signed-correction.md)
