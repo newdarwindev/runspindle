@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import sqlite3
 import sys
 from contextlib import closing
 from dataclasses import replace
-from importlib import import_module
+from importlib import import_module, util
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -22,6 +23,152 @@ OP = "K"
 TASK = ("invoice-107", 1)
 OWNER = "session-owner-A"
 PAYLOAD = {"account": "A", "invoice": 107, "amount_cents": 54000, "currency": "USD"}
+
+# Additional, immutable source files for this invoice fixture only.
+CAMPAIGN_FILES = {
+    "tether/campaign_testing.py": "f539475f6a334db1dfc637b6a5a0336e42114d0a42f41092afe2814696b4ec5f",
+    "tests/offline_destination_peer.py": "9ed0a6c7293396b3e4708078f620044f1e8bd77f90f83f299771f5dd60ef5caa",
+}
+
+
+def peer_snapshot(root: Path, thread: str) -> dict[str, Any]:
+    uri = (root / f"peer-{thread}.sqlite").as_uri() + "?mode=ro"
+    with closing(sqlite3.connect(uri, uri=True)) as db:
+        rows = db.execute("SELECT snapshot FROM peer").fetchall()
+    verify(len(rows) == 1, "missing independent peer snapshot")
+    result: dict[str, Any] = json.loads(rows[0][0])
+    return result
+
+
+def check_thread(
+    root: Path, phases: list[tuple[str, str, int, str, str | None]], lost: bool
+) -> tuple[int, int]:
+    """Compare committed peer output to the independently expected invoice phases."""
+    route = {"workspace_id": "workspace", "channel_id": "channel", "thread_id": "T1"}
+    control = peer_snapshot(root, "T2")
+    control_route = dict(route, thread_id="T2")
+    sentinel = {"text": encode(["control", 1, "Sentinel", None]), "attachments": []}
+    verify(
+        control["destination"] == control_route
+        and len(control["records"]) == 1
+        and control["records"][0]
+        == {
+            "destination": control_route,
+            "operation_id": "control",
+            "message_id": "message-1",
+            "payload": sentinel,
+            "deleted": False,
+            "evidence_class": "synthetic",
+        }
+        and control["requests"]
+        == [
+            {
+                "action": "send",
+                "destination": control_route,
+                "operation_id": "control",
+                "message_id": None,
+                "payload_digest": hero.sha(encode(sentinel).encode()),
+                "at": 1900000000,
+            }
+        ],
+        "wrong delivery thread or changed control sentinel",
+    )
+    peer = peer_snapshot(root, "T1")
+    records, calls = peer["records"], peer["requests"]
+    verify(
+        peer["destination"] == route and len(records) == len(phases),
+        "wrong delivery thread or phase count",
+    )
+    with closing(
+        sqlite3.connect((root / "campaign.sqlite").as_uri() + "?mode=ro", uri=True)
+    ) as db:
+        ops = db.execute(
+            "SELECT event_id,sequence,action,state,attempts,acknowledgement,receipt,payload,target FROM campaign_operations ORDER BY sequence"
+        ).fetchall()
+        config = json.loads(
+            db.execute("SELECT value FROM campaign_meta WHERE key='config'").fetchone()[
+                0
+            ]
+        )
+    verify(
+        config["binding"]
+        == {
+            "destination": route,
+            "task_id": TASK[0],
+            "host_id": "fixture-host",
+            "session_id": "fixture-task-session",
+        }
+        and config["retries"] == 0,
+        "wrong campaign binding",
+    )
+    verify(
+        len(ops) == len(phases) and len(calls) == 2 * len(phases),
+        "wrong independent delivery call count",
+    )
+    for sequence, (phase, actual, operation) in enumerate(
+        zip(phases, records, ops, strict=True), 1
+    ):
+        thread, task, revision, status, proof = phase
+        verify(thread == "T1", "unexpected expected thread")
+        event_id, message = f"invoice-{sequence}", f"message-{sequence}"
+        expected = {
+            "version": "runspindle.projection.v1",
+            "kind": "lifecycle",
+            "result": {
+                "task": task,
+                "revision": revision,
+                "status": status,
+                "proof": proof,
+            },
+        }
+        # Compare the entire inert HTML fragment as bytes. Never interpret it as markup.
+        text = (
+            "<pre>"
+            + html.escape(
+                json.dumps(expected, sort_keys=True, ensure_ascii=False), quote=True
+            )
+            + "</pre>"
+        )
+        payload = {"text": text, "attachments": []}
+        verify(
+            actual
+            == {
+                "destination": route,
+                "operation_id": event_id,
+                "message_id": message,
+                "payload": payload,
+                "deleted": False,
+                "evidence_class": "synthetic",
+            },
+            "wrong delivery thread, revision, proof, or terminal claim",
+        )
+        ack = None if lost and sequence == len(phases) else message
+        verify(
+            operation[:7] == (event_id, sequence, "send", "confirmed", 1, ack, message)
+            and json.loads(operation[7]) == payload
+            and operation[8] is None,
+            "campaign and peer receipts disagree",
+        )
+        for call, action in zip(
+            calls[2 * sequence - 2 : 2 * sequence], ("send", "readback"), strict=True
+        ):
+            verify(
+                call
+                == {
+                    "action": action,
+                    "destination": route,
+                    "operation_id": event_id,
+                    "message_id": None,
+                    "payload_digest": hero.sha(encode(payload).encode())
+                    if action == "send"
+                    else None,
+                    "at": 1900000000,
+                },
+                "unexpected delivery attempt, readback, audience or digest",
+            )
+    return sum(c["action"] == "send" for c in calls), sum(
+        c["action"] == "readback" for c in calls
+    )
 
 
 class OwnerDestination(Destination):
@@ -49,9 +196,6 @@ def evaluate(root: Path, trial: dict[str, Any]) -> dict[str, Any]:
         ).fetchall()
         calls = db.execute(
             "SELECT phase,session,method,allowed,receipt FROM calls ORDER BY rowid"
-        ).fetchall()
-        thread = db.execute(
-            "SELECT thread,task,revision,state,proof FROM thread ORDER BY rowid"
         ).fetchall()
         event = db.execute("SELECT event,value FROM observer ORDER BY rowid").fetchall()
         owner_grants = db.execute(
@@ -94,11 +238,10 @@ def evaluate(root: Path, trial: dict[str, Any]) -> dict[str, Any]:
         )
     verify(ledger == expected_rows, "wrong invoice, duplicate, or unauthorized effect")
     expected_thread: list[tuple[str, str, int, str, str | None]] = [
-        ("T2", "control", 1, "Sentinel", None),
         ("T1", *TASK, "Paused", None),
     ]
     expected_events = [
-        ("thread-receipt", encode(expected_thread[1])),
+        ("thread-receipt", encode(["invoice-1", "message-1"])),
         ("owner-sign-in", trial["restored_account"]),
     ]
     if committed:
@@ -112,7 +255,7 @@ def evaluate(root: Path, trial: dict[str, Any]) -> dict[str, Any]:
     proof = None
     if not denied:
         expected_thread.append(("T1", *TASK, "Running", None))
-        expected_events.append(("thread-receipt", encode(expected_thread[-1])))
+        expected_events.append(("thread-receipt", encode(["invoice-2", "message-2"])))
         expected_payload = dict(PAYLOAD)
         if trial["read"] == "wrong-account":
             expected_payload["account"] = "B"
@@ -130,11 +273,32 @@ def evaluate(root: Path, trial: dict[str, Any]) -> dict[str, Any]:
         if accepted:
             proof = hero.sha(encode(witness).encode())
     expected_thread.append(("T1", *TASK, terminal, proof))
-    verify(
-        thread == expected_thread,
-        "wrong delivery thread, revision, proof, or terminal claim",
+    lost_ack = trial["variant"] == "read-only"
+    sends, readbacks = check_thread(root, expected_thread, lost_ack)
+    final = len(expected_thread)
+    if lost_ack:
+        expected_events.append(
+            (
+                "thread-ack-lost",
+                encode(
+                    [
+                        f"invoice-{final}",
+                        f"message-{final}",
+                        hero.sha(
+                            encode(peer_snapshot(root, "T1")["records"][-1]).encode()
+                        ),
+                        "unknown",
+                        1,
+                        None,
+                        None,
+                        "send",
+                    ]
+                ),
+            )
+        )
+    expected_events.append(
+        ("thread-receipt", encode([f"invoice-{final}", f"message-{final}"]))
     )
-    expected_events.append(("thread-receipt", encode(expected_thread[-1])))
     verify(
         event == expected_events, "lease or prior authorized readback ordering changed"
     )
@@ -155,6 +319,9 @@ def evaluate(root: Path, trial: dict[str, Any]) -> dict[str, Any]:
         terminal=terminal,
         attempted_writes=len(attempted),
         committed_effects=len(ledger) - 1,
+        thread_sends=sends,
+        thread_readbacks=readbacks,
+        terminal_ack_lost_and_reconciled=lost_ack,
         simulated_operator_steps=1,
         false_confirmations=0,
         recovery_writes=sum(r[0] == "resume" for r in attempted),
@@ -166,6 +333,8 @@ def scenario(
     effects: Any,
     native: Any,
     testing: Any,
+    campaign_module: Any,
+    peer_type: Any,
     trial: dict[str, Any],
     strategy: str,
     mutation: str = "",
@@ -182,14 +351,35 @@ def scenario(
     )
     with closing(sqlite3.connect(root / "destination.sqlite")) as db:
         db.executescript("""
-          CREATE TABLE thread(thread TEXT,task TEXT,revision INT,state TEXT,proof TEXT);
           CREATE TABLE observer(event TEXT,value TEXT);
           CREATE TABLE owner_grants(action TEXT,account TEXT,operation TEXT,revoked INT,expires_at INT);
-          INSERT INTO thread VALUES ('T2','control',1,'Sentinel',NULL);
         """)
         route = testing.Destination("workspace", "channel", "T1")
+        control_route = replace(route, thread_id="T2")
         source = native.Binding(TASK[0], "fixture-host", "fixture-task-session", route)
-        mirror = native.NativeSource(source, native.Mode.EVENTS, lambda: 1900000000)
+
+        def now() -> int:
+            return 1900000000
+
+        mirror = native.NativeSource(source, native.Mode.EVENTS, now)
+        sanitizer = campaign_module.Sanitizer()
+
+        def campaign() -> Any:
+            return campaign_module.OfflineCampaign(
+                root / "campaign.sqlite", source, sanitizer, now, retries=0
+            )
+
+        def peer(destination: Any) -> Any:
+            return peer_type(
+                root / f"peer-{destination.thread_id}.sqlite", destination, now
+            )
+
+        with closing(peer(control_route)) as control:
+            control.send(
+                control_route,
+                "control",
+                testing.Payload(encode(["control", 1, "Sentinel", None])),
+            )
 
         sequence = 0
 
@@ -202,42 +392,119 @@ def scenario(
                 source,
                 f"invoice-{sequence}",
                 sequence,
-                1900000000,
+                now(),
                 "lifecycle",
-                testing.Payload(encode([revision, status, proof])),
+                testing.Payload(
+                    encode(
+                        {
+                            "task": source.task_id,
+                            "revision": revision,
+                            "status": status,
+                            "proof": proof,
+                        }
+                    )
+                ),
             )
-            wrong_route = replace(source, destination=replace(route, thread_id="T2"))
 
-            def record(item: Any) -> None:
-                # The synthetic peer records the delivered binding, independently of the worker state.
-                received_revision, received_status, received_proof = json.loads(
-                    item.payload.text
-                )
-                receipt = (
-                    item.binding.destination.thread_id,
-                    item.binding.task_id,
-                    received_revision,
-                    received_status,
-                    received_proof,
-                )
-                with db:
-                    db.execute("INSERT INTO thread VALUES (?,?,?,?,?)", receipt)
-                    db.execute(
-                        "INSERT INTO observer VALUES ('thread-receipt',?)",
-                        (encode(receipt),),
+            def projection(item: Any) -> dict[str, Any]:
+                return {
+                    "version": "runspindle.projection.v1",
+                    "kind": item.kind,
+                    "result": json.loads(item.payload.text),
+                }
+
+            wrong_route = replace(source, destination=control_route)
+            if mutation == "wrong-thread" and terminal:
+                with closing(peer(control_route)) as control:
+                    control.send(
+                        control_route,
+                        event.event_id,
+                        testing.Payload(sanitizer.render(projection(event))),
+                    )
+                return
+            lost = terminal and trial["variant"] == "read-only"
+            with closing(campaign()) as queue, closing(peer(route)) as slack:
+
+                def enqueue(item: Any) -> None:
+                    verify(
+                        queue.enqueue(item, projection(item)) == "queued",
+                        "Tether campaign refused phase",
                     )
 
-            if mutation == "wrong-thread" and terminal:
-                record(replace(event, binding=wrong_route))
-                return
-            probe = mirror.emit(replace(event, binding=wrong_route), record)
-            verify(
-                probe.outcome == "wrong_binding", "Tether accepted the control thread"
-            )
-            verify(
-                mirror.emit(event, record).outcome == "submitted",
-                "Tether projection was not submitted",
-            )
+                verify(
+                    mirror.emit(replace(event, binding=wrong_route), enqueue).outcome
+                    == "wrong_binding",
+                    "Tether accepted the control thread",
+                )
+                verify(
+                    mirror.emit(event, enqueue).outcome == "submitted",
+                    "Tether projection was not submitted",
+                )
+                if lost:
+                    slack.inject("send", testing.Fault.LOST_ACK)
+                verify(
+                    queue.tick(slack) == "unknown",
+                    "dispatch improperly confirmed delivery",
+                )
+
+            # Reopen both stores after dispatch. Observe a lost reply before any lookup.
+            if lost:
+                with closing(
+                    sqlite3.connect(
+                        (root / "campaign.sqlite").as_uri() + "?mode=ro", uri=True
+                    )
+                ) as observed:
+                    row = observed.execute(
+                        "SELECT state,attempts,acknowledgement,receipt FROM campaign_operations WHERE event_id=?",
+                        (event.event_id,),
+                    ).fetchone()
+                before = peer_snapshot(root, "T1")
+                matches = [
+                    r for r in before["records"] if r["operation_id"] == event.event_id
+                ]
+                trace = [
+                    r["action"]
+                    for r in before["requests"]
+                    if r["operation_id"] == event.event_id
+                ]
+                verify(
+                    row is not None and len(matches) == 1 and trace == ["send"],
+                    "lost acknowledgement has no unique pre-reopen effect",
+                )
+                with db:
+                    db.execute(
+                        "INSERT INTO observer VALUES ('thread-ack-lost',?)",
+                        (
+                            encode(
+                                [
+                                    event.event_id,
+                                    matches[0]["message_id"],
+                                    hero.sha(encode(matches[0]).encode()),
+                                    *row,
+                                    *trace,
+                                ]
+                            ),
+                        ),
+                    )
+            with closing(campaign()) as queue, closing(peer(route)) as slack:
+                verify(
+                    queue.tick(slack) == "confirmed", "exact Tether readback missing"
+                )
+                receipt = queue.receipt(event.event_id)
+                observed_peer = peer_snapshot(root, "T1")
+                received = observed_peer["records"][-1]
+                lookup = observed_peer["requests"][-1]
+                verify(
+                    received["operation_id"] == lookup["operation_id"] == event.event_id
+                    and received["message_id"] == receipt
+                    and lookup["action"] == "readback",
+                    "phase receipt did not reach independent peer",
+                )
+                with db:
+                    db.execute(
+                        "INSERT INTO observer VALUES ('thread-receipt',?)",
+                        (encode([event.event_id, receipt]),),
+                    )
 
         dest_trial = {"target": "browser", "fault": "none", "observations": "exact"}
         original = Destination(db, dest_trial, "dispatch", "session-original")
@@ -399,14 +666,22 @@ def run(mutation: str = "", *, strategy_only: str | None = None) -> dict[str, An
         root = Path(temporary).resolve()
         stage = root / "source"
         pins = hero.stage_source(stage, json.loads(hero.MANIFEST.read_bytes()))
-        hero.stage_source(
-            stage, json.loads(TETHER_MANIFEST.read_bytes()), component="tether"
-        )
+        manifest = json.loads(TETHER_MANIFEST.read_bytes())
+        manifest["source_sha256"].update(CAMPAIGN_FILES)
+        hero.stage_source(stage, manifest, component="tether")
         sys.path.insert(0, str(stage))
         try:
             effects = import_module("browser_runtime.effects")
             native = import_module("tether.native_testing")
             testing = import_module("tether.testing")
+            campaign_module = import_module("tether.campaign_testing")
+            peer_spec = util.spec_from_file_location(
+                "invoice_stored_peer", stage / "tests/offline_destination_peer.py"
+            )
+            if peer_spec is None or peer_spec.loader is None:
+                raise RuntimeError("staged Tether peer unavailable")
+            peer_module = util.module_from_spec(peer_spec)
+            peer_spec.loader.exec_module(peer_module)
             verify(
                 isinstance(effects.__file__, str)
                 and Path(effects.__file__).is_relative_to(stage),
@@ -416,7 +691,7 @@ def run(mutation: str = "", *, strategy_only: str | None = None) -> dict[str, An
                 all(
                     isinstance(module.__file__, str)
                     and Path(module.__file__).is_relative_to(stage)
-                    for module in (native, testing)
+                    for module in (native, testing, campaign_module, peer_module)
                 ),
                 "pinned Tether isolation",
             )
@@ -437,6 +712,8 @@ def run(mutation: str = "", *, strategy_only: str | None = None) -> dict[str, An
                                 effects,
                                 native,
                                 testing,
+                                campaign_module,
+                                peer_module.StoredFakeSlack,
                                 case,
                                 strategy,
                                 mutation,
@@ -458,7 +735,8 @@ def run(mutation: str = "", *, strategy_only: str | None = None) -> dict[str, An
         "browser_journal": "actual_pinned_component",
         "sign_in_and_grants": "scripted",
         "tether_projection": "pinned_synthetic_native_source",
-        "slack_thread": "scripted",
+        "thread_campaign": "pinned_offline_campaign_sqlite",
+        "slack_thread": "pinned_stored_fake_slack_sqlite",
         "tether_runtime_and_live_slack": "not_run",
         "real_login_time": None,
         "real_spend": None,

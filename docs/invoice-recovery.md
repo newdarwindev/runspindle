@@ -66,7 +66,18 @@ are fixture adapters. The comparison probes the lease before and after expiry,
 and independently checks that the destination saw no early read or submit. The
 pinned Tether synthetic event source rejects the control thread and emits
 Paused, then Running when authorized, then the outcome to the original thread.
-Verified carries the digest of the exact synthetic readback. The independent
-peer also rejects a confirmation carrying a different receipt. Tether provider delivery,
-actual sign-in and live Slack are not run. Real operator time and spend are
-unmeasured.
+Both strategies use the pinned Tether OfflineCampaign and a separate SQLite-backed
+StoredFakeSlack peer. Each phase is queued, sent once, and read back on reopened
+stores before the fixture records a thread receipt. The independent reader compares
+the full workspace, channel, thread, operation, message ID and rendered phase text.
+Verified carries the digest of the exact synthetic invoice readback. The original
+control thread retains its sentinel.
+
+In the committed read-only case the peer records the terminal message and loses
+its acknowledgement. Before reopening for readback, the fixture observes one
+effect, one send, and an unknown campaign operation with no acknowledgement or
+receipt. It then checks that both strategies recover the same message from the
+same stores with one readback and no second send. Campaign and peer storage use
+local SQLite. Sign-in, destination behavior and Slack responses are synthetic.
+The production Tether runtime and live Slack remain untested. Real operator time
+and spend are unmeasured.

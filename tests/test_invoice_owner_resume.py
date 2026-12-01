@@ -13,6 +13,8 @@ class OwnerResumeTests(unittest.TestCase):
         self.assertEqual(first["teardown"], "verified")
         self.assertEqual(first["tether_projection"], "pinned_synthetic_native_source")
         self.assertEqual(first["tether_runtime_and_live_slack"], "not_run")
+        self.assertEqual(first["thread_campaign"], "pinned_offline_campaign_sqlite")
+        self.assertEqual(first["slack_thread"], "pinned_stored_fake_slack_sqlite")
         for strategy in ("native", "journal"):
             cases = [r for r in first["cases"] if r["strategy"] == strategy]
             self.assertEqual(
@@ -32,6 +34,15 @@ class OwnerResumeTests(unittest.TestCase):
                     "Unknown",
                 ],
             )
+            for case in cases:
+                phases = 2 if case["terminal"] == "Denied" else 3
+                self.assertEqual(
+                    (case["thread_sends"], case["thread_readbacks"]), (phases, phases)
+                )
+                self.assertEqual(
+                    case["terminal_ack_lost_and_reconciled"],
+                    case["variant"] == "read-only",
+                )
             self.assertEqual([r["recovery_writes"] for r in cases], [1] + [0] * 11)
             self.assertEqual(
                 [r["committed_effects"] for r in cases],
