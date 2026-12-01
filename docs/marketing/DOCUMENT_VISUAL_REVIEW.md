@@ -54,11 +54,11 @@ embedded fonts and validates the exact external link targets against the source
 citations. It records untagged PDFs separately; the extracted text offers a
 review aid and carries no reading-order conformance claim.
 
-The notes on the paper's Latin Modern fonts also identify the applicable
-font package license. The decks also embed a Computer Modern subset from the
-prepared bundle. The committed reference set contains raster images and text.
-The local PDF bytes are bound in the receipts.
-[Latin Modern notices](SRC-002-NOTICES.md) · [Computer Modern package](https://ctan.org/pkg/cm)
+The independent build matched every embedded subset name to its pinned full
+outline and the upstream archive member. The paper embeds Latin Modern. Both
+decks also embed AMSFonts CMR10 version 003.002. The source packages identify
+the GUST Font License and SIL Open Font License 1.1 respectively.
+[Exact outline and notice evidence](DOCUMENT_VISUAL_NOTICES.md)
 
 These references await independent baseline approval and dependency-notice review.
 Document migration, artifact publication approval and runtime acceptance remain
@@ -72,8 +72,7 @@ paper's figures and economics section, the argument deck's contract, costs
 and references, and the fleet deck's ownership, continuity, control and study
 slides. At 200% raster magnification, the paper's figure 4 arrows, the
 argument deck's cost denominator and the fleet deck's control rows remained
-readable. Native PDF zoom and assistive-technology navigation of the three
-candidate PDFs remain unverified.
+readable. A later pass below checked the same content in newly compiled, hash-matched PDFs.
 
 | Artifact | Draft disposition | Difference from the preserved publication |
 | --- | --- | --- |
@@ -121,19 +120,30 @@ scratch copy erased the condition on argument slide 8 at rectangle
 pixels and the same test rejected the argument image. The retained expected
 images were preserved. [Repeat comparison](visual-review/repeat-comparison.json)
 
-All three receipts report untagged PDFs. The text alternatives help a reader
-inspect wording and spatial row order, but page footers, table associations,
-figure-to-caption relationships and link order still need testing in a PDF
-reader with assistive technology. Word-box heights are geometry measurements,
-not nominal font sizes or accessibility thresholds.
+The text alternatives preserve wording and spatial row order. Word-box heights
+measure extracted geometry. The native-reader observations below assess
+additional navigation behavior.
 
-All six local tool binaries matched the render-profile hashes. The exact
-prepared 489-file TeX cache and candidate PDFs were unavailable to this review,
-so it relies on the retained render receipts for the candidate link and font
-inventories. The paper notice identifies the Latin Modern package, its authors
-and the GUST Font License. The two deck inventories also include Computer
-Modern. The package link and hashes do not resolve the notices for the exact
-embedded subsets and transitive build inputs. The original source and diagram
-reuse dispositions, exact dependency-notice review, owner baseline decision
-and publication approval remain open. [Paper notices](SRC-002-NOTICES.md) ·
-[Deck disposition](SRC-003-004-review.md)
+All six local tool binaries and all 489 prepared cache files matched the
+render profile. An independent comparison rebuilt each PDF, extracted text,
+page PNG and contact sheet byte for byte. A second complete comparison used
+that output, including its PDFs, as the reference. The exact recovery steps,
+embedded font mapping and build-dependency notice findings are recorded
+separately. [Typesetting inputs and notices](DOCUMENT_VISUAL_NOTICES.md)
+
+**Native PDF reading and zoom.** On macOS, PDFKit extracted text on all
+12 paper pages, 12 argument slides and 14 fleet slides. It found 18, 7 and 7
+distinct external URI actions respectively, matching the source receipts.
+The paper has nine top-level bookmarks. The two decks have none. At twice
+the PDF media-box dimensions, paper page 4 showed both figure captions under
+their tables and both arrow sequences were legible. Argument slide 8 preserved
+the positive-denominator condition and its explicit zero case. Fleet slide 7
+preserved the aligned control conditions and the concluding qualification.
+PDFKit text extraction retained each inspected fleet label and associated
+control on the same line, and the paper's page-top table preceded its caption.
+All three PDFs are untagged. Assistive-technology navigation, semantic table
+associations and link traversal still await assessment.
+
+The original source and diagram reuse dispositions, remaining transitive
+dependency notices, baseline decision and publication approval remain open.
+[Paper notices](SRC-002-NOTICES.md) · [Deck disposition](SRC-003-004-review.md)
