@@ -9,9 +9,12 @@ class OwnerResumeTests(unittest.TestCase):
     def test_exact_fixtures_and_teardown(self) -> None:
         first = run()
         self.assertEqual(first, run())
-        self.assertEqual(len(first["cases"]), 18)
+        self.assertEqual(len(first["cases"]), 28)
         self.assertEqual(first["teardown"], "verified")
+        self.assertEqual(first["tether_projection"], "pinned_synthetic_native_source")
         self.assertEqual(first["tether_runtime_and_live_slack"], "not_run")
+        self.assertEqual(first["thread_campaign"], "pinned_offline_campaign_sqlite")
+        self.assertEqual(first["slack_thread"], "pinned_stored_fake_slack_sqlite")
         for strategy in ("native", "journal"):
             cases = [r for r in first["cases"] if r["strategy"] == strategy]
             self.assertEqual(
@@ -21,27 +24,47 @@ class OwnerResumeTests(unittest.TestCase):
                     "Denied",
                     "Denied",
                     "Denied",
+                    "Denied",
                     "Verified",
+                    "Verified",
+                    "Denied",
+                    "Unknown",
+                    "Unknown",
                     "Unknown",
                     "Unknown",
                     "Unknown",
                     "Unknown",
                 ],
             )
-            self.assertEqual([r["recovery_writes"] for r in cases], [1] + [0] * 8)
+            for case in cases:
+                phases = 2 if case["terminal"] == "Denied" else 3
+                self.assertEqual(
+                    (case["thread_sends"], case["thread_readbacks"]), (phases, phases)
+                )
+                self.assertEqual(
+                    case["terminal_ack_lost_and_reconciled"],
+                    case["variant"] == "read-only",
+                )
+            self.assertEqual([r["recovery_writes"] for r in cases], [1] + [0] * 13)
             self.assertEqual(
-                [r["committed_effects"] for r in cases], [1, 0, 0, 0, 1, 1, 1, 1, 1]
+                [r["committed_effects"] for r in cases],
+                [1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1],
             )
 
     def test_negative_mutations_fail_evaluation(self) -> None:
         for mutation, why in [
             ("forged-verified", "terminal claim"),
             ("wrong-thread", "wrong delivery thread"),
+            ("wrong-revision", "wrong delivery thread, revision"),
+            ("wrong-proof", "revision, proof, or terminal claim"),
             ("duplicate", "duplicate"),
             ("wrong-target", "wrong invoice"),
+            ("early-reopen", "lease or prior authorized readback"),
+            ("early-report", "lease or prior authorized readback"),
         ]:
-            with (
-                self.subTest(mutation=mutation),
-                self.assertRaisesRegex(AssertionError, why),
-            ):
-                run(mutation)
+            for strategy in ("native", "journal"):
+                with (
+                    self.subTest(mutation=mutation, strategy=strategy),
+                    self.assertRaisesRegex(AssertionError, why),
+                ):
+                    run(mutation, strategy_only=strategy)

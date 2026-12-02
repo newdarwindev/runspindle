@@ -51,14 +51,36 @@ The historical native runs used eight cases and 16 arms. The first schedule comp
 ## Owner sign-in continuation: Root #129
 
 `python3 -B -m unittest discover -s tests -p 'test_invoice_owner_resume.py'`
-compares nine fictional cases against the same preconfigured non-idempotent
+compares fourteen fictional cases against the same preconfigured non-idempotent
 form, using the native witness/readback path and the actual pinned Browser
 journal. It reuses the existing destination, sentinel and attempted-call audit
 rather than changing the historical experiment fixture. The observer checks
 the original task revision and T1, the T2 sentinel, the exact account,
 invoice, amount and currency, and readback before confirmation.
+A readback of the correct invoice with a one-cent discrepancy or the wrong
+currency leaves the outcome Unknown. Each case retains one original write
+and the independent reader checks that recovery submits zero more.
+An independently authorized read-only owner can verify a committed effect.
+An undispatched write requires write permission, and whole-task revocation
+denies recovery after a commit.
 
 The owner, separate scoped grants, lease clock, Slack threads and destination
-are fixture adapters. The exact Root Tether pin is recorded, but Tether's
-provider delivery entry point, actual sign-in, live Slack, real operator time
-and spend are not run. Synthetic status is not live acceptance.
+are fixture adapters. The comparison probes the lease before and after expiry,
+and independently checks that the destination saw no early read or submit. The
+pinned Tether synthetic event source rejects the control thread and emits
+Paused, then Running when authorized, then the outcome to the original thread.
+Both strategies use the pinned Tether OfflineCampaign and a separate SQLite-backed
+StoredFakeSlack peer. Each phase is queued, sent once, and read back on reopened
+stores before the fixture records a thread receipt. The independent reader compares
+the full workspace, channel, thread, operation, message ID and rendered phase text.
+Verified carries the digest of the exact synthetic invoice readback. The original
+control thread retains its sentinel.
+
+In the committed read-only case the peer records the terminal message and loses
+its acknowledgement. Before reopening for readback, the fixture observes one
+effect, one send, and an unknown campaign operation with no acknowledgement or
+receipt. It then checks that both strategies recover the same message from the
+same stores with one readback and no second send. Campaign and peer storage use
+local SQLite. Sign-in, destination behavior and Slack responses are synthetic.
+The production Tether runtime and live Slack remain untested. Real operator time
+and spend are unmeasured.
