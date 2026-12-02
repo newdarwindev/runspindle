@@ -14,8 +14,12 @@ from tools.maintained_lane_worker import (
 
 class HostRegistryLocatorTests(unittest.TestCase):
     def test_current_composition_pin_keeps_legacy_command_shape(self) -> None:
-        lock = json.loads((Path(__file__).resolve().parents[1] / "composition.lock.json").read_bytes())
-        core = next(item["commit"] for item in lock["components"] if item["component"] == "core")
+        lock = json.loads(
+            (Path(__file__).resolve().parents[1] / "composition.lock.json").read_bytes()
+        )
+        core = next(
+            item["commit"] for item in lock["components"] if item["component"] == "core"
+        )
         self.assertEqual(core, LEGACY_HOST_REGISTRY_CORE)
         with patch.object(subprocess, "run") as probe:
             self.assertEqual(host_registry_protocol(core, "/binary", {}), "legacy")
@@ -52,8 +56,9 @@ class HostRegistryLocatorTests(unittest.TestCase):
             subprocess.CompletedProcess(args=[], returncode=0, stdout="not json"),
             subprocess.CompletedProcess(args=[], returncode=0, stdout="{}"),
         ):
-            with self.subTest(result=result), patch.object(
-                subprocess, "run", return_value=result
+            with (
+                self.subTest(result=result),
+                patch.object(subprocess, "run", return_value=result),
             ):
                 with self.assertRaises(ValueError):
                     host_registry_protocol("f" * 40, "/binary", {})

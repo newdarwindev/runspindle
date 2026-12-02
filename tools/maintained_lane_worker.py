@@ -338,7 +338,9 @@ def recover_refinery(directory):
             adapter.close()
 
 
-def installed_temporal(folder, evidence, env, core_commit):
+def installed_temporal(
+    folder: Path, evidence: Path, env: dict[str, str], core_commit: str
+) -> dict[str, object]:
     """Actual installed server/worker, loopback only, scripted native/authority."""
     import signal
     import sqlite3
@@ -441,7 +443,7 @@ def installed_temporal(folder, evidence, env, core_commit):
         processes.append(worker)
         command_number = 0
 
-        def client(value):
+        def client(value: dict[str, object]) -> Any:
             nonlocal command_number
             command_number += 1
             path = state / ("command-" + str(command_number) + ".json")
@@ -462,7 +464,11 @@ def installed_temporal(folder, evidence, env, core_commit):
             "run_id"
         ]
         locator = host_registry_locator(protocol, registry, registry_run)
-        command = {"command": "admit_host", **locator, "request": request}
+        command: dict[str, object] = {
+            "command": "admit_host",
+            **locator,
+            "request": request,
+        }
         reply = client(command)
         assert reply["status"] == "admitted"
         job = reply["job_id"]
@@ -478,7 +484,7 @@ def installed_temporal(folder, evidence, env, core_commit):
             time.sleep(0.1)
         assert snapshot["native_session_id"] == "synthetic-bundle-session"
 
-        def calls():
+        def calls() -> list[tuple[str, str]]:
             with closing(
                 sqlite3.connect(
                     "file:" + str(state / "native-peer.sqlite") + "?mode=rw", uri=True
