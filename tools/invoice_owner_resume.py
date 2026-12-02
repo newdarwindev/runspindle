@@ -202,6 +202,9 @@ def evaluate(root: Path, trial: dict[str, Any]) -> dict[str, Any]:
             "SELECT action,account,operation,revoked,expires_at "
             "FROM owner_grants ORDER BY action"
         ).fetchall()
+        activity = db.execute(
+            "SELECT event,account,tick FROM operator_activity ORDER BY rowid"
+        ).fetchall()
     expected_sentinel = (
         "browser",
         "K-other",
@@ -237,6 +240,18 @@ def evaluate(root: Path, trial: dict[str, Any]) -> dict[str, Any]:
             )
         )
     verify(ledger == expected_rows, "wrong invoice, duplicate, or unauthorized effect")
+    verify(
+        activity
+        == [
+            ("sign_in_start", trial["restored_account"], 0),
+            (
+                "sign_in_complete",
+                trial["restored_account"],
+                trial["synthetic_owner_active_ticks"],
+            ),
+        ],
+        "synthetic operator active interval changed",
+    )
     expected_thread: list[tuple[str, str, int, str, str | None]] = [
         ("T1", *TASK, "Paused", None),
     ]
@@ -327,6 +342,7 @@ def evaluate(root: Path, trial: dict[str, Any]) -> dict[str, Any]:
         thread_readbacks=readbacks,
         terminal_ack_lost_and_reconciled=lost_ack,
         simulated_operator_steps=1,
+        simulated_human_active_ticks=activity[1][2] - activity[0][2],
         false_confirmations=0,
         recovery_writes=sum(r[0] == "resume" for r in attempted),
     )
@@ -357,6 +373,7 @@ def scenario(
         db.executescript("""
           CREATE TABLE observer(event TEXT,value TEXT);
           CREATE TABLE owner_grants(action TEXT,account TEXT,operation TEXT,revoked INT,expires_at INT);
+          CREATE TABLE operator_activity(event TEXT,account TEXT,tick INT);
         """)
         route = testing.Destination("workspace", "channel", "T1")
         control_route = replace(route, thread_id="T2")
@@ -538,6 +555,10 @@ def scenario(
                 original.post(OP, payload)
         emit("Paused")
         db.execute("DELETE FROM grants")
+        db.execute(
+            "INSERT INTO operator_activity VALUES ('sign_in_start',?,0)",
+            (trial["restored_account"],),
+        )
         if trial["restored_account"] == "A":
             grant = trial["grant"]
             db.executemany(
@@ -562,6 +583,15 @@ def scenario(
         db.execute(
             "INSERT INTO observer VALUES ('owner-sign-in',?)",
             (trial["restored_account"],),
+        )
+        db.execute(
+            "INSERT INTO operator_activity VALUES ('sign_in_complete',?,?)",
+            (
+                trial["restored_account"],
+                0
+                if mutation == "wrong-active-time"
+                else trial["synthetic_owner_active_ticks"],
+            ),
         )
         db.commit()
 
@@ -669,6 +699,11 @@ def scenario(
 
 def run(mutation: str = "", *, strategy_only: str | None = None) -> dict[str, Any]:
     spec = json.loads(SPEC.read_bytes())
+    verify(
+        type(spec["synthetic_owner_active_ticks"]) is int
+        and 0 < spec["synthetic_owner_active_ticks"] <= 100,
+        "invalid synthetic owner timing fixture",
+    )
     strategies: tuple[str, ...] = ("native", "journal")
     if strategy_only is not None:
         verify(strategy_only in strategies, "unknown invoice strategy")
@@ -712,6 +747,12 @@ def run(mutation: str = "", *, strategy_only: str | None = None) -> dict[str, An
                 if mutation and case["variant"] != variants.get(mutation, "owner-A"):
                     continue
                 for strategy in strategies:
+                    trial = dict(
+                        case,
+                        synthetic_owner_active_ticks=spec[
+                            "synthetic_owner_active_ticks"
+                        ],
+                    )
                     results.append(
                         dict(
                             case=case["id"],
@@ -725,7 +766,7 @@ def run(mutation: str = "", *, strategy_only: str | None = None) -> dict[str, An
                                 testing,
                                 campaign_module,
                                 peer_module.StoredFakeSlack,
-                                case,
+                                trial,
                                 strategy,
                                 mutation,
                             ),
