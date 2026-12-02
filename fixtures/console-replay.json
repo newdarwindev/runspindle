@@ -1,0 +1,29 @@
+{
+  "source": "synthetic-tether",
+  "identity": {
+    "task": "tether-task:4f63c275f2cf196a18a33f5ece3f7b5ac0ceeda03ccb5195b2d0b66d94af3592",
+    "host": "fixture-host",
+    "workspace": "TSYNTHETIC",
+    "nativeSession": "fixture-session",
+    "browser": "fixture-browser",
+    "leaseEpoch": 7
+  },
+  "canary": "synthetic secret canary",
+  "rows": [
+    {
+      "revision": 1,
+      "normalizedDigest": "ae774bf160c6224a4dc30e9df754e02fd9d342e58fd8571786ec2fd0115bf752",
+      "observedAt": 1900000000100
+    },
+    {
+      "revision": 2,
+      "normalizedDigest": "4faaaf21b024b4ff6e4ee181367aeed5f9a6512e44a748e4007cd772c44352dd",
+      "observedAt": 1900000000200
+    },
+    {
+      "revision": 3,
+      "normalizedDigest": "d3e8e7cebaec5d7661c0a0577ed24cc91e1ff236782df8cf007351ac2b6ff439",
+      "observedAt": 1900000000300
+    }
+  ]
+}
