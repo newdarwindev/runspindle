@@ -65,3 +65,23 @@ Run the same companion command with `release` in a fresh disposable fixture. Thi
 | Rollback completed | 3 | 3 | Original incumbent |
 
 Read-only SQLite observers verify the loaded bytes, complete loader call log, registry generations, pending state, immediate predecessor and original approval digest at each point. The injected request drives the accepted candidate's real local prediction method into its unsupported-input error. A successful `hello` request confirms the expected program after installation and again after rollback. All routes and grants exist only inside the disposable test. This case adds a separate receipt to the original five.
+
+## Replay with the updated Refinery review
+
+The original invocation uses the historical candidate above. To repeat the
+six scenarios with the updated Refinery #127 candidate, append
+`--refinery-revision dbb5190f587e9cad67f2c6a7748586d262624bb8` to each
+invocation. The runner checks the staged archive against the digest recorded
+for the selected revision before extracting code or starting the worker.
+
+The updated source archive had SHA-256
+`7f7359ad270db94340a8cf5dafd9e2bb577965f524acacdf78b12a969f30812a`.
+All six normalized receipts reproduced the historical results, including
+zero training attempts for withdrawn or denied examples and restoration of
+the original serving digest at generation three. Only the candidate revision
+and source archive digest changed. Units and ticks in these fixtures are
+scripted. Actual spend and human-active time remain unmeasured.
+
+Both new CLI runs completed five cases while other suites ran concurrently.
+Their release workers reached the 90-second deadline. Serial reruns of that
+case completed in both Python modes and reproduced the expected receipt.

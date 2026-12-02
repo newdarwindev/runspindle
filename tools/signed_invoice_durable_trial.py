@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import io
 import json
 import os
@@ -628,6 +629,10 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
 
 
 REFINERY_CANDIDATE = "52c733ea4062d5e6ebe63a740ea2cb3f3c1ad526"
+REFINERY_ARCHIVES = {
+    REFINERY_CANDIDATE: "54ab691c27a179ad52cdeefef1eff50b3ada3675509a4461f08e70270175609c",
+    "dbb5190f587e9cad67f2c6a7748586d262624bb8": "7f7359ad270db94340a8cf5dafd9e2bb577965f524acacdf78b12a969f30812a",
+}
 SOURCE_PARTS = (
     "refinery",
     "dependencies/tether-feedback.json",
@@ -639,13 +644,19 @@ SOURCE_PARTS = (
 MODES = {"owner", "good", "degraded", "withdraw", "denied", "release"}
 
 
-def run(tether: Path, refinery: Path, mode: str) -> dict[str, Any]:
+def run(
+    tether: Path, refinery: Path, mode: str, *, candidate: str = REFINERY_CANDIDATE
+) -> dict[str, Any]:
     verify(mode in MODES, "unknown fixture case")
+    verify(candidate in REFINERY_ARCHIVES, "unknown Refinery candidate")
     with TemporaryDirectory() as folder:
         path = Path(folder).resolve()
         stage = path / "refinery"
         stage.mkdir()
-        archive = git(refinery, "archive", REFINERY_CANDIDATE, *SOURCE_PARTS)
+        archive = git(refinery, "archive", candidate, *SOURCE_PARTS)
+        verify(
+            sha(archive) == REFINERY_ARCHIVES[candidate], "Refinery archive mismatch"
+        )
         with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as source:
             source.extractall(stage, filter="data")
         data = path / "data"
@@ -681,7 +692,7 @@ def run(tether: Path, refinery: Path, mode: str) -> dict[str, Any]:
     verify(not path.exists(), "teardown failed")
     return dict(
         receipt,
-        refinery_candidate=REFINERY_CANDIDATE,
+        refinery_candidate=candidate,
         archive_sha256=sha(archive),
         teardown="verified",
     )
@@ -692,8 +703,16 @@ if __name__ == "__main__":
         result = worker(
             Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]), sys.argv[5]
         )
-    elif len(sys.argv) == 4:
-        result = run(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3])
     else:
-        sys.exit("expected PINNED_TETHER_CHECKOUT REFINERY_REPOSITORY CASE")
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument("tether", type=Path)
+        parser.add_argument("refinery", type=Path)
+        parser.add_argument("mode", choices=sorted(MODES))
+        parser.add_argument(
+            "--refinery-revision", choices=REFINERY_ARCHIVES, default=REFINERY_CANDIDATE
+        )
+        args = parser.parse_args()
+        result = run(
+            args.tether, args.refinery, args.mode, candidate=args.refinery_revision
+        )
     print(json.dumps(result, sort_keys=True))

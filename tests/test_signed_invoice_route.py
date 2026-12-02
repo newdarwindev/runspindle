@@ -5,12 +5,36 @@ import tempfile
 import unittest
 from contextlib import closing
 from pathlib import Path
+from unittest.mock import patch
 
+from tools import signed_invoice_durable_trial as trial
 from tools.browser_effect_hero import sha
 from tools.signed_invoice_release import Artifact, route_observation
 
 
 class SignedInvoiceRouteTests(unittest.TestCase):
+    def test_unreviewed_revision_and_changed_archive_stop_before_worker(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            with (
+                patch.object(trial, "git", return_value=b"changed archive") as archive,
+                patch("tools.signed_invoice_durable_trial.subprocess.run") as launch,
+            ):
+                with self.assertRaisesRegex(
+                    AssertionError, "unknown Refinery candidate"
+                ):
+                    trial.run(root, root, "release", candidate="unreviewed")
+                archive.assert_not_called()
+                for revision in trial.REFINERY_ARCHIVES:
+                    with (
+                        self.subTest(revision=revision),
+                        self.assertRaisesRegex(
+                            AssertionError, "Refinery archive mismatch"
+                        ),
+                    ):
+                        trial.run(root, root, "release", candidate=revision)
+                launch.assert_not_called()
+
     def test_unchanged_digest_cannot_hide_changed_effect_or_approval(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
