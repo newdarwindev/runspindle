@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import io
 import json
 import os
@@ -67,6 +68,7 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
     from refinery.tether_dependency import TetherDependency
 
     from tools import invoice_signed_correction as signed
+    from tools.signed_invoice_release import SignedInvoiceRelease
 
     spec = json.loads(SPEC.read_bytes())
     dep = TetherDependency(tether)
@@ -79,7 +81,7 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
         db = DatasetRegistry(root / "dataset.sqlite")
         stack.callback(db.close)
         serving_path = root / "local.sqlite"
-        stack.enter_context(closing(serving.LocalServing(serving_path)))
+        local = stack.enter_context(closing(serving.LocalServing(serving_path)))
         verify(read_route(serving_path) is None, "nonempty initial route")
         picks, materials, targets, feedback, fb = [], [], [], [], None
         for i, r in enumerate(records):
@@ -395,6 +397,40 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
             cfg,
             cfg.sha256,
         )
+        release = None
+        if mode == "release":
+            release = SignedInvoiceRelease(root, store, local, spec, snap, split.sha256)
+            # Qualify the incumbent independently on both untouched invoice records
+            # with the same signed cohort and its current materialized grants.
+            previous = ev.ScriptedProvider(
+                tuple(scripted("baseline", row) for _ in range(2) for row in held),
+                clock=ev.VirtualClock(),
+            )
+            previous_cfg = replace(
+                cfg, provider_script_sha256=previous.sha256, preparation=()
+            )
+            previous_exp = replace(
+                exp,
+                candidate=base,
+                candidate_sha256=sha(base),
+                configuration=previous_cfg,
+                config_sha256=previous_cfg.sha256,
+            )
+            prior = de.run(
+                store,
+                storage.VERSION,
+                "incumbent",
+                snap,
+                previous_exp,
+                provider=previous,
+                budget_id="incumbent",
+                retained_use=fixed,
+            )
+            verify(
+                prior.status == "passed" and len(previous.calls) == 4,
+                "incumbent qualification failed",
+            )
+            release.establish(prior)
         if mode == "owner":
             sys.path.insert(0, str(refinery / "tests"))
             fixture = import_module("test_durable_dspy")
@@ -478,13 +514,14 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
                 "denied run had effects",
             )
             return {"result": "excluded", "attempts": 0, "route": None}
-        verify(mode in {"good", "degraded"}, "unauthorized dispatch")
+        verify(mode in {"good", "degraded", "release"}, "unauthorized dispatch")
         with sqlite3.connect(f"file:{store.path}?mode=ro", uri=True) as observer:
             observed = observer.execute(
                 "SELECT request,outcome,receipt FROM attempts WHERE experiment='candidate' ORDER BY ticket"
             ).fetchall()
             verify(
-                observer.execute("SELECT count(*) FROM activations").fetchone() == (0,),
+                observer.execute("SELECT count(*) FROM activations").fetchone()
+                == (int(release is not None),),
                 "activated without approval",
             )
         counts: dict[str, list[int]] = {}
@@ -540,12 +577,13 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
         )
         verify(
             report.baseline_score == 1
-            and report.candidate_score == (1 if mode == "good" else 0.5)
-            and report.status == ("passed" if mode == "good" else "blocked"),
+            and report.candidate_score == (0.5 if mode == "degraded" else 1)
+            and report.status == ("blocked" if mode == "degraded" else "passed"),
             "threshold drift",
         )
         verify(
-            read_route(serving_path) is None and len(provider.calls) == 5,
+            read_route(serving_path) == (sha(base) if release is not None else None)
+            and len(provider.calls) == 5,
             "unexpected route or call",
         )
         # The locked fixed-program evaluation exposed heldout. A later Session owner
@@ -574,7 +612,7 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
             session.row(store.db) is None and not session.provider.calls,
             "late owner effect",
         )
-        return dict(
+        result = dict(
             result=report.status,
             counters=counts,
             heldout=list(report.heldout_cases),
@@ -585,9 +623,16 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
             attempts=5,
             signed_event=EVENT,
         )
+        if release is not None:
+            result.update(release.complete(report))
+        return result
 
 
 REFINERY_CANDIDATE = "52c733ea4062d5e6ebe63a740ea2cb3f3c1ad526"
+REFINERY_ARCHIVES = {
+    REFINERY_CANDIDATE: "54ab691c27a179ad52cdeefef1eff50b3ada3675509a4461f08e70270175609c",
+    "dbb5190f587e9cad67f2c6a7748586d262624bb8": "7f7359ad270db94340a8cf5dafd9e2bb577965f524acacdf78b12a969f30812a",
+}
 SOURCE_PARTS = (
     "refinery",
     "dependencies/tether-feedback.json",
@@ -596,16 +641,22 @@ SOURCE_PARTS = (
     "tests/test_durable.py",
     "tests/test_lineage.py",
 )
-MODES = {"owner", "good", "degraded", "withdraw", "denied"}
+MODES = {"owner", "good", "degraded", "withdraw", "denied", "release"}
 
 
-def run(tether: Path, refinery: Path, mode: str) -> dict[str, Any]:
+def run(
+    tether: Path, refinery: Path, mode: str, *, candidate: str = REFINERY_CANDIDATE
+) -> dict[str, Any]:
     verify(mode in MODES, "unknown fixture case")
+    verify(candidate in REFINERY_ARCHIVES, "unknown Refinery candidate")
     with TemporaryDirectory() as folder:
         path = Path(folder).resolve()
         stage = path / "refinery"
         stage.mkdir()
-        archive = git(refinery, "archive", REFINERY_CANDIDATE, *SOURCE_PARTS)
+        archive = git(refinery, "archive", candidate, *SOURCE_PARTS)
+        verify(
+            sha(archive) == REFINERY_ARCHIVES[candidate], "Refinery archive mismatch"
+        )
         with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as source:
             source.extractall(stage, filter="data")
         data = path / "data"
@@ -641,7 +692,7 @@ def run(tether: Path, refinery: Path, mode: str) -> dict[str, Any]:
     verify(not path.exists(), "teardown failed")
     return dict(
         receipt,
-        refinery_candidate=REFINERY_CANDIDATE,
+        refinery_candidate=candidate,
         archive_sha256=sha(archive),
         teardown="verified",
     )
@@ -652,8 +703,16 @@ if __name__ == "__main__":
         result = worker(
             Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]), sys.argv[5]
         )
-    elif len(sys.argv) == 4:
-        result = run(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3])
     else:
-        sys.exit("expected PINNED_TETHER_CHECKOUT REFINERY_REPOSITORY CASE")
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument("tether", type=Path)
+        parser.add_argument("refinery", type=Path)
+        parser.add_argument("mode", choices=sorted(MODES))
+        parser.add_argument(
+            "--refinery-revision", choices=REFINERY_ARCHIVES, default=REFINERY_CANDIDATE
+        )
+        args = parser.parse_args()
+        result = run(
+            args.tether, args.refinery, args.mode, candidate=args.refinery_revision
+        )
     print(json.dumps(result, sort_keys=True))
