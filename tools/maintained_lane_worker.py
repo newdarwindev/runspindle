@@ -15,6 +15,27 @@ from pathlib import Path
 from typing import Any
 
 
+# The installed binary is selected by the bundle's immutable component pin.
+# Keep the legacy wire shape until composition explicitly advances that pin.
+LEGACY_HOST_REGISTRY_CORE = "18b5d65392b176e1ab6c4b65ac27e941f530956c"
+PINNED_HOST_REGISTRY_CORES = frozenset(
+    {
+        "0b765c44d849c55900fa6093247cfb51bc7902df",  # Core #79
+        "a5932129436f6b7dd799abea5dd9eb610e6f40e6",  # Core #80, stacked on #79
+    }
+)
+
+
+def host_registry_locator(core_commit: str, registry: str, run_id: str) -> dict[str, str]:
+    if core_commit == LEGACY_HOST_REGISTRY_CORE:
+        return {"registry_id": registry}
+    if core_commit in PINNED_HOST_REGISTRY_CORES:
+        if not isinstance(run_id, str) or not run_id:
+            raise ValueError("pinned Core did not return a Host registry run ID")
+        return {"registry_id": registry, "run_id": run_id}
+    raise ValueError("unreviewed Core Host registry command protocol")
+
+
 def deny_network(*_args, **_kwargs):
     raise AssertionError("outbound network forbidden")
 
@@ -294,7 +315,7 @@ def recover_refinery(directory):
             adapter.close()
 
 
-def installed_temporal(folder, evidence, env):
+def installed_temporal(folder, evidence, env, core_commit):
     """Actual installed server/worker, loopback only, scripted native/authority."""
     import signal
     import sqlite3
@@ -302,6 +323,8 @@ def installed_temporal(folder, evidence, env):
     import time
     from contextlib import closing
 
+    # Reject an unreviewed wire version before starting either server or worker.
+    host_registry_locator(core_commit, "synthetic-bundle-registry", "probe")
     temporal = str(folder / "bin/temporal")
     core = str(folder / "bin/temporal-runtime")
     state = evidence / "temporal"
@@ -412,8 +435,11 @@ def installed_temporal(folder, evidence, env):
             return json.loads(result.stdout)
 
         registry = "synthetic-bundle-registry"
-        client({"command": "start_host", "registry_id": registry})
-        command = {"command": "admit_host", "registry_id": registry, "request": request}
+        registry_run = client({"command": "start_host", "registry_id": registry})[
+            "run_id"
+        ]
+        locator = host_registry_locator(core_commit, registry, registry_run)
+        command = {"command": "admit_host", **locator, "request": request}
         reply = client(command)
         assert reply["status"] == "admitted"
         job = reply["job_id"]
@@ -577,7 +603,7 @@ def run_bundle(directory):
         )
         evidence = target.root / ("smoke-" + folder.name)
         evidence.mkdir()
-        temporal_result = installed_temporal(folder, evidence, env)
+        temporal_result = installed_temporal(folder, evidence, env, pins["core"])
         worker = folder / "composition/tools/maintained_lane_worker.py"
         first = subprocess.run(
             [sys.executable, str(worker), "H11", str(evidence)],
