@@ -37,6 +37,7 @@ class OwnerResumeTests(unittest.TestCase):
                 ],
             )
             for case in cases:
+                self.assertEqual(case["simulated_human_active_ticks"], 4)
                 phases = 2 if case["terminal"] == "Denied" else 3
                 self.assertEqual(
                     (case["thread_sends"], case["thread_readbacks"]), (phases, phases)
@@ -61,6 +62,7 @@ class OwnerResumeTests(unittest.TestCase):
             ("wrong-target", "wrong invoice"),
             ("early-reopen", "lease or prior authorized readback"),
             ("early-report", "lease or prior authorized readback"),
+            ("wrong-active-time", "synthetic operator active interval"),
         ]:
             for strategy in ("native", "journal"):
                 with (
