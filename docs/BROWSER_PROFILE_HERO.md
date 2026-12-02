@@ -36,6 +36,9 @@ files and digests in [the scenario manifest](../scenarios/browser-profile-v1.jso
 It runs each campaign twice with the same operation IDs and clock, compares the
 normalized receipts, and then runs the deliberate mutation. Python workers
 deny sockets and additional process operations through a local audit hook.
+The harness resolves its own temporary directory before staging the campaign.
+This lets it run when macOS supplies a temporary root through `/var`, while
+the profile store continues to reject aliased paths supplied by callers.
 
 ```sh
 python3.15 -B tools/browser_profile_hero.py

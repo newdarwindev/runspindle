@@ -7,6 +7,7 @@ import json
 import sqlite3
 import tempfile
 import unittest
+from importlib import metadata
 from pathlib import Path
 from unittest.mock import patch
 
@@ -14,6 +15,26 @@ from tools import browser_profile_hero as hero
 
 
 class ProfileHeroTests(unittest.TestCase):
+    def test_staging_uses_its_owned_directory_when_temp_root_is_an_alias(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            scratch = root / "scratch"
+            scratch.mkdir()
+            alias = root / "alias"
+            alias.symlink_to(scratch, target_is_directory=True)
+            with (
+                patch.object(tempfile, "tempdir", str(alias)),
+                patch.object(metadata, "version", return_value="fixture"),
+                patch.object(
+                    hero, "stage_sources", side_effect=RuntimeError("stop at staging")
+                ) as stage,
+                self.assertRaisesRegex(RuntimeError, "stop at staging"),
+            ):
+                hero.report()
+            staged = stage.call_args.args[0]
+            self.assertEqual(staged.parent.parent, scratch)
+            self.assertEqual(list(scratch.iterdir()), [])
+
     def test_pin_mismatch_rejects_before_exporting_browser_sources(self) -> None:
         manifest = json.loads(hero.MANIFEST.read_bytes())
         manifest["browser_commit"] = "0" * 40

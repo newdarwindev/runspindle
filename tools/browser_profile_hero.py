@@ -633,7 +633,7 @@ def report() -> dict[str, Any]:
         name: metadata.version(name) for name in ("cryptography", "cffi", "pycparser")
     }
     with TemporaryDirectory(prefix="browser-profile-hero-") as directory:
-        temporary = Path(directory)
+        temporary = Path(directory).resolve(strict=True)
         stage = temporary / "source"
         pins = stage_sources(stage, spec)
         first = campaign(stage, temporary / "first", spec)
