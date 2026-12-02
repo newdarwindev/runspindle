@@ -22,3 +22,31 @@ python3.13 -B -m tools.invoice_signed_correction
 ```
 
 The successful probe invocation reports the observed blocked status. Tether was pinned at `1e8d2091c55dfad47fdc64ec2e73fcd946da9921` and Refinery at `d86a720b0a41bbc8e2dfefb773348aaaa563961b`. The signed event SHA-256 was `d50e0e50a9aeb70ac3e5684fca6208bb8499fcc1ca3db17607813a0a5ddbe524` and the accepted lineage SHA-256 was `0d40f3c89dc1005865d591b07866f94923bf612a5ac74599fceeb34f374a2fe1`. Both Python modes emitted the same probe output. The original H10 thumbs-up scenario was also rerun in both modes. Its complete normalized result matched the previously retained receipt.
+
+## Replay against the reviewed Refinery candidate
+
+This companion exercises the same signed invoice-106 event on Refinery candidate `52c733ea4062d5e6ebe63a740ea2cb3f3c1ad526`. It combines the signed correction with genuine synthetic thumbs-up events for the frozen ordinary and ambiguous invoice cases. Their signed provenance gives the three-record cohort its own locked split digest, `92dc25dea66f539cab84dc867f0d3fcd6b5f9ed1090a26b24b80a62211556e27`.
+
+From this Root checkout, set `tether` to a Tether checkout at `1e8d2091c55dfad47fdc64ec2e73fcd946da9921` and `refinery` to a local Refinery Git repository containing the candidate commit. The parent reads the declared files directly from that commit. Each invocation creates fresh stores, runs an isolated worker with a 90-second timeout, checks for a forbidden external operation and verifies teardown.
+
+```sh
+tether=/path/to/pinned-tether
+refinery=/path/to/refinery
+for scenario in owner good degraded withdraw denied; do
+  python3.13 -I -B tools/signed_invoice_durable_trial.py "$tether" "$refinery" "$scenario"
+done > normal.jsonl
+for scenario in owner good degraded withdraw denied; do
+  python3.13 -I -B -O tools/signed_invoice_durable_trial.py "$tether" "$refinery" "$scenario"
+done > optimized.jsonl
+cmp normal.jsonl optimized.jsonl && shasum -a 256 normal.jsonl
+```
+
+The five receipts matched byte for byte in normal and optimized Python, with combined SHA-256 `45d20484f11258d4b3e280ce394546225aa3192d3e062132bc89da8df1f05e52`. The staged component archive SHA-256 was `54ab691c27a179ad52cdeefef1eff50b3ada3675509a4461f08e70270175609c`.
+
+| Scenario | Artifact and observation |
+| --- | --- |
+| `owner` | A durable Session used reviewed materialized items for one training attempt and four held-out attempts. Its fixture checkpoint was `9f28c6b08767b2b34051e7e6d86f1d9f11ded7cf254a965e9143955817533cb0`. Both arms scored 2/2, and a new Session recovered the result with zero additional calls. DSPy compilation was not run. |
+| `good` and `degraded` | The fixed-program evaluator used baseline `22686147fe383921f2d8e55e26be3c78582691e98284fb677e07118cd476b3b7` and challenger `805fa9a3fba33c6d91bcaafdb66d4c0f2ad508a822afc8d7a7001b22cb659fae`. Both met the locked floor in `good`. The injected ambiguous false match blocked the cheaper challenger in `degraded`. Each comparison settled five attempts. The held-out arms used 12 vs 6 scripted tokens, 24 vs 12 fictional units and 20 vs 10 synthetic ticks. |
+| `withdraw` and `denied` | Withdrawal of the corrected item or denial of its current use excluded the run before the first training attempt. |
+
+The serving route started and ended empty in every case. This replay measures neither actual provider spend nor human-active time and makes no real savings claim. Separate synthetic approval, installation and rollback evidence remains in the [original fixed-program comparison](invoice-correction-offline.md).
