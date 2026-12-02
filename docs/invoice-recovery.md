@@ -48,6 +48,8 @@ The injected callbacks provide deterministic executor coverage. A separate prere
 
 The historical native runs used eight cases and 16 arms. The first schedule completed four pairs before its technical stop. The corrected batch schedule stopped before its first tokenizer or model call. The lightweight controller then completed all 16 arms in a separately preregistered repeat. Each strategy recorded nine unsupported Verified claims and zero correct Unknowns. The native arm produced two duplicate writes and the journal arm produced zero. Each receipt retains its original fixture, scorer and execution-source hashes. Adding the API and browser post-commit crashes changes the fixture and scorer hashes and every pair identifier. A new run covering all ten cases requires its own 20-arm preregistration. [Complete paired result and limitations](experiments/invoice-paired-light-report.md) · [Partial native results](experiments/invoice-paired-native-report.md) · [Corrected schedule receipt](experiments/invoice-paired-native-batch-report.md)
 
+The 20-arm repeat used the independent confirmation gate and reported the original eight cases separately from the two post-commit crashes. It records every raw proposal, published outcome, destination effect, and exhausted decision budget. [Publication report and exact receipts](experiments/invoice-publication-report.md)
+
 ## Owner sign-in continuation: Root #129
 
 `python3 -B -m unittest discover -s tests -p 'test_invoice_owner_resume.py'`
