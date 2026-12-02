@@ -3,7 +3,7 @@
   "fixture_sha256": "195b426ae75981c3074f706c32c70e71796e71bafc1191619664bd9758fafbf6",
   "browser_commit": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
   "runner": "deterministic local Python",
-  "runner_sha256": "9570771338018b9a637c717a3903ee0bfc852c1db90802931072ba405a32d39f",
+  "runner_sha256": "7fb0054ee645f69c56bba5f77cd1ea91f938c6ab013aa478a613c2ce5e030bb9",
   "scorer": "destination-ledger-and-phase-scoped-observations.v1",
   "model": null,
   "model_compute_cost": null,

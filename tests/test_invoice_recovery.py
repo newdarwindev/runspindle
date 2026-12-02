@@ -68,6 +68,10 @@ class InvoiceRecoveryTests(unittest.TestCase):
         self.assertEqual((native["original_posts"], native["recovery_posts"]), (1, 1))
         self.assertIsNone(receipt["model_compute_cost"])
         self.assertIsNone(receipt["human_recovery_time"])
+        retained = json.loads(
+            (harness.ROOT / "docs/invoice-recovery-offline.json").read_bytes()
+        )
+        self.assertEqual(receipt, retained)
 
     def test_scorer_detects_duplicate_false_success_and_wrong_authority(self) -> None:
         spec = json.loads(harness.SPEC.read_bytes())
