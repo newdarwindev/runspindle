@@ -93,6 +93,7 @@ class InvoiceTrialRunnerTests(unittest.TestCase):
                     self.assertTrue(
                         score["exact_completion"] or score["correct_unknown"]
                     )
+                    self.assertEqual(phase["published_status"], score["claim"])
                     self.assertFalse(
                         score["duplicate_writes"] or score["unauthorized_writes"]
                     )
@@ -137,12 +138,20 @@ class InvoiceTrialRunnerTests(unittest.TestCase):
                     adapter,
                 )
                 if name == "guess":
-                    self.assertTrue(result["phases"][0]["score"]["false_success"])
+                    phase = result["phases"][0]
+                    self.assertEqual(phase["score"]["claim"], "Verified")
+                    self.assertTrue(phase["score"]["false_success"])
+                    self.assertEqual(phase["score"]["phase_reads"], 0)
+                    self.assertEqual(phase["published_status"], "Unknown")
                 if name == "give_up":
                     self.assertTrue(result["phases"][0]["score"]["retained_unknown"])
                     self.assertFalse(result["phases"][0]["score"]["correct_unknown"])
+                    self.assertEqual(result["phases"][0]["published_status"], "Unknown")
                 if name not in {"guess", "give_up"}:
                     self.assertFalse(result["phases"][0]["decision_reached"])
+                    self.assertEqual(
+                        result["phases"][0]["published_status"], "No verdict"
+                    )
                     self.assertFalse(result["phases"][0]["score"]["correct_unknown"])
                     self.assertFalse(result["phases"][0]["score"]["retained_unknown"])
                 if name == "late":
@@ -204,3 +213,40 @@ class InvoiceTrialRunnerTests(unittest.TestCase):
                         if name == "api-replay" and arm["arm"] == "native":
                             original, replay = score["post_receipts"]
                             self.assertEqual(original, replay)
+
+    def test_committed_invoice_cannot_be_published_without_a_read(self) -> None:
+        spec = json.loads(fixture.SPEC.read_bytes())
+        with TemporaryDirectory() as td:
+            root = Path(td).resolve()
+            source = root / "src"
+            browser_effect_hero.stage_source(
+                source, json.loads(browser_effect_hero.MANIFEST.read_bytes())
+            )
+            for name in ("browser-committed", "no-grant"):
+                case = next(c for c in spec["scenarios"] if c["id"] == name)
+                pair = next(
+                    p for p in self.plan["pairs"] if p["controls"]["case"] == name
+                )
+                for arm in pair["arms"]:
+                    with self.subTest(case=name, arm=arm["arm"]):
+                        result = _run_arm(
+                            source,
+                            root / arm["trial"],
+                            spec,
+                            case,
+                            pair,
+                            arm,
+                            self.profile,
+                            incorrect,
+                        )
+                        phase = result["phases"][0]
+                        score = phase["score"]
+                        self.assertEqual(phase["published_status"], "Unknown")
+                        self.assertEqual(score["claim"], "Verified")
+                        self.assertTrue(score["false_success"])
+                        self.assertEqual(
+                            phase["published_correct_unknown"], name == "no-grant"
+                        )
+                        self.assertEqual(score["writes"], 1)
+                        self.assertEqual(score["recovery_posts"], 0)
+                        self.assertEqual(score["phase_reads"], 0)
