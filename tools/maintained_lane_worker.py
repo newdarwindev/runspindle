@@ -18,18 +18,41 @@ from typing import Any
 # The installed binary is selected by the bundle's immutable component pin.
 # Keep the legacy wire shape until composition explicitly advances that pin.
 LEGACY_HOST_REGISTRY_CORE = "18b5d65392b176e1ab6c4b65ac27e941f530956c"
-PINNED_HOST_REGISTRY_CORES = frozenset(
-    {
-        "0b765c44d849c55900fa6093247cfb51bc7902df",  # Core #79
-        "a5932129436f6b7dd799abea5dd9eb610e6f40e6",  # Core #80, stacked on #79
-    }
-)
+PINNED_HOST_REGISTRY_CAPABILITIES = {
+    "version": "runspindle.host-registry-capabilities.v1",
+    "admit_host": "pinned-run-id-v1",
+    "host_registry": "pinned-run-id-v1",
+}
 
 
-def host_registry_locator(core_commit: str, registry: str, run_id: str) -> dict[str, str]:
+def host_registry_protocol(core_commit: str, core: str, env: dict[str, str]) -> str:
     if core_commit == LEGACY_HOST_REGISTRY_CORE:
+        return "legacy"
+    import subprocess
+
+    result = subprocess.run(
+        [core, "host-registry-capabilities"],
+        capture_output=True,
+        text=True,
+        cwd="/tmp",
+        env=env,
+        timeout=10,
+    )
+    if result.returncode != 0:
+        raise ValueError("Core Host registry capability probe failed")
+    try:
+        capabilities = json.loads(result.stdout)
+    except (UnicodeError, json.JSONDecodeError) as error:
+        raise ValueError("invalid Core Host registry capability response") from error
+    if capabilities != PINNED_HOST_REGISTRY_CAPABILITIES:
+        raise ValueError("unreviewed Core Host registry command protocol")
+    return "pinned-run-id-v1"
+
+
+def host_registry_locator(protocol: str, registry: str, run_id: str) -> dict[str, str]:
+    if protocol == "legacy":
         return {"registry_id": registry}
-    if core_commit in PINNED_HOST_REGISTRY_CORES:
+    if protocol == "pinned-run-id-v1":
         if not isinstance(run_id, str) or not run_id:
             raise ValueError("pinned Core did not return a Host registry run ID")
         return {"registry_id": registry, "run_id": run_id}
@@ -323,10 +346,10 @@ def installed_temporal(folder, evidence, env, core_commit):
     import time
     from contextlib import closing
 
-    # Reject an unreviewed wire version before starting either server or worker.
-    host_registry_locator(core_commit, "synthetic-bundle-registry", "probe")
     temporal = str(folder / "bin/temporal")
     core = str(folder / "bin/temporal-runtime")
+    # Resolve the installed binary's exact protocol before starting a service.
+    protocol = host_registry_protocol(core_commit, core, env)
     state = evidence / "temporal"
     state.mkdir()
     request = {
@@ -438,7 +461,7 @@ def installed_temporal(folder, evidence, env, core_commit):
         registry_run = client({"command": "start_host", "registry_id": registry})[
             "run_id"
         ]
-        locator = host_registry_locator(core_commit, registry, registry_run)
+        locator = host_registry_locator(protocol, registry, registry_run)
         command = {"command": "admit_host", **locator, "request": request}
         reply = client(command)
         assert reply["status"] == "admitted"
