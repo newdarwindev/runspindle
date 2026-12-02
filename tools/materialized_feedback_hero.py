@@ -97,7 +97,18 @@ def reaction(removed: bool, event_id: str | None = None) -> bytes:
 
 
 def open_tether(
-    root: Path, dep: Any, stack: ExitStack, payload: Any, output_sha: str, prepare: bool
+    root: Path,
+    dep: Any,
+    stack: ExitStack,
+    payload: Any,
+    output_sha: str,
+    prepare: bool,
+    *,
+    task: str = TASK,
+    retain_reaction: bool = True,
+    artifact_id: str = "artifact",
+    message_ts: str = MESSAGE,
+    feedback_path: Path | None = None,
 ) -> tuple[Any, dict[str, Any], Any]:
     a, j, f, t, ingress, slack = (
         dep.modules["tether." + name]
@@ -137,7 +148,7 @@ def open_tether(
                 type="message",
                 channel=CHANNEL,
                 user=ACTOR,
-                text=TASK,
+                text=task,
                 ts="1900000000.000002",
                 thread_ts=THREAD,
             ),
@@ -158,7 +169,7 @@ def open_tether(
                 lease_epoch=1,
             ),
             payload=dict(
-                artifact_id="artifact",
+                artifact_id=artifact_id,
                 artifact_revision=1,
                 sha256=output_sha,
                 validator_revision="validator",
@@ -176,27 +187,27 @@ def open_tether(
         lambda *_: destination,
     )
     stack.callback(journal.close)
-    provider = t.FakeSlack(destination, lambda: NOW, lambda: MESSAGE)
+    provider = t.FakeSlack(destination, lambda: NOW, lambda: message_ts)
     if prepare:
         journal.send(delivery, payload, provider)
         journal.lookup(delivery, payload, provider)
     app = slack.SignedSlackFeedback(
-        str(root / "feedback.sqlite"),
+        str(feedback_path or root / "feedback.sqlite"),
         SECRET,
         route,
         lambda: NOW,
         journal,
-        slack.FeedbackTarget(delivery, payload, MESSAGE),
+        slack.FeedbackTarget(delivery, payload, message_ts),
         authorize_retention=lambda i, e, x: f.FeedbackGrant(
             i, e, x, "retention", "grant"
         ),
         verify_target=lambda received, body, target: received == delivery
         and body == payload
-        and target == journal.retained_target(delivery, payload, MESSAGE),
+        and target == journal.retained_target(delivery, payload, message_ts),
         authorize_invalidation=lambda _: True,
     )
     stack.callback(app.close)
-    if prepare:
+    if prepare and retain_reaction:
         raw = reaction(False)
         try:
             app.react(
@@ -208,7 +219,7 @@ def open_tether(
             raise ValueError("mismatched signature accepted")
         app.react(raw, signature(raw))
     require(len(provider.requests) == (2 if prepare else 0))
-    return app, journal.retained_target(delivery, payload, MESSAGE), a
+    return app, journal.retained_target(delivery, payload, message_ts), a
 
 
 def selection(app: Any, a: Any) -> Any:
