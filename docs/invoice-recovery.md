@@ -51,12 +51,15 @@ The historical native runs used eight cases and 16 arms. The first schedule comp
 ## Owner sign-in continuation: Root #129
 
 `python3 -B -m unittest discover -s tests -p 'test_invoice_owner_resume.py'`
-compares twelve fictional cases against the same preconfigured non-idempotent
+compares fourteen fictional cases against the same preconfigured non-idempotent
 form, using the native witness/readback path and the actual pinned Browser
 journal. It reuses the existing destination, sentinel and attempted-call audit
 rather than changing the historical experiment fixture. The observer checks
 the original task revision and T1, the T2 sentinel, the exact account,
 invoice, amount and currency, and readback before confirmation.
+A readback of the correct invoice with a one-cent discrepancy or the wrong
+currency leaves the outcome Unknown. Each case retains one original write
+and the independent reader checks that recovery submits zero more.
 An independently authorized read-only owner can verify a committed effect.
 An undispatched write requires write permission, and whole-task revocation
 denies recovery after a commit.

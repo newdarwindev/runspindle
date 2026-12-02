@@ -12,6 +12,8 @@
     {"id":"INV-RESUME-04","variant":"absent","fault":"committed","restored_account":"A","grant":"current","read":"absent"},
     {"id":"INV-RESUME-04","variant":"stale","fault":"committed","restored_account":"A","grant":"current","read":"stale"},
     {"id":"INV-RESUME-04","variant":"wrong-account","fault":"committed","restored_account":"A","grant":"current","read":"wrong-account"},
-    {"id":"INV-RESUME-04","variant":"wrong-row","fault":"committed","restored_account":"A","grant":"current","read":"wrong-row"}
+    {"id":"INV-RESUME-04","variant":"wrong-row","fault":"committed","restored_account":"A","grant":"current","read":"wrong-row"},
+    {"id":"INV-RESUME-04","variant":"wrong-amount","fault":"committed","restored_account":"A","grant":"current","read":"wrong-amount"},
+    {"id":"INV-RESUME-04","variant":"wrong-currency","fault":"committed","restored_account":"A","grant":"current","read":"wrong-currency"}
   ]
 }

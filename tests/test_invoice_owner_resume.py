@@ -9,7 +9,7 @@ class OwnerResumeTests(unittest.TestCase):
     def test_exact_fixtures_and_teardown(self) -> None:
         first = run()
         self.assertEqual(first, run())
-        self.assertEqual(len(first["cases"]), 24)
+        self.assertEqual(len(first["cases"]), 28)
         self.assertEqual(first["teardown"], "verified")
         self.assertEqual(first["tether_projection"], "pinned_synthetic_native_source")
         self.assertEqual(first["tether_runtime_and_live_slack"], "not_run")
@@ -32,6 +32,8 @@ class OwnerResumeTests(unittest.TestCase):
                     "Unknown",
                     "Unknown",
                     "Unknown",
+                    "Unknown",
+                    "Unknown",
                 ],
             )
             for case in cases:
@@ -43,10 +45,10 @@ class OwnerResumeTests(unittest.TestCase):
                     case["terminal_ack_lost_and_reconciled"],
                     case["variant"] == "read-only",
                 )
-            self.assertEqual([r["recovery_writes"] for r in cases], [1] + [0] * 11)
+            self.assertEqual([r["recovery_writes"] for r in cases], [1] + [0] * 13)
             self.assertEqual(
                 [r["committed_effects"] for r in cases],
-                [1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1],
+                [1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1],
             )
 
     def test_negative_mutations_fail_evaluation(self) -> None:

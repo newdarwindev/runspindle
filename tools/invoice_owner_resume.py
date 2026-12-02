@@ -259,6 +259,10 @@ def evaluate(root: Path, trial: dict[str, Any]) -> dict[str, Any]:
         expected_payload = dict(PAYLOAD)
         if trial["read"] == "wrong-account":
             expected_payload["account"] = "B"
+        if trial["read"] == "wrong-amount":
+            expected_payload["amount_cents"] = 54001
+        if trial["read"] == "wrong-currency":
+            expected_payload["currency"] = "CAD"
         if trial["read"] == "wrong-row":
             expected_payload["invoice"] = 108
         expected_tick = LEASE_TICKS if committed else 0
@@ -572,6 +576,13 @@ def scenario(
             observed_at = tick - int(trial["read"] == "stale")
             if row and trial["read"] == "wrong-account":
                 row = (*row[:3], encode(dict(PAYLOAD, account="B")))
+            if row and trial["read"] in {"wrong-amount", "wrong-currency"}:
+                observed_payload = json.loads(row[3])
+                if trial["read"] == "wrong-amount":
+                    observed_payload["amount_cents"] += 1
+                else:
+                    observed_payload["currency"] = "CAD"
+                row = (*row[:3], encode(observed_payload))
             witness = [observed_at, row[0], json.loads(row[3])] if row else None
             with db:
                 db.execute(
