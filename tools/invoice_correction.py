@@ -333,7 +333,9 @@ def worker(stage: Path, root: Path, mode: str) -> dict[str, Any]:
             with sqlite3.connect(store_path) as db:
                 row = db.execute(
                     "SELECT ticket,receipt FROM attempts WHERE experiment='candidate' "
-                    "AND request LIKE '%ambiguous%' AND outcome='settled'"
+                    "AND outcome='settled' "
+                    "AND json_extract(CAST(request AS TEXT), '$.fields.stage')='candidate' "
+                    "AND json_extract(CAST(request AS TEXT), '$.fields.output_id')='ambiguous'"
                 ).fetchone()
                 verify(row is not None, "missing receipt to forge")
                 forged = row[1].replace(
