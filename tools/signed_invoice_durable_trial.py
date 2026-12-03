@@ -243,11 +243,15 @@ def worker(
         verify(split.sha256 == EXPECTED_SPLIT, "joint signed split digest changed")
         receipt = store.get("lineage", snap)["collection_evidence"]
         allowed_use = True
+        denied_use_checks = 0
 
         def grant(req: UseRequest) -> bool:
+            nonlocal denied_use_checks
+            if not allowed_use:
+                denied_use_checks += 1
+                return False
             return (
-                allowed_use
-                and req.snapshot_sha256 == snap
+                req.snapshot_sha256 == snap
                 and req.batch_sha256 == expected
                 and req.collection_receipt_sha256 == receipt
                 and req.purpose
@@ -453,7 +457,7 @@ def worker(
             if bootstrap:
                 from tools.signed_invoice_bootstrap import compare
 
-                return compare(
+                observation = compare(
                     sess,
                     new_session,
                     decisions,
@@ -464,6 +468,12 @@ def worker(
                     store,
                     serving_path,
                 )
+                if mode == "denied":
+                    verify(
+                        denied_use_checks > 0, "training grant denial was not observed"
+                    )
+                    observation["denied_use_checks"] = denied_use_checks
+                return observation
             sys.path.insert(0, str(refinery / "tests"))
             fixture = import_module("test_durable_dspy")
             compiled = fixture.compile_fixture(sess)

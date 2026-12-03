@@ -71,7 +71,13 @@ def compare(
     except (UseDenied, ValueError) as exc:
         verify(
             (mode == "withdraw" and "withdrawn" in str(exc))
-            or (mode == "denied" and isinstance(exc, UseDenied)),
+            or (
+                mode == "denied"
+                and (
+                    isinstance(exc, UseDenied)
+                    or str(exc) == "current eligible gold required"
+                )
+            ),
             "unexpected denial",
         )
         with contextlib.closing(
