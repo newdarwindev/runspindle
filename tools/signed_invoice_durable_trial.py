@@ -30,7 +30,9 @@ EVENT = "d50e0e50a9aeb70ac3e5684fca6208bb8499fcc1ca3db17607813a0a5ddbe524"
 EXPECTED_SPLIT = "92dc25dea66f539cab84dc867f0d3fcd6b5f9ed1090a26b24b80a62211556e27"
 
 
-def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any]:
+def worker(
+    root: Path, tether: Path, refinery: Path, mode: str, *, bootstrap: bool = False
+) -> dict[str, Any]:
     allowed = [
         "git",
         "--no-optional-locks",
@@ -431,9 +433,7 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
                 "incumbent qualification failed",
             )
             release.establish(prior)
-        if mode == "owner":
-            sys.path.insert(0, str(refinery / "tests"))
-            fixture = import_module("test_durable_dspy")
+        if bootstrap or mode == "owner":
 
             def new_session() -> Session:
                 return Session(
@@ -450,6 +450,22 @@ def worker(root: Path, tether: Path, refinery: Path, mode: str) -> dict[str, Any
                 )
 
             sess = new_session()
+            if bootstrap:
+                from tools.signed_invoice_bootstrap import compare
+
+                return compare(
+                    sess,
+                    new_session,
+                    decisions,
+                    batches,
+                    sel,
+                    mode,
+                    spec,
+                    store,
+                    serving_path,
+                )
+            sys.path.insert(0, str(refinery / "tests"))
+            fixture = import_module("test_durable_dspy")
             compiled = fixture.compile_fixture(sess)
             result = fixture.evaluate_fixture(sess)
             verify(
