@@ -17,6 +17,7 @@ from tempfile import TemporaryDirectory
 from typing import Any, Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools.feedback_hero import sha
 from tools.invoice_correction import SPEC, read_route
 from tools.invoice_recovery import verify
 from tools.signed_invoice_durable_trial import EVENT, EXPECTED_SPLIT, worker
@@ -26,8 +27,27 @@ ARCHIVE = "cd19295c2628d32ddff9c57216a77cc079c8d92fa138757cf6bee9640f092ddb"
 SCENARIO = "ef8a12c7a18a98bad75d10e38e606d768a4311305a72f5d43e0b9f9b48dff04b"
 
 
-def sha(value: bytes) -> str:
-    return hashlib.sha256(value).hexdigest()
+def check_floor(
+    scores: dict[str, int],
+    refusal: dict[str, bool],
+    reported: dict[str, int],
+    spec: dict[str, Any],
+    mode: str,
+) -> dict[str, bool]:
+    heldout = sum(r["partition"] == "heldout" for r in spec["records"])
+    verify(heldout >= spec["min_heldout"], "incomplete held-out cohort")
+    floor = {
+        stage: refusal[stage]
+        and score * 1_000_000 >= heldout * spec["quality_floor_ppm"]
+        for stage, score in scores.items()
+    }
+    verify(
+        scores == reported
+        and refusal == {"baseline": True, "candidate": mode == "good"}
+        and floor == {"baseline": True, "candidate": mode == "good"},
+        "independent invoice floor",
+    )
+    return floor
 
 
 def compare(
@@ -133,8 +153,13 @@ def compare(
             ),
             "retained invoice identity, answer or usage changed",
         )
+        expected_answer = (
+            sha(b"match:108")
+            if (mode, stage, r["id"]) == ("degraded", "candidate", "ambiguous")
+            else gold
+        )
+        verify(rc.content_sha256 == expected_answer, "scripted invoice answer changed")
         if stage == "optimization":
-            verify(rc.content_sha256 == gold, "signed correction not used")
             continue
         if stage == "candidate":
             verify(req.artifact_sha256 == candidate, "wrong compiled program")
@@ -142,16 +167,7 @@ def compare(
         scores[stage] += int(correct)
         if r["id"] == "ambiguous":
             refusal[stage] = correct
-    floor = {
-        stage: refusal[stage]
-        and score * 1_000_000 >= spec["min_heldout"] * spec["quality_floor_ppm"]
-        for stage, score in scores.items()
-    }
-    verify(
-        scores == result["scores"]
-        and floor == {"baseline": True, "candidate": mode == "good"},
-        "independent invoice floor",
-    )
+    floor = check_floor(scores, refusal, result["scores"], spec, mode)
     return dict(
         result="passed" if floor["candidate"] else "rejected",
         signed_event=EVENT,

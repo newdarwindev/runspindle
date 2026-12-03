@@ -85,3 +85,39 @@ scripted. Actual spend and human-active time remain unmeasured.
 Both new CLI runs completed five cases while other suites ran concurrently.
 Their release workers reached the 90-second deadline. Serial reruns of that
 case completed in both Python modes and reproduced the expected receipt.
+
+## Offline Bootstrap comparison
+
+Run this qualification in the isolated ARM64 guest with its reviewed Python
+3.14.0 OCI image, the byte-verified DSPy 3.1.0 dependency directory, and the
+pinned Git executable. Supply a standalone checkout of Tether at
+`1e8d2091c55dfad47fdc64ec2e73fcd946da9921`. The worktree and its Git metadata
+must both be readable inside the container. The composition checkout, Tether,
+dependencies and archive are mounted read-only.
+
+```sh
+git -C "$REFINERY" archive --format=tar cd65e560950b1ba47be29d8bc0eec3a5cbb1a356 > "$PWD/refinery.tar"
+for mode in good degraded withdraw denied; do
+  for optimize in '' '-O'; do
+    docker run --rm --pull never --platform linux/arm64 --network none \
+      --read-only --cap-drop ALL --security-opt no-new-privileges \
+      --memory 1536m --cpus 2 --pids-limit 256 --tmpfs /tmp:rw,nosuid,size=512m \
+      -v "$COMPOSITION:/composition:ro" -v "$PWD/refinery.tar:/refinery.tar:ro" \
+      -v "$PREPARED_DSPY:/deps:ro" -v "$PINNED_TETHER:/tether:ro" \
+      -v "$PINNED_GIT:/usr/bin/git:ro" -w /composition \
+      -e HOME=/tmp -e HF_HUB_OFFLINE=1 -e DSPY_CACHEDIR=/tmp/dspy \
+      -e LITELLM_LOCAL_MODEL_COST_MAP=True -e GIT_CONFIG_NOSYSTEM=1 \
+      -e PYTHONDONTWRITEBYTECODE=1 \
+      python@sha256:0e58fc4a4575979bfce26735236422a48b38dae99d72b9d72a15e8e3fe0f7f93 \
+      python -B $optimize tools/signed_invoice_bootstrap.py /refinery.tar /tether "$mode" || exit 1
+  done
+done
+```
+
+The utility checks the exact Refinery archive, dependency inventory and invoice
+scenario before loading DSPy. It reuses the signed trial's records, correction,
+materialized grants and scripted usage. A second SQLite connection reads the five
+actual settled calls and a fresh owner reads the bound item receipts. The scorer
+requires both the exact match and the ambiguous refusal. The degraded arm must
+fail this floor. The withdrawal and denied arms must produce zero attempts.
+All price and time entries describe the scripted fixture.
