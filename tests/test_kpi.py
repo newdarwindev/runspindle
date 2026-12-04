@@ -173,3 +173,64 @@ class KpiTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 partition_line(bad)
+    def test_monthly_cleanup_requires_complete_retained_history(self) -> None:
+        from tools.kpi import history
+
+        month = "2026-11"
+        name = "kpi-month-" + month
+        replacement = {"id": 8, "name": name, "workflow_run": {"id": 70}}
+        old = {"id": 7, "name": name}
+        prior = {
+            "repository": "example/repo",
+            "month": month,
+            "samples": {"11.1": [["elapsed_seconds", "cohort", "success", 3]]},
+        }
+
+        for samples, should_delete in (({}, False), (prior["samples"], True)):
+            retained = dict(prior, samples=samples)
+            deleted: list[str] = []
+
+            def api(path: str, body: Any = None, method: str | None = None) -> Any:
+                if method == "DELETE":
+                    deleted.append(path)
+                    return None
+                return {
+                    "": {"default_branch": "main"},
+                    "actions/artifacts/8": replacement,
+                    "actions/workflows/kpi-report.yml": {"id": 2},
+                }[path]
+
+            with (
+                self.subTest(should_delete=should_delete),
+                patch.dict(
+                    "os.environ",
+                    GITHUB_REF="refs/heads/main",
+                    GITHUB_EVENT_NAME="schedule",
+                    GITHUB_RUN_ID="70",
+                ),
+                patch.object(history, "REPO", "example/repo"),
+                patch.object(history, "api", side_effect=api),
+                patch.object(history, "pages", return_value=[old]),
+                patch.object(history, "trusted", return_value=True),
+                patch.object(
+                    history,
+                    "artifact",
+                    side_effect=lambda row, *_args, **_kwargs: (
+                        retained if row["id"] == 8 else prior
+                    ),
+                ),
+                patch.object(subprocess, "check_call"),
+                patch.object(
+                    subprocess,
+                    "check_output",
+                    return_value=json.dumps(retained).encode(),
+                ),
+            ):
+                if should_delete:
+                    history.retire_superseded(month, 8)
+                else:
+                    with self.assertRaisesRegex(ValueError, "omits prior"):
+                        history.retire_superseded(month, 8)
+                self.assertEqual(
+                    deleted, ["actions/artifacts/7"] if should_delete else []
+                )

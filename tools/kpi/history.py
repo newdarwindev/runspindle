@@ -6,6 +6,7 @@ import json
 import math
 import os
 import re
+import subprocess
 import sys
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
@@ -197,6 +198,19 @@ def retire_superseded(month: str, replacement: int) -> None:
         os.environ["GITHUB_RUN_ID"]
     ):
         raise ValueError("replacement not bound to scheduled run")
+    retained = artifact(current, month + ".json", limit=128_000_000)
+    subprocess.check_call(
+        ["git", "fetch", "--no-tags", "--depth=1", "origin", "refs/heads/kpi-history"]
+    )
+    history = json.loads(
+        subprocess.check_output(["git", "show", f"FETCH_HEAD:{month}.json"])
+    )
+    if (
+        retained != history
+        or retained.get("repository") != REPO
+        or retained.get("month") != month
+    ):
+        raise ValueError("replacement differs from retained repository history")
     workflow_id = api("actions/workflows/kpi-report.yml")["id"]
     old = list(pages("actions/artifacts?name=" + name, "artifacts"))
     for row in old:
@@ -205,6 +219,16 @@ def retire_superseded(month: str, replacement: int) -> None:
             and row["id"] < replacement
             and trusted(row, workflow_id, branch)
         ):
+            previous = artifact(row, month + ".json", limit=128_000_000)
+            if (
+                previous.get("repository") != REPO
+                or previous.get("month") != month
+                or any(
+                    retained["samples"].get(key) != value
+                    for key, value in previous["samples"].items()
+                )
+            ):
+                raise ValueError("replacement omits prior monthly samples")
             api(f"actions/artifacts/{int(row['id'])}", method="DELETE")
 
 
