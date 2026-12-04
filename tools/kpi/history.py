@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 import sys
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
@@ -181,5 +182,34 @@ def main() -> None:
         print("months=" + json.dumps(sorted(months)), file=stream)
 
 
+def retire_superseded(month: str, replacement: int) -> None:
+    if not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", month):
+        raise ValueError("invalid month")
+    branch = api("")["default_branch"]
+    if (
+        os.environ["GITHUB_REF"] != "refs/heads/" + branch
+        or os.environ["GITHUB_EVENT_NAME"] != "schedule"
+    ):
+        raise ValueError("scheduled default branch required")
+    name = "kpi-month-" + month
+    current = api(f"actions/artifacts/{replacement}")
+    if current["name"] != name or current["workflow_run"]["id"] != int(
+        os.environ["GITHUB_RUN_ID"]
+    ):
+        raise ValueError("replacement not bound to scheduled run")
+    workflow_id = api("actions/workflows/kpi-report.yml")["id"]
+    old = list(pages("actions/artifacts?name=" + name, "artifacts"))
+    for row in old:
+        if (
+            row["name"] == name
+            and row["id"] < replacement
+            and trusted(row, workflow_id, branch)
+        ):
+            api(f"actions/artifacts/{int(row['id'])}", method="DELETE")
+
+
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) == 3:
+        retire_superseded(sys.argv[1], int(sys.argv[2]))
+    else:
+        main()
