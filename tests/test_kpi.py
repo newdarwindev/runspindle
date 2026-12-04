@@ -173,6 +173,7 @@ class KpiTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 partition_line(bad)
+
     def test_monthly_cleanup_requires_complete_retained_history(self) -> None:
         from tools.kpi import history
 
