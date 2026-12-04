@@ -10,6 +10,10 @@ Node 26.13.0.
 python3 tools/verify_console_replay.py --tether ../replay-tether --console ../replay-console
 ```
 
+Set `TMPDIR` to the designated data volume when applicable. The disposable
+component clones copy Git objects, so the source and temporary directory can
+be on different filesystems.
+
 The command checks out both component commits in a temporary directory. The
 Console regression suites use loopback for revocation. The replay uses local
 pipes, SQLite, a synthetic Slack identity and one ephemeral Ed25519 key across

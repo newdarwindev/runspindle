@@ -24,8 +24,18 @@ def git(repo: Path, *args: str) -> str:
 
 
 def checkout(source: Path, dest: Path, commit: str) -> None:
+    # The disposable checkout may be on a different filesystem from the source.
     subprocess.run(
-        ["git", "clone", "--quiet", "--local", "--no-checkout", source.resolve(), dest],
+        [
+            "git",
+            "clone",
+            "--quiet",
+            "--local",
+            "--no-hardlinks",
+            "--no-checkout",
+            source.resolve(),
+            dest,
+        ],
         check=True,
         timeout=60,
     )
