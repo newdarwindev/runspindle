@@ -498,6 +498,22 @@
             ],
             "additionalProperties": false
           }
+        },
+        "cases": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "additionalProperties": {
+            "enum": [
+              "passed",
+              "failed",
+              "errored",
+              "skipped",
+              "expected_failure",
+              "unexpected_success"
+            ]
+          }
         }
       },
       "required": [

@@ -187,7 +187,19 @@ def native(
                 )
             )
         return result
-    result = []
+    result = [
+        dict(
+            **source,
+            suite="python-tests",
+            target="tests",
+            framework="unittest",
+            case_id=key,
+            discovered=None,
+            started=True,
+            outcome=outcome,
+        )
+        for key, outcome in data.get("cases", {}).items()
+    ]
     for item in data["summaries"]:
         if not re.fullmatch("[a-z0-9-]{1,64}", item["suite"]):
             raise ValueError("invalid suite")
@@ -228,7 +240,8 @@ def effective(
     counts: Counter[str] = Counter()
     for seq in history.values():
         runs = [x for x in seq if x["started"] or x["outcome"] is not None]
-        counts["discovered"] += any(x["discovered"] for x in seq)
+        if any(x["discovered"] is not None for x in seq):
+            counts["discovered"] += any(x["discovered"] for x in seq)
         counts["started"] += any(x["started"] for x in seq)
         if runs:
             counts[runs[-1]["outcome"] or "unfinished"] += 1

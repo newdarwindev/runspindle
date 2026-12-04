@@ -105,8 +105,24 @@ def read_attempt(repo: dict[str, Any], run: dict[str, Any]) -> dict[str, Any]:
             if not match:
                 continue
             try:
+                expected_job = (
+                    "Validate pushed commit"
+                    if match[1] == "validate"
+                    else "validation / " + match[1]
+                )
+                producers = [
+                    j
+                    for j in jobs
+                    if j["name"] == expected_job
+                    and j.get("run_attempt", run["run_attempt"]) == run["run_attempt"]
+                ]
+                if len(producers) != 1:
+                    raise ValueError("unmatched producing job")
                 data = artifact(row, "native.json")
-                report["observations"].extend(native(data, report, row["id"], match[1]))
+                items = native(data, report, row["id"], match[1])
+                for item in items:
+                    item["job_id"] = producers[0]["id"]
+                report["observations"].extend(items)
                 if data.get("coverage"):
                     cov = data["coverage"]
                     if any(

@@ -415,6 +415,34 @@ def main() -> int:
                 stream.write("receipt=" + encoded + "\n")
         else:
             print(json.dumps(value, sort_keys=True))
+    destination = os.environ.get("KPI_RECEIPT")
+    if destination:
+        summaries = [
+            {
+                "suite": check["id"],
+                "tests_run": check["tests_run"],
+                "tests_skipped": check["tests_skipped"],
+            }
+            for check in value["checks"]
+            if "tests_run" in check and "tests_skipped" in check
+        ]
+        try:
+            case_path = Path(destination).with_suffix(".cases")
+            cases = json.loads(case_path.read_text()) if case_path.exists() else {}
+            Path(destination).write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "checked_out_sha": head_sha,
+                        "run_id": str(run_id),
+                        "attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
+                        "summaries": summaries,
+                        "cases": cases,
+                    }
+                )
+            )
+        except (OSError, ValueError):
+            print("Optional KPI receipt unavailable", file=sys.stderr)
     if value["status"] != "passed":
         for line in hygiene.failure_summary({"checks": value["checks"]}):
             print(line, flush=True)

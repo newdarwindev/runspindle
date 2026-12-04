@@ -416,6 +416,33 @@ def collect_process(
     return result, bytes(tail).decode("utf-8", errors="replace")
 
 
+def export_verbose_cases(output: str, destination: Path) -> None:
+    """Preserve only cases positively identified in the bounded native output."""
+    pattern = re.compile(
+        r"^(test_[\w]+) \(([\w.]+)\) \.\.\. "
+        r"(ok|FAIL|ERROR|expected failure|unexpected success|skipped(?: .*)?)$",
+        re.MULTILINE,
+    )
+    outcomes = {
+        "ok": "passed",
+        "FAIL": "failed",
+        "ERROR": "errored",
+        "expected failure": "expected_failure",
+        "unexpected success": "unexpected_success",
+    }
+    cases = {}
+    for name, qualified, outcome in pattern.findall(output):
+        identity = (
+            qualified if qualified.endswith("." + name) else f"{qualified}.{name}"
+        )
+        key = hashlib.sha256(identity.encode()).hexdigest()
+        cases[key] = "skipped" if outcome.startswith("skipped") else outcomes[outcome]
+    try:
+        destination.write_text(json.dumps(cases))
+    except OSError:
+        pass
+
+
 def run_entry(root: Path, entry: dict[str, Any]) -> dict[str, Any]:
     receipt: dict[str, Any] = {"id": entry["id"]}
     if "not_applicable" in entry:
@@ -482,6 +509,13 @@ def run_entry(root: Path, entry: dict[str, Any]) -> dict[str, Any]:
         if entry["id"] == "static-quality" and code is not None and code != 0:
             receipt.update(quality_tool_failure(output))
         if "unittest" in entry["command"]:
+            destination = os.environ.get("KPI_RECEIPT")
+            if (
+                destination
+                and entry["id"] == "python-tests"
+                and root == Path(__file__).resolve().parents[1]
+            ):
+                export_verbose_cases(output, Path(destination).with_suffix(".cases"))
             counts = re.findall(r"(?m)^Ran (\d+) tests? in [0-9.]+s$", output)
             summaries = re.findall(r"(?m)^(?:OK|FAILED)(?: \(([^\n]*)\))?$", output)
             if counts and summaries:
