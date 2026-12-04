@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "rules": {
+    "excluded": [
+      "*.lock",
+      "package-lock.json",
+      "*/package-lock.json",
+      "vendor/*",
+      "*/vendor/*",
+      "dist/*",
+      "*/dist/*",
+      "artifacts/*",
+      "*.generated.*",
+      "composition.lock.json",
+      "requirements-quality.txt",
+      "tools/quality-baseline.json",
+      "docs/marketing/*.pdf"
+    ],
+    "tests": [
+      "tests/*",
+      "*/tests/*",
+      "fixtures/*",
+      "*/fixtures/*",
+      "scenarios/*",
+      "conformance/*",
+      "*/test_*.py",
+      "*/tests.rs"
+    ],
+    "docs": [
+      "*.md",
+      "docs/*",
+      "specs/*",
+      "LEGAL*"
+    ],
+    "tooling": [
+      ".github/*",
+      "tools/*",
+      "scripts/*",
+      ".git*",
+      "Makefile",
+      "requirements*.txt"
+    ],
+    "product": [
+      "components/*",
+      "contracts/*",
+      "visual/*",
+      "*.json"
+    ]
+  },
+  "ci_workflow": "validation.yml"
+}
