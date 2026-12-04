@@ -1,0 +1,146 @@
+---
+name: KPI report
+on:
+  workflow_run:
+    workflows: [KPI PR, validation]
+    types: [completed]
+  schedule:
+    - cron: '33 4 * * 1'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  resolve:
+    if: github.event_name == 'workflow_run'
+    runs-on: ubuntu-24.04
+    outputs:
+      prs: ${{ steps.resolve.outputs.prs }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          gh auth setup-git
+          python3 tools/kpi/report.py resolve "$RUN" "$ATTEMPT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: kpi-attempt-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+          path: attempt.json
+          retention-days: 30
+  report:
+    needs: resolve
+    if: needs.resolve.outputs.prs != '[]'
+    strategy:
+      matrix:
+        pr: ${{ fromJSON(needs.resolve.outputs.prs) }}
+    concurrency:
+      group: kpi-pr-${{ matrix.pr }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Reconcile current head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          PR: ${{ matrix.pr }}
+          KPI_COMMENTS: ${{ vars.KPI_COMMENTS }}
+        run: |
+          gh auth setup-git
+          python3 tools/kpi/report.py publish "$RUN" "$ATTEMPT" --pr "$PR"
+  monthly:
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    concurrency: kpi-history
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      months: ${{ steps.compact.outputs.months }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Read repository-owned history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git init -q -b kpi-history prior
+          git -C prior remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if git ls-remote --exit-code origin refs/heads/kpi-history; then
+            git -C prior fetch origin refs/heads/kpi-history
+            git -C prior reset --hard FETCH_HEAD
+          else
+            test "$?" = 2
+          fi
+      - id: compact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/kpi/history.py
+      - name: Retain monthly JSON in repository history
+        if: steps.compact.outputs.months != '[]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp monthly/*.json prior/
+          git -C prior add -- '*.json'
+          if ! git -C prior diff --cached --quiet; then
+            git -C prior -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'chore: compact monthly KPI observations'
+            git -C prior push origin HEAD:refs/heads/kpi-history
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.compact.outputs.months != '[]'
+        with:
+          name: kpi-monthly-staging
+          path: monthly/
+          retention-days: 1
+  retain:
+    needs: monthly
+    if: needs.monthly.outputs.months != '[]'
+    permissions:
+      contents: read
+      actions: write
+    strategy:
+      matrix:
+        month: ${{ fromJSON(needs.monthly.outputs.months) }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: kpi-monthly-staging
+          path: monthly
+      - id: replace
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: kpi-month-${{ matrix.month }}
+          path: monthly/${{ matrix.month }}.json
+          retention-days: 90
+      - name: Retire superseded monthly exports
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MONTH: ${{ matrix.month }}
+          REPLACEMENT: ${{ steps.replace.outputs.artifact-id }}
+        run: python3 tools/kpi/history.py "$MONTH" "$REPLACEMENT"

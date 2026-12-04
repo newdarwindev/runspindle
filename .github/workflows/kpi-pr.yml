@@ -1,0 +1,43 @@
+---
+name: KPI PR
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: newdarwindev/runspindle
+          ref: 777c67a70c43bff5256e8690feefa97704742e27
+          persist-credentials: false
+          path: shared
+      - name: Measure exact PR objects
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh auth setup-git
+          git fetch --no-tags origin "refs/pull/$PR/head"
+          if test -f tools/kpi/paths.json; then
+            cp tools/kpi/paths.json "$RUNNER_TEMP/paths.json"
+          else
+            git show "$HEAD:tools/kpi/paths.json" > "$RUNNER_TEMP/paths.json"
+          fi
+          python3 shared/tools/kpi/collect.py . "$BASE" "$HEAD" "$RUNNER_TEMP/paths.json" "$RUNNER_TEMP/lines.json" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: kpi-lines-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lines.json
+          retention-days: 30
