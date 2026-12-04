@@ -86,3 +86,8 @@ same stores with one readback and no second send. Campaign and peer storage use
 local SQLite. Sign-in, destination behavior and Slack responses are synthetic.
 The production Tether runtime and live Slack remain untested. Real operator time
 and spend are unmeasured.
+The scripted owner sign-in occupies four fixture ticks in each arm. A separate
+SQLite operator activity reader checks its start, finish, account and duration;
+the native and journal arms each score 14 sign-ins and 56 simulated human-active
+ticks. A changed-timing mutation fails that reader. These ticks are a paired
+synthetic timing measure, not observed human time.

@@ -1,5 +1,6 @@
 {
   "version": "runspindle.invoice-owner-resume.v1",
+  "synthetic_owner_active_ticks": 4,
   "cases": [
     {"id":"INV-RESUME-01","variant":"owner-A","fault":"expired-before-dispatch","restored_account":"A","grant":"current","read":"exact"},
     {"id":"INV-RESUME-02","variant":"owner-B","fault":"expired-before-dispatch","restored_account":"B","grant":"current","read":"exact"},
