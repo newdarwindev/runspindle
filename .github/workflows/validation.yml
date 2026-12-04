@@ -44,16 +44,7 @@ jobs:
           MYPYPATH: ${{ github.workspace }}/local/feedback-sources/refinery
           RUNSPINDLE_FEEDBACK_HERO_TETHER: ${{ github.workspace }}/local/feedback-sources/tether
           RUNSPINDLE_FEEDBACK_HERO_REFINERY: ${{ github.workspace }}/local/feedback-sources/refinery
-        run: KPI_RECEIPT="$RUNNER_TEMP/native.json" python3 tools/partition_validation.py quality --output "$GITHUB_OUTPUT"
-      - name: Save optional native KPI receipt
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: kpi-native-quality-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/native.json
-          retention-days: 30
-          if-no-files-found: ignore
+        run: python3 tools/partition_validation.py quality --output "$GITHUB_OUTPUT"
   component:
     name: validation / component
     runs-on: ["${{ format('runspindle-strix-direct-{0}-{1}-component', github.run_id, github.run_attempt) }}"]
@@ -88,16 +79,7 @@ jobs:
           MYPYPATH: ${{ github.workspace }}/local/feedback-sources/refinery
           RUNSPINDLE_FEEDBACK_HERO_TETHER: ${{ github.workspace }}/local/feedback-sources/tether
           RUNSPINDLE_FEEDBACK_HERO_REFINERY: ${{ github.workspace }}/local/feedback-sources/refinery
-        run: KPI_RECEIPT="$RUNNER_TEMP/native.json" python3 tools/partition_validation.py component --output "$GITHUB_OUTPUT"
-      - name: Save optional native KPI receipt
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: kpi-native-component-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/native.json
-          retention-days: 30
-          if-no-files-found: ignore
+        run: python3 tools/partition_validation.py component --output "$GITHUB_OUTPUT"
   rust:
     name: validation / rust
     runs-on: ["${{ format('runspindle-strix-direct-{0}-{1}-rust', github.run_id, github.run_attempt) }}"]
@@ -112,16 +94,7 @@ jobs:
           fetch-depth: 0
       - id: partition
         name: Run rust partition
-        run: KPI_RECEIPT="$RUNNER_TEMP/native.json" python3 tools/partition_validation.py rust --output "$GITHUB_OUTPUT"
-      - name: Save optional native KPI receipt
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: kpi-native-rust-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/native.json
-          retention-days: 30
-          if-no-files-found: ignore
+        run: python3 tools/partition_validation.py rust --output "$GITHUB_OUTPUT"
   mutation_1:
     name: validation / mutation_1
     runs-on: ["${{ format('runspindle-strix-direct-{0}-{1}-mutation_1', github.run_id, github.run_attempt) }}"]
@@ -136,16 +109,7 @@ jobs:
           fetch-depth: 0
       - id: partition
         name: Run mutation_1 partition
-        run: KPI_RECEIPT="$RUNNER_TEMP/native.json" python3 tools/partition_validation.py mutation_1 --output "$GITHUB_OUTPUT"
-      - name: Save optional native KPI receipt
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: kpi-native-mutation_1-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/native.json
-          retention-days: 30
-          if-no-files-found: ignore
+        run: python3 tools/partition_validation.py mutation_1 --output "$GITHUB_OUTPUT"
   mutation_2:
     name: validation / mutation_2
     runs-on: ["${{ format('runspindle-strix-direct-{0}-{1}-mutation_2', github.run_id, github.run_attempt) }}"]
@@ -160,16 +124,7 @@ jobs:
           fetch-depth: 0
       - id: partition
         name: Run mutation_2 partition
-        run: KPI_RECEIPT="$RUNNER_TEMP/native.json" python3 tools/partition_validation.py mutation_2 --output "$GITHUB_OUTPUT"
-      - name: Save optional native KPI receipt
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: kpi-native-mutation_2-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/native.json
-          retention-days: 30
-          if-no-files-found: ignore
+        run: python3 tools/partition_validation.py mutation_2 --output "$GITHUB_OUTPUT"
   mutation_3:
     name: validation / mutation_3
     runs-on: ["${{ format('runspindle-strix-direct-{0}-{1}-mutation_3', github.run_id, github.run_attempt) }}"]
@@ -184,16 +139,7 @@ jobs:
           fetch-depth: 0
       - id: partition
         name: Run mutation_3 partition
-        run: KPI_RECEIPT="$RUNNER_TEMP/native.json" python3 tools/partition_validation.py mutation_3 --output "$GITHUB_OUTPUT"
-      - name: Save optional native KPI receipt
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: kpi-native-mutation_3-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/native.json
-          retention-days: 30
-          if-no-files-found: ignore
+        run: python3 tools/partition_validation.py mutation_3 --output "$GITHUB_OUTPUT"
   mutation_4:
     name: validation / mutation_4
     runs-on: ["${{ format('runspindle-strix-direct-{0}-{1}-mutation_4', github.run_id, github.run_attempt) }}"]
@@ -208,16 +154,7 @@ jobs:
           fetch-depth: 0
       - id: partition
         name: Run mutation_4 partition
-        run: KPI_RECEIPT="$RUNNER_TEMP/native.json" python3 tools/partition_validation.py mutation_4 --output "$GITHUB_OUTPUT"
-      - name: Save optional native KPI receipt
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: kpi-native-mutation_4-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/native.json
-          retention-days: 30
-          if-no-files-found: ignore
+        run: python3 tools/partition_validation.py mutation_4 --output "$GITHUB_OUTPUT"
   strix-linux-x64:
     name: validation / strix-linux-x64
     if: ${{ always() }}

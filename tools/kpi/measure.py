@@ -145,7 +145,7 @@ def attempt(
 
 
 def native(
-    data: dict[str, Any], report: dict[str, Any], artifact_id: int, shard: str
+    data: dict[str, Any], report: dict[str, Any], artifact_id: int | None, shard: str
 ) -> list[dict[str, Any]]:
     validate(data, SCHEMAS["cases" if shard == "validate" else "partition"])
     if (

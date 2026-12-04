@@ -85,11 +85,4 @@ class FeedbackInventoryTests(unittest.TestCase):
             self.assertIn("RUNSPINDLE_FEEDBACK_HERO_TETHER:", section)
             self.assertIn("RUNSPINDLE_FEEDBACK_HERO_REFINERY:", section)
             self.assertIn("MYPYPATH:", section)
-            optional_upload = (
-                "      - name: Save optional native KPI receipt\n"
-                "        if: always()\n"
-                "        continue-on-error: true\n"
-                "        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
-            )
-            self.assertEqual(section.count(optional_upload), 1)
-            self.assertNotIn("continue-on-error", section.replace(optional_upload, ""))
+            self.assertNotIn("continue-on-error", section)

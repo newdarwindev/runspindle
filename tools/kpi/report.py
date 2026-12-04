@@ -88,6 +88,46 @@ def source(run_id: int, number: int) -> dict[str, Any]:
     return cast(dict[str, Any], run)
 
 
+def partition_line(raw: bytes) -> dict[str, Any]:
+    entries = re.findall(
+        rb"(?m)^\d{4}-[0-9T:.-]+Z KPI_NATIVE_V1 (\{[^\r\n]*\})\r?$", raw
+    )
+    if len(entries) != 1 or len(entries[0]) > LIMIT:
+        raise ValueError("missing or ambiguous partition measurement")
+    data = json.loads(entries[0])
+    if not isinstance(data, dict):
+        raise ValueError("invalid partition measurement")
+    return data
+
+
+def read_partitions(report: dict[str, Any], jobs: list[dict[str, Any]]) -> None:
+    for job in jobs:
+        match = re.fullmatch(
+            r"validation / (quality|component|rust|mutation_[1-4])", job["name"]
+        )
+        if not match or job.get("run_attempt", report["attempt"]) != report["attempt"]:
+            continue
+        try:
+            with subprocess.Popen(
+                ["gh", "api", f"repos/{REPO}/actions/jobs/{int(job['id'])}/logs"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+            ) as proc:
+                assert proc.stdout is not None
+                raw = proc.stdout.read(8_000_001)
+                if len(raw) > 8_000_000:
+                    proc.kill()
+                    raise ValueError("log exceeds read limit")
+                if proc.wait():
+                    raise ValueError("job log unavailable")
+            items = native(partition_line(raw), report, None, match[1])
+            for item in items:
+                item["job_id"] = job["id"]
+            report["observations"].extend(items)
+        except (OSError, ValueError, TypeError, KeyError, RecursionError):
+            report["missing"][match[1]] = "no valid native receipt in this job"
+
+
 def read_attempt(repo: dict[str, Any], run: dict[str, Any]) -> dict[str, Any]:
     prefix = f"actions/runs/{run['id']}"
     jobs = list(pages(f"{prefix}/attempts/{run['run_attempt']}/jobs", "jobs"))
@@ -96,6 +136,8 @@ def read_attempt(repo: dict[str, Any], run: dict[str, Any]) -> dict[str, Any]:
         report["workflow_blob"] = api(f"contents/{run['path']}?ref={run['head_sha']}")[
             "sha"
         ]
+        if run["path"] == ".github/workflows/validation.yml":
+            read_partitions(report, jobs)
         for row in pages(prefix + "/artifacts", "artifacts"):
             match = re.fullmatch(
                 r"kpi-native-(validate|quality|component|rust|mutation_[1-4])-"

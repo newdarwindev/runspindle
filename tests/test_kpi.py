@@ -158,3 +158,18 @@ class KpiTests(unittest.TestCase):
             self.assertEqual((path, method), ("issues/comments/10", "PATCH"))
             self.assertIn(head, payload["body"])
             self.assertIn("Unavailable", payload["body"])
+
+    def test_log_reader_only_accepts_one_framed_receipt(self) -> None:
+        from tools.kpi.report import partition_line
+
+        line = b'2026-12-04T12:00:03.123Z KPI_NATIVE_V1 {"schema_version":1}\r\n'
+        self.assertEqual(
+            partition_line(b"unrelated log text\n" + line), {"schema_version": 1}
+        )
+        for bad in (
+            line + line,
+            b"command echo KPI_NATIVE_V1 {}",
+            b"no native receipt",
+        ):
+            with self.assertRaises(ValueError):
+                partition_line(bad)

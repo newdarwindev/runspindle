@@ -395,6 +395,16 @@ def main() -> int:
                 )
             )
         return 0
+    destination = None
+    if (
+        os.environ.get("GITHUB_ACTIONS") == "true"
+        and os.environ.get("RUNNER_TEMP")
+        and os.environ.get("GITHUB_JOB") == args.action
+        and args.output
+        and str(args.output) == os.environ.get("GITHUB_OUTPUT")
+    ):
+        destination = str(Path(os.environ["RUNNER_TEMP"]) / f"kpi-{args.action}.json")
+        os.environ["KPI_RECEIPT"] = destination
     with diagnostic_stage(Stage.CHECK_EXECUTION):
         value = receipt(
             args.action,
@@ -415,7 +425,6 @@ def main() -> int:
                 stream.write("receipt=" + encoded + "\n")
         else:
             print(json.dumps(value, sort_keys=True))
-    destination = os.environ.get("KPI_RECEIPT")
     if destination:
         summaries = [
             {
@@ -429,18 +438,17 @@ def main() -> int:
         try:
             case_path = Path(destination).with_suffix(".cases")
             cases = json.loads(case_path.read_text()) if case_path.exists() else {}
-            Path(destination).write_text(
-                json.dumps(
-                    {
-                        "schema_version": 1,
-                        "checked_out_sha": head_sha,
-                        "run_id": str(run_id),
-                        "attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
-                        "summaries": summaries,
-                        "cases": cases,
-                    }
-                )
+            record = json.dumps(
+                {
+                    "schema_version": 1,
+                    "checked_out_sha": head_sha,
+                    "run_id": str(run_id),
+                    "attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
+                    "summaries": summaries,
+                    "cases": cases,
+                }
             )
+            print("KPI_NATIVE_V1 " + record, flush=True)
         except (OSError, ValueError):
             print("Optional KPI receipt unavailable", file=sys.stderr)
     if value["status"] != "passed":

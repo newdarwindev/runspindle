@@ -50,7 +50,7 @@ for path in (root / ".github/workflows").glob("*.yml"):
     direct_validation = (
         path.name == "validation.yml"
         and hashlib.sha256(path.read_bytes()).hexdigest()
-        == "083b89db79f094ad5663ecebc0a38a6fae53384949367123e94f34e74fc0c39e"
+        == "f531236708f7491122bcdda1a13a878bba634ba4e253f3b7b35b5ec4a203a85b"
     )
     hosted_kpi = path.name in {"kpi-pr.yml", "kpi-report.yml"} and set(lanes) == {
         "ubuntu-24.04"
