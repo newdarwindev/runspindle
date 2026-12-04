@@ -147,4 +147,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           MONTH: ${{ matrix.month }}
           REPLACEMENT: ${{ steps.replace.outputs.artifact-id }}
-        run: python3 tools/kpi/history.py "$MONTH" "$REPLACEMENT"
+        run: |
+          gh auth setup-git
+          python3 tools/kpi/history.py "$MONTH" "$REPLACEMENT"

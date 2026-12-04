@@ -7,6 +7,7 @@ The publisher runs from the default branch. It accepts only bounded native recei
 Set the repository variable `KPI_COMMENTS=true` to enable the replaceable PR comment after verifying the summaries. Unset it to return to summaries and artifacts. The complete rollback is to disable KPI report and KPI PR, then revert the optional native receipt hooks. The existing validation workflow remains the required gate.
 
 A weekly default-branch run compacts 30-day attempt artifacts into monthly JSON. The public repository also retains monthly files on `kpi-history` because its artifact retention cap is 90 days. Each monthly file has a repository and month, cohort dimensions, outcomes, sample and missing counts, and nearest-rank quantiles. Filter the `groups` array by metric and outcome, for example with `jq '.groups[] | select(.metric == "elapsed_seconds" and .outcome == "success")'`. Unknown-cache samples are descriptive.
+Older monthly exports are retired only after the replacement matches the repository history and contains every prior sample. A failed comparison leaves the originals in place.
 
 ## Deposit fixture
 
