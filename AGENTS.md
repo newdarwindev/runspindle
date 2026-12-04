@@ -16,7 +16,7 @@ Keep planned, stub, synthetic, component, isolated integration and live acceptan
 - Use synthetic fixtures in public code and CI. Keep private configuration, real datasets and evidence out of Git.
 - Preserve source licenses and provenance. Do not copy unselected source files or legacy history as a shortcut.
 - Use pinned Git submodules in the composition repository. Do not edit submodule internals from the composition repository without a corresponding component commit.
-- CI must target isolated local self-hosted lanes. Never execute public-fork code on personal/persistent runners. No cloud-hosted fallback.
+- CI must target isolated local self-hosted lanes. Never execute public-fork code on personal/persistent runners. No cloud-hosted fallback. The approved optional KPI workflows use disposable hosted runners for metadata collection and trusted reporting.
 - Production activation, new credentials, paid evaluation, external posting and security changes are not implied by a green test.
 
 ## Checks
@@ -28,6 +28,10 @@ Run `python3 tools/check_scaffold.py` for any change. Add and run real language/
 Update evidence for implemented stories and their remaining gaps. Do not mark selected-source migration complete until all listed source dependencies and rights/content checks are resolved. Do not archive legacy repositories until verified successors and deprecation links exist.
 
 ![validation](https://github.com/newdarwindev/runspindle/actions/workflows/validation.yml/badge.svg) [validation](https://github.com/newdarwindev/runspindle/actions/workflows/validation.yml)
+
+![kpi-pr](https://github.com/newdarwindev/runspindle/actions/workflows/kpi-pr.yml/badge.svg) [kpi-pr](https://github.com/newdarwindev/runspindle/actions/workflows/kpi-pr.yml)
+
+![kpi-report](https://github.com/newdarwindev/runspindle/actions/workflows/kpi-report.yml/badge.svg) [kpi-report](https://github.com/newdarwindev/runspindle/actions/workflows/kpi-report.yml)
 
 ![fleet-qualification](https://github.com/newdarwindev/runspindle/actions/workflows/fleet-qualification.yml/badge.svg) [fleet-qualification](https://github.com/newdarwindev/runspindle/actions/workflows/fleet-qualification.yml)
 

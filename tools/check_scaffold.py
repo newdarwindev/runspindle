@@ -52,10 +52,15 @@ for path in (root / ".github/workflows").glob("*.yml"):
         and hashlib.sha256(path.read_bytes()).hexdigest()
         == "f531236708f7491122bcdda1a13a878bba634ba4e253f3b7b35b5ec4a203a85b"
     )
+    hosted_kpi = path.name in {"kpi-pr.yml", "kpi-report.yml"} and set(lanes) == {
+        "ubuntu-24.04"
+    }
     assert lanes and (
-        direct_validation or all(lane in allowed_lanes for lane in lanes)
+        hosted_kpi or direct_validation or all(lane in allowed_lanes for lane in lanes)
     ), path
-    assert "pull_request_target:" not in text and "pull_request:" not in text, path
+    assert "pull_request_target:" not in text, path
+    if "pull_request:" in text:
+        assert hosted_kpi and path.name == "kpi-pr.yml" and ": write" not in text, path
     assert "persist-credentials: false" in text, path
     assert "contents: read" in text, path
     for action in re.findall(r"uses:\s*([^\s]+)", text):

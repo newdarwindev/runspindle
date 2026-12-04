@@ -1,0 +1,529 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/lines"
+    },
+    {
+      "$ref": "#/$defs/cases"
+    },
+    {
+      "$ref": "#/$defs/partition"
+    }
+  ],
+  "$defs": {
+    "lines": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "classifier_version": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "base_tip": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "merge_base": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "pr_head": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "totals": {
+          "type": "object",
+          "properties": {
+            "excluded": {
+              "type": "object",
+              "properties": {
+                "added": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "removed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "net": {
+                  "type": "integer"
+                },
+                "files": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "unavailable": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "added",
+                "removed",
+                "net",
+                "files",
+                "unavailable"
+              ],
+              "additionalProperties": false
+            },
+            "tests": {
+              "type": "object",
+              "properties": {
+                "added": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "removed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "net": {
+                  "type": "integer"
+                },
+                "files": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "unavailable": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "added",
+                "removed",
+                "net",
+                "files",
+                "unavailable"
+              ],
+              "additionalProperties": false
+            },
+            "docs": {
+              "type": "object",
+              "properties": {
+                "added": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "removed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "net": {
+                  "type": "integer"
+                },
+                "files": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "unavailable": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "added",
+                "removed",
+                "net",
+                "files",
+                "unavailable"
+              ],
+              "additionalProperties": false
+            },
+            "tooling": {
+              "type": "object",
+              "properties": {
+                "added": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "removed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "net": {
+                  "type": "integer"
+                },
+                "files": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "unavailable": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "added",
+                "removed",
+                "net",
+                "files",
+                "unavailable"
+              ],
+              "additionalProperties": false
+            },
+            "product": {
+              "type": "object",
+              "properties": {
+                "added": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "removed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "net": {
+                  "type": "integer"
+                },
+                "files": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "unavailable": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "added",
+                "removed",
+                "net",
+                "files",
+                "unavailable"
+              ],
+              "additionalProperties": false
+            },
+            "review": {
+              "type": "object",
+              "properties": {
+                "added": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "removed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "net": {
+                  "type": "integer"
+                },
+                "files": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "unavailable": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "added",
+                "removed",
+                "net",
+                "files",
+                "unavailable"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "excluded",
+            "tests",
+            "docs",
+            "tooling",
+            "product",
+            "review"
+          ],
+          "additionalProperties": false
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "old": {
+                "type": "string"
+              },
+              "new": {
+                "type": "string"
+              },
+              "added": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "removed": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "move": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "old",
+              "new",
+              "added",
+              "removed",
+              "move"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "classifier_version",
+        "base_tip",
+        "merge_base",
+        "pr_head",
+        "totals",
+        "changes"
+      ],
+      "additionalProperties": false
+    },
+    "cases": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "checked_out_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^[0-9]{1,20}$"
+        },
+        "attempt": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,6}$"
+        },
+        "framework": {
+          "const": "unittest"
+        },
+        "suite": {
+          "const": "operator-and-speech"
+        },
+        "target": {
+          "const": "tests"
+        },
+        "cases": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "started": {
+                "type": "boolean"
+              },
+              "discovered": {
+                "type": "boolean"
+              },
+              "outcome": {
+                "enum": [
+                  null,
+                  "passed",
+                  "failed",
+                  "errored",
+                  "skipped",
+                  "unexpected_success",
+                  "expected_failure"
+                ]
+              }
+            },
+            "required": [
+              "started",
+              "discovered",
+              "outcome"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "coverage": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "kind": {
+              "const": "line"
+            },
+            "tool": {
+              "const": "coverage.py"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+            },
+            "scope_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "files": {
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "eligible": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10000000
+                    }
+                  },
+                  "covered": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10000000
+                    }
+                  }
+                },
+                "required": [
+                  "eligible",
+                  "covered"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "tool",
+            "version",
+            "scope_digest",
+            "files"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "checked_out_sha",
+        "run_id",
+        "attempt",
+        "framework",
+        "suite",
+        "target",
+        "cases"
+      ],
+      "additionalProperties": false
+    },
+    "partition": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "checked_out_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^[0-9]{1,20}$"
+        },
+        "attempt": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,6}$"
+        },
+        "summaries": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "properties": {
+              "suite": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]{1,64}$"
+              },
+              "tests_run": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "tests_skipped": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              }
+            },
+            "required": [
+              "suite",
+              "tests_run",
+              "tests_skipped"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "cases": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "additionalProperties": {
+            "enum": [
+              "passed",
+              "failed",
+              "errored",
+              "skipped",
+              "expected_failure",
+              "unexpected_success"
+            ]
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "checked_out_sha",
+        "run_id",
+        "attempt",
+        "summaries"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
