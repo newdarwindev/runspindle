@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 import zipfile
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Iterator, cast
 
@@ -47,20 +48,35 @@ def pages(path: str, field: str | None = None) -> Iterator[dict[str, Any]]:
     raise ValueError("pagination limit")
 
 
-def artifact(row: dict[str, Any], filename: str, limit: int = LIMIT) -> Any:
-    if row["expired"] or not 0 < row["size_in_bytes"] <= limit:
-        raise ValueError("artifact unavailable")
+@lru_cache(maxsize=1)
+def byte_stream_flags() -> list[str]:
+    # Newer gh versions guard terminal output even when stdout is a private pipe.
+    help_text = subprocess.check_output(["gh", "api", "--help"])
+    return (
+        ["--allow-escape-sequences"] if b"--allow-escape-sequences" in help_text else []
+    )
+
+
+def read_bytes(path: str, limit: int) -> bytes:
     with subprocess.Popen(
-        ["gh", "api", f"repos/{REPO}/actions/artifacts/{int(row['id'])}/zip"],
+        ["gh", "api", *byte_stream_flags(), f"repos/{REPO}/{path}"],
         stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
     ) as proc:
         assert proc.stdout is not None
         raw = proc.stdout.read(limit + 1)
         if len(raw) > limit:
             proc.kill()
-            raise ValueError("oversized archive")
+            raise ValueError("measurement exceeds read limit")
         if proc.wait():
-            raise ValueError("artifact download failed")
+            raise ValueError("measurement download failed")
+    return raw
+
+
+def artifact(row: dict[str, Any], filename: str, limit: int = LIMIT) -> Any:
+    if row["expired"] or not 0 < row["size_in_bytes"] <= limit:
+        raise ValueError("artifact unavailable")
+    raw = read_bytes(f"actions/artifacts/{int(row['id'])}/zip", limit)
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         if (
             archive.namelist() != [filename]
@@ -108,18 +124,7 @@ def read_partitions(report: dict[str, Any], jobs: list[dict[str, Any]]) -> None:
         if not match or job.get("run_attempt", report["attempt"]) != report["attempt"]:
             continue
         try:
-            with subprocess.Popen(
-                ["gh", "api", f"repos/{REPO}/actions/jobs/{int(job['id'])}/logs"],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
-            ) as proc:
-                assert proc.stdout is not None
-                raw = proc.stdout.read(8_000_001)
-                if len(raw) > 8_000_000:
-                    proc.kill()
-                    raise ValueError("log exceeds read limit")
-                if proc.wait():
-                    raise ValueError("job log unavailable")
+            raw = read_bytes(f"actions/jobs/{int(job['id'])}/logs", 8_000_000)
             items = native(partition_line(raw), report, None, match[1])
             for item in items:
                 item["job_id"] = job["id"]
