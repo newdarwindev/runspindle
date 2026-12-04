@@ -15,6 +15,50 @@ from pathlib import Path
 from typing import Any
 
 
+# The installed binary is selected by the bundle's immutable component pin.
+# Keep the legacy wire shape until composition explicitly advances that pin.
+LEGACY_HOST_REGISTRY_CORE = "18b5d65392b176e1ab6c4b65ac27e941f530956c"
+PINNED_HOST_REGISTRY_CAPABILITIES = {
+    "version": "runspindle.host-registry-capabilities.v1",
+    "admit_host": "pinned-run-id-v1",
+    "host_registry": "pinned-run-id-v1",
+}
+
+
+def host_registry_protocol(core_commit: str, core: str, env: dict[str, str]) -> str:
+    if core_commit == LEGACY_HOST_REGISTRY_CORE:
+        return "legacy"
+    import subprocess
+
+    result = subprocess.run(
+        [core, "host-registry-capabilities"],
+        capture_output=True,
+        text=True,
+        cwd="/tmp",
+        env=env,
+        timeout=10,
+    )
+    if result.returncode != 0:
+        raise ValueError("Core Host registry capability probe failed")
+    try:
+        capabilities = json.loads(result.stdout)
+    except (UnicodeError, json.JSONDecodeError) as error:
+        raise ValueError("invalid Core Host registry capability response") from error
+    if capabilities != PINNED_HOST_REGISTRY_CAPABILITIES:
+        raise ValueError("unreviewed Core Host registry command protocol")
+    return "pinned-run-id-v1"
+
+
+def host_registry_locator(protocol: str, registry: str, run_id: str) -> dict[str, str]:
+    if protocol == "legacy":
+        return {"registry_id": registry}
+    if protocol == "pinned-run-id-v1":
+        if not isinstance(run_id, str) or not run_id:
+            raise ValueError("pinned Core did not return a Host registry run ID")
+        return {"registry_id": registry, "run_id": run_id}
+    raise ValueError("unreviewed Core Host registry command protocol")
+
+
 def deny_network(*_args, **_kwargs):
     raise AssertionError("outbound network forbidden")
 
@@ -294,7 +338,9 @@ def recover_refinery(directory):
             adapter.close()
 
 
-def installed_temporal(folder, evidence, env):
+def installed_temporal(
+    folder: Path, evidence: Path, env: dict[str, str], core_commit: str
+) -> dict[str, object]:
     """Actual installed server/worker, loopback only, scripted native/authority."""
     import signal
     import sqlite3
@@ -304,6 +350,8 @@ def installed_temporal(folder, evidence, env):
 
     temporal = str(folder / "bin/temporal")
     core = str(folder / "bin/temporal-runtime")
+    # Resolve the installed binary's exact protocol before starting a service.
+    protocol = host_registry_protocol(core_commit, core, env)
     state = evidence / "temporal"
     state.mkdir()
     request = {
@@ -395,7 +443,7 @@ def installed_temporal(folder, evidence, env):
         processes.append(worker)
         command_number = 0
 
-        def client(value):
+        def client(value: dict[str, object]) -> Any:
             nonlocal command_number
             command_number += 1
             path = state / ("command-" + str(command_number) + ".json")
@@ -412,8 +460,15 @@ def installed_temporal(folder, evidence, env):
             return json.loads(result.stdout)
 
         registry = "synthetic-bundle-registry"
-        client({"command": "start_host", "registry_id": registry})
-        command = {"command": "admit_host", "registry_id": registry, "request": request}
+        registry_run = client({"command": "start_host", "registry_id": registry})[
+            "run_id"
+        ]
+        locator = host_registry_locator(protocol, registry, registry_run)
+        command: dict[str, object] = {
+            "command": "admit_host",
+            **locator,
+            "request": request,
+        }
         reply = client(command)
         assert reply["status"] == "admitted"
         job = reply["job_id"]
@@ -429,7 +484,7 @@ def installed_temporal(folder, evidence, env):
             time.sleep(0.1)
         assert snapshot["native_session_id"] == "synthetic-bundle-session"
 
-        def calls():
+        def calls() -> list[tuple[str, str]]:
             with closing(
                 sqlite3.connect(
                     "file:" + str(state / "native-peer.sqlite") + "?mode=rw", uri=True
@@ -577,7 +632,7 @@ def run_bundle(directory):
         )
         evidence = target.root / ("smoke-" + folder.name)
         evidence.mkdir()
-        temporal_result = installed_temporal(folder, evidence, env)
+        temporal_result = installed_temporal(folder, evidence, env, pins["core"])
         worker = folder / "composition/tools/maintained_lane_worker.py"
         first = subprocess.run(
             [sys.executable, str(worker), "H11", str(evidence)],
