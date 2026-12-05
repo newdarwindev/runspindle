@@ -26,10 +26,11 @@ class WorkflowPrerequisites(unittest.TestCase):
             "quality",
             "component",
             "rust",
-            *(f"mutation_{i}" for i in range(1, 5)),
+            "mutation_1",
         }
         aggregate = "strix-linux-x64"
         self.assertEqual(set(jobs), partitions | {aggregate})
+        self.assertIn("tools/partition_validation.py aggregate-empty", jobs[aggregate])
         for name, job in jobs.items():
             with self.subTest(job=name):
                 checkouts = re.findall(
