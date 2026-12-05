@@ -15,5 +15,27 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          submodules: recursive
+          fetch-depth: 0
+      - name: Prepare exact Tether feedback candidate
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: newdarwindev/runspindle-tether
+          ref: 1e8d2091c55dfad47fdc64ec2e73fcd946da9921
+          path: local/feedback-sources/tether
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare exact Refinery feedback candidate
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: newdarwindev/runspindle-refinery
+          ref: d86a720b0a41bbc8e2dfefb773348aaaa563961b
+          path: local/feedback-sources/refinery
+          fetch-depth: 0
+          persist-credentials: false
       - name: Run implemented validation
+        env:
+          MYPYPATH: ${{ github.workspace }}/local/feedback-sources/refinery
+          RUNSPINDLE_FEEDBACK_HERO_TETHER: ${{ github.workspace }}/local/feedback-sources/tether
+          RUNSPINDLE_FEEDBACK_HERO_REFINERY: ${{ github.workspace }}/local/feedback-sources/refinery
         run: python3 tools/validate.py
