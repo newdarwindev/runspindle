@@ -29,7 +29,7 @@ MESSAGE = "1900000000.000003"
 TASK = "Synthetic case: preserve the exact answer."
 ANSWER = b"Synthetic answer: caf\xc3\xa9."
 DATASET = "composition-h10"
-FAMILY = "composition-h10-family"
+FAMILY_CASES = {"train": "composition-h10-family", "heldout": "composition-h10-heldout-5"}
 SEED = "hero-dataset"
 REF = "synthetic-dataset-grant"
 PHASES = (
@@ -236,6 +236,7 @@ def open_refinery(
     refinery: Path,
     prepare: bool,
     stack: ExitStack,
+    family: str,
 ) -> tuple[Any, Any, Any, Any]:
     sys.path.insert(0, str(refinery))
     from refinery import storage
@@ -258,7 +259,7 @@ def open_refinery(
     )
     app, target, a = open_tether(root, dep, stack, payload, sha(ANSWER), prepare)
     pick = selection(app, a)
-    source = SourceRevision("source", "1", FAMILY, TASK.encode(), sha(TASK.encode()))
+    source = SourceRevision("source", "1", family, TASK.encode(), sha(TASK.encode()))
     output = OutputRevision(
         "artifact",
         "1",
@@ -352,7 +353,7 @@ def bindings(root: Path) -> tuple[dict[str, Any], str, bytes]:
     return body["items"][0]["item"], body["purpose"], manifest
 
 
-def worker(root: Path, tether: Path, refinery: Path, phase: str) -> None:
+def worker(root: Path, tether: Path, refinery: Path, phase: str, case: str) -> None:
     verify_sources(tether, refinery)
     root = root.resolve()
     with ExitStack() as stack:
@@ -360,7 +361,7 @@ def worker(root: Path, tether: Path, refinery: Path, phase: str) -> None:
             patch("socket.socket", side_effect=AssertionError("network forbidden"))
         )
         app, source, registry, rejected = open_refinery(
-            root, tether, refinery, phase == "prepare", stack
+            root, tether, refinery, phase == "prepare", stack, FAMILY_CASES[case]
         )
 
         from refinery import dataset_batch as batch
@@ -454,7 +455,7 @@ def write_read_receipt(
     (root / (phase + ".json")).write_bytes(canonical(receipt))
 
 
-def observe(root: Path) -> dict[str, Any]:
+def observe(root: Path, family: str) -> dict[str, Any]:
     """Recompute item and receipt attribution directly from persisted SQLite rows."""
     item, purpose, wire_manifest = bindings(root)
     dataset = rows(
@@ -505,8 +506,8 @@ def observe(root: Path) -> dict[str, Any]:
         item["input_sha256"] == sha(input_data) and item["output_sha256"] == sha(output)
     )
     require(item["source_identity_sha256"] == identity and item["dataset"] == DATASET)
-    require(item["family_sha256"] == sha(canonical({"refinery_source_family": FAMILY})))
-    split = "heldout" if int(sha(canonical([SEED, FAMILY])), 16) % 10 < 2 else "train"
+    require(item["family_sha256"] == sha(canonical({"refinery_source_family": family})))
+    split = "heldout" if int(sha(canonical([SEED, family])), 16) % 10 < 2 else "train"
     require(item["split"] == split)
     require(purpose == {"train": "optimization", "heldout": "evaluation"}[split])
     require(
@@ -573,7 +574,8 @@ def reaction_rows(root: Path) -> dict[str, list[Any]]:
     }
 
 
-def run(tether: Path, refinery: Path) -> dict[str, Any]:
+def run(tether: Path, refinery: Path, family_case: str = "train") -> dict[str, Any]:
+    family = FAMILY_CASES[family_case]
     tether, refinery = tether.absolute(), refinery.absolute()
     sources = verify_sources(tether, refinery)["sources"]
     receipt = canonical([[sha(canonical(TASK)), sha(ANSWER)]])
@@ -593,6 +595,8 @@ def run(tether: Path, refinery: Path) -> dict[str, Any]:
                 str(Path(__file__).resolve()),
                 "--worker",
                 phase,
+                "--family-case",
+                family_case,
                 "--directory",
                 str(case),
                 "--tether",
@@ -620,13 +624,14 @@ def run(tether: Path, refinery: Path) -> dict[str, Any]:
                 )
                 require(not (case / "batch.json").exists())
             invoke(case, "materialize")
-            first = observe(case)
+            first = observe(case, family)
+            require(first["split"] == family_case)
             retained_add = reaction_rows(case)
             invoke(case, "duplicate_add")
             require(reaction_rows(case) == retained_add)
             invoke(case, "materialize")
             invoke(case, "replay")
-            require(observe(case) == first)
+            require(observe(case, family) == first)
             for phase in ("materialize", "replay"):
                 require((case / (phase + ".json")).read_bytes() == receipt)
             for phase in ("wrong_purpose", "denied_consent"):
@@ -666,6 +671,7 @@ def run(tether: Path, refinery: Path) -> dict[str, Any]:
             )
             results.append(first)
         require(results[0] == results[1])
+    require(not root.exists() and not root.is_symlink())
     return dict(
         lane="H10.materialized_feedback_batch",
         status="passed",
@@ -689,15 +695,16 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tether", type=Path, default=ROOT / "components/tether")
     parser.add_argument("--refinery", type=Path, default=ROOT / "components/refinery")
+    parser.add_argument("--family-case", choices=tuple(FAMILY_CASES), default="train")
     parser.add_argument("--worker", choices=PHASES)
     parser.add_argument("--directory", type=Path)
     args = parser.parse_args()
     try:
         if args.worker:
             require(args.directory is not None)
-            worker(args.directory, args.tether, args.refinery, args.worker)
+            worker(args.directory, args.tether, args.refinery, args.worker, args.family_case)
         else:
-            print(json.dumps(run(args.tether, args.refinery), sort_keys=True))
+            print(json.dumps(run(args.tether, args.refinery, args.family_case), sort_keys=True))
         return 0
     except Exception:
         print(

@@ -110,8 +110,12 @@ H10_ENTRY = "tools/materialized_feedback_hero.py"
 H10_SCENARIO = "scenarios/feedback-collection-current-v1.json"
 
 
-def observe_h10(root: pathlib.Path, tether: pathlib.Path, refinery: pathlib.Path) -> dict:
+def observe_h10(
+    root: pathlib.Path, tether: pathlib.Path, refinery: pathlib.Path, family_case: str = "train"
+) -> dict:
     """Run a bounded real-component observation, never the full H10/system gate."""
+    if family_case not in {"train", "heldout"}:
+        raise ValueError("unknown H10 fixture case")
     report = preflight(root)
     lane = next(row for row in report["lanes"] if row["lane"] == "H10")
     pins = lane["component_gitlinks"]
@@ -124,7 +128,7 @@ def observe_h10(root: pathlib.Path, tether: pathlib.Path, refinery: pathlib.Path
         [
             sys.executable, "-I", "-B", *(["-O"] if sys.flags.optimize else []),
             str(root / H10_ENTRY), "--tether", str(tether.absolute()),
-            "--refinery", str(refinery.absolute()),
+            "--refinery", str(refinery.absolute()), "--family-case", family_case,
         ],
         cwd=root,
         stdin=subprocess.DEVNULL,
@@ -158,7 +162,7 @@ def observe_h10(root: pathlib.Path, tether: pathlib.Path, refinery: pathlib.Path
     digests = {"item_sha256", "manifest_sha256", "receipt_sha256"}
     if (
         set(replay) != {*digests, "split"}
-        or replay["split"] not in {"train", "heldout"}
+        or replay["split"] != family_case
         or any(not re.fullmatch(r"[0-9a-f]{64}", replay[key]) for key in digests)
     ):
         raise ValueError("invalid bounded H10 replay identity")
@@ -167,6 +171,8 @@ def observe_h10(root: pathlib.Path, tether: pathlib.Path, refinery: pathlib.Path
         raise ValueError("system preflight inputs changed during bounded observation")
     report["bounded_observations"] = [{
         "lane": "H10",
+        "fixture_case": family_case,
+        "temporary_workspace_teardown": "verified",
         "classification": "actual_pinned_components_with_synthetic_transport_and_grants",
         "source_sha256": before,
         "receipt_sha256": content_sha256(result.stdout),
@@ -179,9 +185,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tether", type=pathlib.Path, required=True)
     parser.add_argument("--refinery", type=pathlib.Path, required=True)
+    parser.add_argument("--family-case", choices=("train", "heldout"), default="train")
     args = parser.parse_args()
     try:
-        report = observe_h10(ROOT, args.tether, args.refinery)
+        report = observe_h10(ROOT, args.tether, args.refinery, args.family_case)
     except (AttributeError, KeyError, OSError, TypeError, ValueError, subprocess.SubprocessError):
         report = {
             "status": "blocked",

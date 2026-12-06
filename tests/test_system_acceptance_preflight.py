@@ -74,6 +74,18 @@ class SystemAcceptancePreflightTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "receipt"):
                 audit.observe_h10(audit.ROOT, audit.ROOT / "a", audit.ROOT / "b")
 
+    def test_train_receipt_cannot_qualify_heldout_fixture(self):
+        reference = audit.ROOT / "docs/materialized-feedback-hero-evidence.json"
+        fixture = json.loads(reference.read_bytes())["normal_and_optimized"]
+        result = subprocess.CompletedProcess([], 0, json.dumps(fixture).encode())
+        links = audit.gitlinks(audit.ROOT)
+        with (
+            patch.object(audit, "gitlinks", return_value=links),
+            patch.object(audit.subprocess, "run", return_value=result),
+        ):
+            with self.assertRaisesRegex(ValueError, "replay identity"):
+                audit.observe_h10(audit.ROOT, audit.ROOT / "a", audit.ROOT / "b", "heldout")
+
     def test_public_gate_stays_blocked(self):
         gate = audit.ROOT / "tools/acceptance_gate.py"
         result = subprocess.run([sys.executable, str(gate), "system-test"],

@@ -40,3 +40,13 @@ pins. Tether and Refinery execute actual local component code and SQLite with
 independent inspection across restarts, but transport, identity authority, and
 grants are synthetic. This is neither full H10 nor cross-lane acceptance.
 The command does not fetch inputs, dispatch CI, or contact providers.
+
+
+Add `--family-case heldout` to run the separately pinned synthetic family mapped
+to evaluation instead of optimization. It verifies exact batch bytes and
+independently recomputes the family partition from the SQLite observations;
+wrong-purpose and withdrawn reads must still yield no bytes. Both family
+fixtures use two clean repetitions and verify removal of their temporary
+workspace after the workers exit. The default train fixture is unchanged.
+These are separate single-family observations, not proof of mixed-family
+isolation, a live source, or full H10.
