@@ -3,11 +3,13 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import pathlib
 import re
 import subprocess
+import sys
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -102,3 +104,93 @@ def preflight(root: pathlib.Path) -> dict:
             "No substitution of component, simulated or historical receipts for the joint run",
         ],
     }
+
+
+H10_ENTRY = "tools/materialized_feedback_hero.py"
+H10_SCENARIO = "scenarios/feedback-collection-current-v1.json"
+
+
+def observe_h10(root: pathlib.Path, tether: pathlib.Path, refinery: pathlib.Path) -> dict:
+    """Run a bounded real-component observation, never the full H10/system gate."""
+    report = preflight(root)
+    lane = next(row for row in report["lanes"] if row["lane"] == "H10")
+    pins = lane["component_gitlinks"]
+    source_paths = (H10_ENTRY, H10_SCENARIO, "tools/feedback_hero.py")
+    before = {path: content_sha256((root / path).read_bytes()) for path in source_paths}
+    scenario = json.loads((root / H10_SCENARIO).read_bytes())
+    if {key: value["commit"] for key, value in scenario["sources"].items()} != pins:
+        raise ValueError("bounded H10 manifest differs from composition lock")
+    result = subprocess.run(
+        [
+            sys.executable, "-I", "-B", *(["-O"] if sys.flags.optimize else []),
+            str(root / H10_ENTRY), "--tether", str(tether.absolute()),
+            "--refinery", str(refinery.absolute()),
+        ],
+        cwd=root,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        timeout=300,
+        check=True,
+    )
+    if len(result.stdout) > 8192:
+        raise ValueError("unexpected bounded H10 receipt size")
+    value = json.loads(result.stdout)
+    fixed = {
+        "lane": "H10.materialized_feedback_batch",
+        "status": "passed",
+        "system_acceptance": "blocked",
+        "repeat_runs": 2,
+        "invalid_signature": "denied",
+        "duplicate_callbacks": "unchanged",
+        "delayed_add_after_removal": "denied",
+        "wrong_purpose": "denied",
+        "missing_dataset_consent": "denied",
+        "source_revocation": "denied",
+        "local_withdrawal": "denied",
+        "mutation_detected": True,
+        "crash_before_commit": "rolled_back",
+        "sources": pins,
+    }
+    if set(value) != {*fixed, "replay"} or any(value[key] != val for key, val in fixed.items()):
+        raise ValueError("unexpected bounded H10 receipt")
+    replay = value["replay"]
+    digests = {"item_sha256", "manifest_sha256", "receipt_sha256"}
+    if (
+        set(replay) != {*digests, "split"}
+        or replay["split"] not in {"train", "heldout"}
+        or any(not re.fullmatch(r"[0-9a-f]{64}", replay[key]) for key in digests)
+    ):
+        raise ValueError("invalid bounded H10 replay identity")
+    after = {path: content_sha256((root / path).read_bytes()) for path in source_paths}
+    if before != after or report != preflight(root):
+        raise ValueError("system preflight inputs changed during bounded observation")
+    report["bounded_observations"] = [{
+        "lane": "H10",
+        "classification": "actual_pinned_components_with_synthetic_transport_and_grants",
+        "source_sha256": before,
+        "receipt_sha256": content_sha256(result.stdout),
+        "observation": value,
+    }]
+    return report
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tether", type=pathlib.Path, required=True)
+    parser.add_argument("--refinery", type=pathlib.Path, required=True)
+    args = parser.parse_args()
+    try:
+        report = observe_h10(ROOT, args.tether, args.refinery)
+    except (AttributeError, KeyError, OSError, TypeError, ValueError, subprocess.SubprocessError):
+        report = {
+            "status": "blocked",
+            "gate": "system-test",
+            "reason": "Bounded H10 observation could not be verified with exact inputs.",
+        }
+    print(json.dumps(report, sort_keys=True))
+    return 78
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

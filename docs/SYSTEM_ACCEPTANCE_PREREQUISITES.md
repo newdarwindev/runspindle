@@ -20,3 +20,23 @@ A future driver must use a compatible set of actual isolated adapters, bind
 fixture/dependency/source and receipt digests, and demonstrate the joint
 identity/fault/teardown conditions in issue #163. Until then neither an
 individual component pass nor this inventory may turn the system gate green.
+
+
+## Opt-in H10 bounded observation
+
+With the two clean source checkouts prepared as in [the H10 guide](FEEDBACK_HERO.md),
+rerun the existing materialized-feedback lane and bind its fresh receipt to this
+matrix and the current pinned inputs:
+
+```sh
+python3 -B tools/system_acceptance_preflight.py \
+  --tether /prepared/tether --refinery /prepared/refinery
+```
+
+The command still exits 78. A verified bounded result appears separately under
+`bounded_observations`; all twelve joint phase outcomes remain `not_run`. It
+records source, scenario, and result hashes alongside the exact composition
+pins. Tether and Refinery execute actual local component code and SQLite with
+independent inspection across restarts, but transport, identity authority, and
+grants are synthetic. This is neither full H10 nor cross-lane acceptance.
+The command does not fetch inputs, dispatch CI, or contact providers.
