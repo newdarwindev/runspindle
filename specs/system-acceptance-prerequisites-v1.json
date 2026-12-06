@@ -1,0 +1,154 @@
+{
+  "schema": "runspindle.system-acceptance-prerequisites.v1",
+  "issue": 163,
+  "lanes": [
+    {
+      "id": "H01",
+      "issue": 158,
+      "phase": "Slack intent and original-thread delivery",
+      "components": [
+        "tether",
+        "core",
+        "host"
+      ],
+      "evidence": "docs/TETHER_SLACK_HERO.md",
+      "required": "Actual pinned revision intake, native events, and original-thread receipt after interruption"
+    },
+    {
+      "id": "H02",
+      "issue": 155,
+      "phase": "Recover original native session",
+      "components": [
+        "core",
+        "host",
+        "platform"
+      ],
+      "evidence": "docs/H02-integration-evidence.json",
+      "required": "Pinned native peer with a lost-start acknowledgement; current integration scripts the peer"
+    },
+    {
+      "id": "H03",
+      "issue": 161,
+      "phase": "Scoped credential injection",
+      "components": [
+        "core",
+        "host",
+        "browser"
+      ],
+      "evidence": "docs/BROWSER_CREDENTIAL_HERO.md",
+      "required": "Actual trusted Browser/OpenBao observation and injection; zero unauthorized reads or injection"
+    },
+    {
+      "id": "H04",
+      "issue": 153,
+      "phase": "Profile restore and forgetting",
+      "components": [
+        "core",
+        "browser"
+      ],
+      "evidence": "docs/BROWSER_PROFILE_HERO.md",
+      "required": "Joint pinned restore, credential forgetting, and site revocation with independent readback"
+    },
+    {
+      "id": "H05",
+      "issue": 160,
+      "phase": "Reconcile uncertain website effects",
+      "components": [
+        "core",
+        "host",
+        "browser"
+      ],
+      "evidence": "docs/BROWSER_EFFECT_HERO.md",
+      "required": "Joint actual site execution and readback with zero resubmissions on ambiguous outcomes"
+    },
+    {
+      "id": "H06",
+      "issue": 152,
+      "phase": "Passive viewing and exclusive takeover",
+      "components": [
+        "core",
+        "browser",
+        "console"
+      ],
+      "evidence": "docs/BROWSER_HANDBACK_HERO.md",
+      "required": "Actual viewer and input capability with authenticated closure and independent input counts"
+    },
+    {
+      "id": "H07",
+      "issue": 159,
+      "phase": "Accepted artifact delivery",
+      "components": [
+        "core",
+        "tether",
+        "platform"
+      ],
+      "evidence": "docs/H07-integration-evidence.json",
+      "required": "Pinned delivery adapter, exact destination receipt and immutable bytes; current runtime scripts transport"
+    },
+    {
+      "id": "H08",
+      "issue": 154,
+      "phase": "Persist and observe telemetry",
+      "components": [
+        "core",
+        "host",
+        "platform",
+        "console"
+      ],
+      "evidence": "docs/PLATFORM_TELEMETRY_HERO.md",
+      "required": "Actual native mapping, Collector, Langfuse and Console readback with stable trace identity"
+    },
+    {
+      "id": "H09",
+      "issue": 151,
+      "phase": "Identity-bound host and fleet freshness",
+      "components": [
+        "core",
+        "host",
+        "browser",
+        "platform",
+        "console"
+      ],
+      "evidence": "docs/HOST_SESSION_FRESHNESS_HERO.md",
+      "required": "Actual pinned adapters together; reject stale, disconnected and wrong-workspace observations"
+    },
+    {
+      "id": "H10",
+      "issue": 156,
+      "phase": "Signed feedback and locked dataset split",
+      "components": [
+        "tether",
+        "refinery"
+      ],
+      "evidence": "docs/FEEDBACK_HERO.md",
+      "required": "Joint materialization and independent authorized-lineage and holdout-split readback"
+    },
+    {
+      "id": "H11",
+      "issue": 157,
+      "phase": "Exact candidate serving and rollback",
+      "components": [
+        "core",
+        "refinery"
+      ],
+      "evidence": "docs/MAINTAINED_OFFLINE.md",
+      "required": "Joint approval, budget, serving, independent loaded digest and exact predecessor after rollback"
+    },
+    {
+      "id": "H12",
+      "issue": 162,
+      "phase": "Pinned install, upgrade and rollback",
+      "components": [
+        "platform",
+        "core",
+        "host",
+        "browser",
+        "console",
+        "tether",
+        "refinery"
+      ],
+      "evidence": "docs/OFFLINE_BUNDLE.md",
+      "required": "Full product install and scoped readiness/rollback, not the Platform metadata rehearsal"
+    }
+  ]
+}
