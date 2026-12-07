@@ -108,3 +108,9 @@ temporary directory. Invoke Cargo through the PATH launcher and provide the
 same mount dependency to automated runners before compilation. The estimated
 temporary allocation is at most 4 GiB, owned by the H07 scenario process,
 reviewed 2026-12-07, and not retained.
+
+The exact candidate run is recorded in
+[`H07-tether-delivery-evidence.json`](H07-tether-delivery-evidence.json). It
+passed all six durable cases and the expected-authority mutation in both
+normal and optimized Python modes; the prepared Temporal and live Slack gates
+remain not run.
