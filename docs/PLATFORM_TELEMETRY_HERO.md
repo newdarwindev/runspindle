@@ -46,3 +46,12 @@ The all-fake, Core-only, Host-only, and Console-only lanes were not run.
 Actual Collector schema-URL masking, Langfuse persistence, native telemetry,
 joint integration, and live acceptance remain separate gates. Overall H08
 acceptance stays blocked.
+
+## Current pinned run: 2026-12-07
+
+The exact Platform pin passed normal and optimized execution with two repeats
+per mode, and both focused tests passed. The [run receipt](h08-platform-telemetry-run-20261207.json)
+binds the synthetic spool and independent receiver observations to the clean
+main composition, lock, scenario, and all seven component pins. Collector,
+Console/Core/Host integration, Langfuse, and live acceptance remain blocked or
+not run.
