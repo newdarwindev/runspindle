@@ -60,3 +60,14 @@ The system aggregate remains blocked. The exact candidate pair provides
 offline evidence for the passive seam. Actual desktop streaming, a real
 Console client, authenticated native adapters, and full integration at the
 composition gitlinks still require separate verification.
+
+## Executed candidate replay
+
+The [2026-12-07 run report](h09-passive-candidates-run-20261207.json) records
+normal and optimized Python invocations on Linux. Each invocation completed
+two identical runs and detected the deliberate wrong-account scope mutation.
+The Core candidate was `b883d8aa81e173119ab508ced2e95db3eb333a19`; the Browser
+candidate was `e898b73d57e0ff09c5cfad3437885f40827028dd`. The seven composition
+gitlinks remain at the revisions listed in the run report. This is candidate
+evidence for the passive Core/Browser seam; it does not qualify the current
+gitlink pair or change the blocked H09 system aggregate.
