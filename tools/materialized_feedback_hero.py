@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import hmac
+import importlib
 import json
 import os
 import subprocess
@@ -12,11 +13,12 @@ import sys
 import tempfile
 from contextlib import ExitStack
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools.feedback_hero import ROOT, require, rows, sha, verify_sources
+from tools.feedback_hero import ROOT, git, require, rows, sha, verify_sources
 
 SECRET = b"synthetic-composition-reactor-not-a-credential"
 NOW = 1900000000
@@ -573,9 +575,316 @@ def reaction_rows(root: Path) -> dict[str, list[Any]]:
     }
 
 
-def run(tether: Path, refinery: Path) -> dict[str, Any]:
+def verify_tether_source(tether: Path) -> dict[str, Any]:
+    manifest = json.loads((ROOT / "scenarios/feedback-collection-current-v1.json").read_bytes())
+    require(manifest["version"] == "runspindle.feedback-hero.v1")
+    item = manifest["sources"]["tether"]
+    require(
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(ROOT),
+                "merge-base",
+                "--is-ancestor",
+                manifest["composition_base"],
+                "HEAD",
+            ],
+            check=False,
+            timeout=30,
+        ).returncode
+        == 0
+    )
+    lock = {
+        component["component"]: component
+        for component in json.loads((ROOT / "composition.lock.json").read_bytes())["components"]
+    }
+    source = tether.absolute()
+    require(source.is_dir() and not source.is_symlink())
+    require(item["base"] == lock["tether"]["commit"])
+    require(
+        git(ROOT, "ls-files", "--stage", "--", "components/tether").startswith(
+            "160000 " + item["base"] + " 0\t"
+        )
+    )
+    require(git(source, "rev-parse", "HEAD") == item["commit"])
+    require(not git(source, "status", "--porcelain"))
+    require(not git(source, "ls-files", "--others"))
+    for base, head in (
+        (item["base"], item["commit"]),
+        (item["commit"], item["merged_ancestry"]),
+    ):
+        require(
+            subprocess.run(
+                ["git", "-C", str(source), "merge-base", "--is-ancestor", base, head],
+                check=False,
+                timeout=30,
+            ).returncode
+            == 0
+        )
+    for path, digest in item["files"].items():
+        file = source / path
+        require(file.is_file() and not file.is_symlink() and sha(file.read_bytes()) == digest)
+    return item
+
+
+def run_tether_only(tether: Path) -> dict[str, Any]:
+    """Exercise signed Tether collection without importing Refinery modules."""
+    tether = tether.absolute()
+    source = verify_tether_source(tether)
+    require("refinery" not in sys.modules)
+    results = []
+    with tempfile.TemporaryDirectory(prefix="tether-feedback-hero-") as directory:
+        root = Path(directory).resolve()
+        old_dont_write = sys.dont_write_bytecode
+        sys.dont_write_bytecode = True
+        sys.path.insert(0, str(tether))
+        try:
+            modules = {
+                "tether." + name: importlib.import_module("tether." + name)
+                for name in (
+                    "admission",
+                    "journal",
+                    "feedback",
+                    "testing",
+                    "slack_ingress",
+                    "slack_feedback",
+                )
+            }
+            require("refinery" not in sys.modules)
+            payload = modules["tether.testing"].Payload(
+                ANSWER.decode(),
+                (
+                    modules["tether.testing"].Attachment(
+                        "artifact", "answer.txt", ANSWER
+                    ),
+                ),
+            )
+            for repeat in range(2):
+                case = root / str(repeat)
+                case.mkdir()
+                with ExitStack() as stack:
+                    app, target, _ = open_tether(
+                        case,
+                        SimpleNamespace(modules=modules),
+                        stack,
+                        payload,
+                        sha(ANSWER),
+                        True,
+                    )
+                    observed = rows(
+                        case / "feedback.sqlite",
+                        "SELECT identity,revision,digest,body FROM feedback_revisions",
+                    )
+                    require(len(observed) == 1)
+                    identity, revision, digest, body = observed[0]
+                    event = json.loads(body)
+                    feedback_id = "reaction:" + sha(
+                        modules["tether.admission"].canonical(
+                            [app.namespace, ACTOR, MESSAGE, "thumbs_up"]
+                        )
+                    )
+                    require(revision == "1" and sha(body) == digest)
+                    require(event["actor_id"] == ACTOR)
+                    require(event["judgment"] == "thumbs_up")
+                    require(event["target"]["artifact_id"] == "artifact")
+                    require(event["target"]["artifact_revision"] == 1)
+                    require(event["target"]["artifact_sha256"] == sha(ANSWER))
+                    require(bool(identity))
+                    require(target["artifact_sha256"] == sha(ANSWER))
+                    head_query = (
+                        "SELECT revision,deleted,conflict FROM feedback_heads_v2 "
+                        "WHERE identity='" + identity + "'"
+                    )
+                    require(
+                        rows(case / "feedback.sqlite", head_query) == [("1", 0, 0)]
+                    )
+                    evidence = app.store.evidence(app.namespace, feedback_id)
+                    require(
+                        not evidence["collection_allowed"]
+                        and not evidence["training_allowed"]
+                    )
+                    raw = reaction(False)
+                    require(app.react(raw, signature(raw)) == "duplicate")
+                    conflicting = reaction(False, "EvConflict")
+                    require(app.react(conflicting, signature(conflicting)) == "conflict")
+                    require(
+                        rows(
+                            case / "feedback.sqlite",
+                            "SELECT identity,revision,digest,body FROM feedback_revisions",
+                        )
+                        == observed
+                    )
+                    require(
+                        rows(case / "feedback.sqlite", head_query) == [("1", 0, 1)]
+                    )
+                    evidence = app.store.evidence(app.namespace, feedback_id)
+                    require(evidence["state"] == "conflicted")
+                    require(
+                        not evidence["collection_allowed"]
+                        and not evidence["training_allowed"]
+                    )
+                    attempts = rows(
+                        case / "journal.sqlite",
+                        "SELECT count(*) FROM provider_attempts",
+                    )[0][0]
+                    require(attempts == 1)
+                    results.append(
+                        dict(
+                            identity=identity,
+                            revision=revision,
+                            digest=digest,
+                            provider_attempts=attempts,
+                            retained_revisions=len(observed),
+                            duplicate_callback="unchanged",
+                            conflict="quarantined",
+                        )
+                    )
+                require("refinery" not in sys.modules)
+            require(results[0] == results[1])
+        finally:
+            sys.path.remove(str(tether))
+            sys.dont_write_bytecode = old_dont_write
+    return dict(
+        lane="H10.tether_only_signed_feedback",
+        status="passed",
+        repeat_runs=2,
+        independently_observed=True,
+        collection_authority="denied",
+        training_authority="denied",
+        refinery_imported=False,
+        replay=results[0],
+        sources={"tether": source["commit"]},
+    )
+
+
+def verify_family_split(refinery: Path) -> dict[str, Any]:
+    """Qualify deterministic family grouping in the pinned Refinery lineage API."""
+    old_dont_write = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(refinery))
+    try:
+        from refinery.lineage import (
+            THUMBS_UP_GOLD_RULE,
+            Feedback,
+            OutputRevision,
+            SourceRevision,
+            build_dataset,
+            digest,
+            lock_split,
+        )
+
+        sources, outputs, feedback = [], [], []
+        family_ids = (
+            "family-0",
+            "family-1",
+            "family-7",
+            "family-2",
+            "family-3",
+            "family-4",
+        )
+        for index in range(12):
+            family = family_ids[index // 2]
+            source_id = f"source-{index}"
+            output_id = f"output-{index}"
+            source_bytes = f"task {index}".encode()
+            output_bytes = f"answer {index}".encode()
+            sources.append(
+                SourceRevision(
+                    source_id,
+                    "1",
+                    family,
+                    source_bytes,
+                    digest(source_bytes),
+                    complete=index != 0,
+                )
+            )
+            outputs.append(
+                OutputRevision(
+                    output_id,
+                    "1",
+                    "summary",
+                    source_id,
+                    "1",
+                    digest(source_bytes),
+                    output_bytes,
+                    digest(output_bytes),
+                )
+            )
+            feedback.append(
+                Feedback(
+                    f"feedback-{index}",
+                    ACTOR,
+                    output_id,
+                    "1",
+                    digest(output_bytes),
+                    THUMBS_UP_GOLD_RULE,
+                    "thumbs_up",
+                )
+            )
+        dataset = build_dataset(
+            sources, outputs, feedback, (), verify_actor=lambda row: ACTOR
+        )
+        require(dataset.excluded_counts.get("incomplete_context") == 1)
+        split = lock_split(dataset, seed=SEED)
+        repeated = lock_split(
+            build_dataset(
+                reversed(sources),
+                reversed(outputs),
+                reversed(feedback),
+                (),
+                verify_actor=lambda row: ACTOR,
+            ),
+            seed=SEED,
+        )
+        require(split == repeated)
+        assignments = dict(split.assignments)
+        require(len(assignments) == 6)
+        require(set(assignments.values()) == {"train", "heldout"})
+        require(
+            all(
+                assignments[example.source.family_id] in {"train", "heldout"}
+                for example in dataset.examples
+            )
+        )
+        first_family = split.assignments[0][0]
+        mutated = dict(split.assignments)
+        mutated[first_family] = "heldout" if mutated[first_family] == "train" else "train"
+        forged = type(split)(
+            split.dataset_sha256,
+            split.seed,
+            tuple(sorted(mutated.items())),
+            split.sha256,
+        )
+        try:
+            forged.verify(dataset)
+        except ValueError:
+            mutation_detected = True
+        else:
+            mutation_detected = False
+        require(mutation_detected)
+        return {
+            "status": "passed",
+            "evidence_scope": "pinned_lineage_split_contract_before_materialization",
+            "family_count": len(assignments),
+            "train_families": sum(value == "train" for value in assignments.values()),
+            "heldout_families": sum(value == "heldout" for value in assignments.values()),
+            "split_sha256": split.sha256,
+            "dataset_sha256": split.dataset_sha256,
+            "input_order_stable": True,
+            "cross_family_leakage": "none",
+            "missing_context": "quarantined",
+            "mutation_detected": mutation_detected,
+        }
+    finally:
+        sys.path.remove(str(refinery))
+        sys.dont_write_bytecode = old_dont_write
+
+
+def run_joint(tether: Path, refinery: Path) -> dict[str, Any]:
     tether, refinery = tether.absolute(), refinery.absolute()
     sources = verify_sources(tether, refinery)["sources"]
+    split_evidence = verify_family_split(refinery)
     receipt = canonical([[sha(canonical(TASK)), sha(ANSWER)]])
     results = []
     with tempfile.TemporaryDirectory(prefix="feedback-dataset-hero-") as directory:
@@ -681,8 +990,16 @@ def run(tether: Path, refinery: Path) -> dict[str, Any]:
         crash_before_commit="rolled_back",
         replay=results[0],
         sources={name: source["commit"] for name, source in sources.items()},
+        family_split=split_evidence,
         system_acceptance="blocked",
     )
+
+
+def run(tether: Path, refinery: Path) -> dict[str, Any]:
+    tether_result = run_tether_only(tether)
+    result = run_joint(tether, refinery)
+    result["tether_only"] = tether_result
+    return result
 
 
 def main() -> int:
@@ -690,6 +1007,7 @@ def main() -> int:
     parser.add_argument("--tether", type=Path, default=ROOT / "components/tether")
     parser.add_argument("--refinery", type=Path, default=ROOT / "components/refinery")
     parser.add_argument("--worker", choices=PHASES)
+    parser.add_argument("--mode", choices=("tether-only", "joint", "all"), default="all")
     parser.add_argument("--directory", type=Path)
     args = parser.parse_args()
     try:
@@ -697,7 +1015,14 @@ def main() -> int:
             require(args.directory is not None)
             worker(args.directory, args.tether, args.refinery, args.worker)
         else:
-            print(json.dumps(run(args.tether, args.refinery), sort_keys=True))
+            result = (
+                run_tether_only(args.tether)
+                if args.mode == "tether-only"
+                else run_joint(args.tether, args.refinery)
+                if args.mode == "joint"
+                else run(args.tether, args.refinery)
+            )
+            print(json.dumps(result, sort_keys=True))
         return 0
     except Exception:
         print(

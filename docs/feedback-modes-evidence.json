@@ -1,0 +1,71 @@
+{
+  "boundaries": {
+    "dataset_upload": "not_run",
+    "deployment": "not_run",
+    "live_slack": "not_run",
+    "model_training": "not_run",
+    "multi_family_materialized_dataset": "not_qualified; split evidence is pre-materialization",
+    "system_acceptance": "blocked"
+  },
+  "composition_base": "776e9f1051a9982dc5d9a238d14c9e283e9b850d",
+  "evidence_class": "local_pinned_components_signed_synthetic_fixture",
+  "issue": 156,
+  "modes": {
+    "joint": {
+      "crash_before_commit": "rolled_back",
+      "family_split": {
+        "cross_family_leakage": "none",
+        "dataset_sha256": "f22173111ff7fb52979d1a1df23b97fb97302a108008e34e8789030be5ac2297",
+        "families": 6,
+        "heldout": 1,
+        "incomplete_context": "quarantined",
+        "input_order_stable": true,
+        "mutation_detected": true,
+        "scope": "pinned_lineage_split_contract_before_materialization",
+        "split_sha256": "fe8634fd826d50c20aacc0b1bd77ebad0be2a882110f3ec22950d19432d7bbf8",
+        "status": "passed",
+        "train": 5
+      },
+      "manifest_sha256": "8eed7702073ecf83b791ec9cfb7c2634eff2fa086992850b3b38a3ed5fa37d35",
+      "materialized_item_sha256": "a79c5ef76aa709b3bb3de49f895681c5bd6e3dc039ab22f134be97d372ca54f2",
+      "mutation_detected": true,
+      "normal": "passed",
+      "optimized": "passed",
+      "receipt_sha256": "ba352905ea22faad6980eeab21f59cf06a468338819ee18c6938fb9098100573",
+      "repeat_runs": 2,
+      "replay": "stable",
+      "status": "passed"
+    },
+    "tether_only": {
+      "collection_authority": "denied",
+      "conflicting_signed_callback": "quarantined",
+      "duplicate_callback": "unchanged",
+      "feedback_digest": "beb33fd5c7c04dd5635d740366fd30593dd95f27eacbcf46e693e3432e61f731",
+      "independent_sqlite_readback": true,
+      "normal": "passed",
+      "optimized": "passed",
+      "provider_attempts": 1,
+      "refinery_imported": false,
+      "repeat_runs": 2,
+      "retained_revision_count": 1,
+      "status": "passed",
+      "training_authority": "denied"
+    }
+  },
+  "schema_version": 1,
+  "source_sha256": {
+    "docs/FEEDBACK_HERO.md": "25ad5d33466f6dfda6ff10f9eb4871830c78938a0b062b5b79a29d89341a64ff",
+    "tests/test_feedback_inventory.py": "c3110d2cdc1b5333606fc02de1713d7e6567fb9b73af3cfe2f789b7c429810b6",
+    "tools/materialized_feedback_hero.py": "8d01c99022f76adf910dfca91cadfcad88b50d98241712317111433780171c65"
+  },
+  "sources": {
+    "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b",
+    "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
+  },
+  "verification": {
+    "check_invoice_learning": "passed (normal, optimized, scaffold, signed replay)",
+    "diff_check": "passed",
+    "feedback_inventory_tests": "4 passed",
+    "scaffold": "passed"
+  }
+}
