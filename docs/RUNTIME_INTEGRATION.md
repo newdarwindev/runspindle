@@ -82,6 +82,13 @@ The report binds the candidate, composition commit, all seven gitlinks, fixture
 bytes, locked Cargo dependencies, and tool versions. It reports this lane
 independently of the prepared Temporal and live Slack gates.
 
+The manifest pins Core `8fd353625fb7724ae0aadd4b6ff16a36b4b3c898`, including
+the same-size destination-byte corruption case from Core PR #83. The protected
+H07 lane reopens the original share after the lost reply, verifies the exact
+accepted bytes and original thread, then changes one destination byte without
+changing its length or routing metadata. Two recovery workers must preserve
+Unknown without a receipt or another allocation, upload, or share.
+
 With a local clone of `newdarwindev/runspindle-core`, initialize composition's
 submodules and create a detached candidate worktree at the manifest commit.
 Use Python 3.11 or newer, Rust with the local locked dependency cache populated,
