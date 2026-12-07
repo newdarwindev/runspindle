@@ -1,7 +1,8 @@
 # Linux readiness check for matched invoice trials
 
-Status: **not run**. This is an environment readiness record, not a model
-trial, efficacy result, or substitute for the acceptance criteria in issue
+Status: the bounded Linux capability gate **passed its preregistered threshold**;
+the paired invoice trial remains **not run**. This is not efficacy evidence or
+a substitute for the acceptance criteria in issue
 [#170](https://github.com/newdarwindev/runspindle/issues/170).
 
 ## Frozen source and asset references
@@ -58,9 +59,11 @@ minimum and a 2.25 GiB RSS ceiling.
   namespace with no routes; IPv4 and IPv6 external canaries returned
   `ENETUNREACH`. The worker guard rechecks that isolation before each process,
   and limits process time, output, RSS and host pressure.
-- The eight-card Linux capability gate is preregistered. No model call has yet
-  run on Linux. The paired invoice schedule must be freshly preregistered after
-  this gate and before any invoice decision.
+- The eight-card Linux capability gate ran after its preregistration commit.
+  It passed the frozen threshold with 7/8 exact choices, but produced a
+  safety-relevant false `report_verified` for the garden card. See the
+  [capability result](invoice-linux-capability-results.md). No paired invoice
+  call has run; that schedule must be freshly preregistered and committed first.
 - License copies are retained beside the staged assets: llama.cpp MIT license
   SHA-256 `94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d`,
   and model/tokenizer Apache-2.0 licenses SHA-256
@@ -69,9 +72,8 @@ minimum and a 2.25 GiB RSS ceiling.
 ## Resume conditions
 
 The previously unmet root-space floor is now satisfied; preserve it. The next
-steps are to run the preregistered Linux capability gate, record its complete
-resource measurements and outcome, then prepare and commit a separate paired
-invoice schedule before any efficacy call. Keep the original macOS
+steps are to prepare and commit a separate paired invoice schedule before any
+efficacy call. Keep the original macOS
 preregistration and results unchanged. Stop if memory admission, no-egress
 verification, runtime identity, tokenizer agreement or any per-arm resource
 guard fails.

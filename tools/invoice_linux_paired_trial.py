@@ -17,7 +17,9 @@ from tools import invoice_trial_plan as planner
 from tools import invoice_trial_runner as controller
 
 CAPSULE = cpu.ROOT / "docs/experiments/invoice-capability-capsule-v2.json"
-CAPABILITY_WORK = Path("/srv/builds/cargo/runspindle-invoice-170-20261207/work/linux-capability")
+CAPABILITY_WORK = Path(
+    "/srv/builds/cargo/runspindle-invoice-170-20261207/work/linux-capability-20261207-final3"
+)
 CONTEXT = paired.CONTEXT
 
 
