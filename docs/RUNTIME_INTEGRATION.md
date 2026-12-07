@@ -7,6 +7,20 @@ These are two independently runnable isolated development lanes:
 - H07: real core SQLite artifact acceptance/outbox and pinned Temporal; scripted
   destination. Tether's real source/transport remains a separate blocker.
 
+Before either lane, inspect the current H01-H12 evidence inventory without
+building or starting a runtime:
+
+```sh
+python3 tools/runtime_integration_scenario.py --check-matrix
+```
+
+Exit 78 means the matrix is valid but the joint aggregate remains blocked; exit
+1 indicates a failed phase or inconsistent evidence, and exit 0 requires all
+twelve current-revision receipts plus the repeated joint receipt for one task,
+session, artifact and trace identity chain. The report from each H02/H07 lane
+includes the matrix digest and aggregate. A component pass alone cannot satisfy
+the other phases.
+
 The reviewed `runspindle.integration.v1` extension leaves Runtime v1 and the
 synthetic fixture format unchanged. Component gitlinks/lock entries and core's
 host library Cargo revision must agree. Preparation pins exact dependencies,

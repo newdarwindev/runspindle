@@ -258,6 +258,40 @@ class Oracles(unittest.TestCase):
         self.assertEqual(scenario.aggregate("passed"), "blocked")
         self.assertEqual(scenario.aggregate("failed"), "failed")
 
+    def test_issue_matrix_blocks_stale_and_missing_joint_receipts(self):
+        matrix = scenario.load_evidence_matrix(ROOT)
+        self.assertEqual(len(matrix["phases"]), 12)
+        self.assertEqual(matrix["aggregate"], "blocked")
+        self.assertTrue(all(row["status"] == "blocked" for row in matrix["phases"]))
+        self.assertTrue(all(row["current_joint_receipt"] is None for row in matrix["phases"]))
+        self.assertEqual(scenario.aggregate("passed", matrix), "blocked")
+
+        complete_phases = copy.deepcopy(matrix)
+        for row in complete_phases["phases"]:
+            row["status"] = "passed"
+        self.assertEqual(scenario.matrix_status(complete_phases), "blocked")
+        complete_phases["joint_run_status"] = "failed"
+        self.assertEqual(scenario.matrix_status(complete_phases), "failed")
+
+    def test_issue_matrix_rejects_missing_phase_and_changed_source(self):
+        matrix = scenario.load_evidence_matrix(ROOT)
+        missing = copy.deepcopy(matrix)
+        missing["phases"].pop()
+        with self.assertRaises(scenario.Blocked):
+            scenario.validate_evidence_matrix(missing, ROOT)
+
+        changed = copy.deepcopy(matrix)
+        changed["phases"][0]["source_files"][0]["sha256"] = "0" * 64
+        with self.assertRaises(scenario.Blocked):
+            scenario.validate_evidence_matrix(changed, ROOT)
+
+    def test_issue_matrix_rejects_pass_without_exact_receipt(self):
+        matrix = scenario.load_evidence_matrix(ROOT)
+        changed = copy.deepcopy(matrix)
+        changed["phases"][0]["status"] = "passed"
+        with self.assertRaises(scenario.Blocked):
+            scenario.validate_evidence_matrix(changed, ROOT)
+
     def test_independent_host_ledger_accepts_exact_identity_and_detects_duplicate(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
