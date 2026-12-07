@@ -87,7 +87,7 @@ class FeedbackInventoryTests(unittest.TestCase):
             self.assertIn("MYPYPATH:", section)
             self.assertNotIn("continue-on-error", section)
 
-    def test_separate_tether_only_and_family_split_lanes(self) -> None:
+    def test_tether_only_and_six_family_materialized_lanes(self) -> None:
         tether = ROOT / "components/tether"
         refinery = ROOT / "components/refinery"
         isolated = materialized_feedback_hero.run_tether_only(tether)
@@ -103,3 +103,12 @@ class FeedbackInventoryTests(unittest.TestCase):
         self.assertEqual(split["missing_context"], "quarantined")
         self.assertTrue(split["input_order_stable"])
         self.assertTrue(split["mutation_detected"])
+        joint = materialized_feedback_hero.run_joint(tether, refinery)
+        self.assertEqual(joint["status"], "passed")
+        self.assertEqual(joint["repeat_runs"], 2)
+        self.assertEqual(joint["materialized_dataset_items"], 6)
+        self.assertEqual(joint["materialized_families"], 6)
+        self.assertEqual(joint["replay"]["heldout_families"], 1)
+        self.assertEqual(joint["replay"]["train_families"], 5)
+        self.assertEqual(joint["materialized_cross_family_leakage"], "none")
+        self.assertEqual(joint["system_acceptance"], "blocked")

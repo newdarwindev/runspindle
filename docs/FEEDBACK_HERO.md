@@ -164,9 +164,13 @@ identity. Component evidence grants neither collection nor training authority.
 The joint mode retains the Tether-to-Refinery dataset replay and adds a
 six-family split contract check: one incomplete source is quarantined, family
 assignments are stable across input order, include train and held-out families,
-and a forged assignment is detected. That split check is explicitly
-pre-materialization evidence; the materialized row/readback remains the one
-exact family shown in the batch receipt, not a multi-family dataset.
+and a forged assignment is detected. The joint lane signs six distinct feedback
+records, collects one six-family lineage, and materializes all six items into
+optimization (train) and evaluation (held-out) manifests. Independent SQLite
+reads verify exact targets, actors, outputs, family hashes, split assignments,
+receipt hashes and readback bytes. The materialized result has five train
+families and one held-out family, with no family leakage. The pre-materialization
+split mutation check remains supplemental to that materialized proof.
 
 ```sh
 python3 -O tools/materialized_feedback_hero.py --mode tether-only --tether local/feedback-sources/tether
