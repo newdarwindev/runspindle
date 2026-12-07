@@ -74,11 +74,16 @@ slides. At 200% raster magnification, the paper's figure 4 arrows, the
 argument deck's cost denominator and the fleet deck's control rows remained
 readable. A later pass below checked the same content in newly compiled, hash-matched PDFs.
 
-| Artifact | Draft disposition | Difference from the preserved publication |
+| Artifact | Reviewer disposition | Difference from the preserved publication |
 | --- | --- | --- |
-| SRC-002 paper | Retain the 12-page reference for layout review. | Both versions are US Letter, 612 × 792 pt. A fresh 110 dpi raster of the preserved PDF differs from the candidate on all 12 pages. The synthetic example spans pages 6–7 with different line breaks. |
-| SRC-003 argument deck | Retain the 12-slide TeX reference for review. Use the full-size slides when reviewing citations. | The preserved seven-slide, 960 × 540 pt ReportLab export and the candidate's 453.54 × 255.12 pt frames both use 16:9. The TeX version adds structured comparison, cost and reference frames. Align by the source disposition map. |
-| SRC-004 fleet deck | Retain the 14-slide TeX reference for review. Keep the separate identity, event and control frames. | The preserved seven-slide, 960 × 540 pt export becomes 14 frames of 453.54 × 255.12 pt. Slides 5–7 now separate three control questions and slides 13–14 contain references. |
+| SRC-002 paper | **Revise**: add and verify semantic document structure and reading order. | Both versions are US Letter, 612 × 792 pt. A fresh 110 dpi raster of the preserved PDF differs from the candidate on all 12 pages. The synthetic example spans pages 6–7 with different line breaks. |
+| SRC-003 argument deck | **Revise**: provide accessible slide/table semantics and verify visible link focus. | The preserved seven-slide, 960 × 540 pt ReportLab export and the candidate's 453.54 × 255.12 pt frames both use 16:9. The TeX version adds structured comparison, cost and reference frames. Align by the source disposition map. |
+| SRC-004 fleet deck | **Revise**: provide accessible slide/table semantics and verify visible link focus. | The preserved seven-slide, 960 × 540 pt export becomes 14 frames of 453.54 × 255.12 pt. Slides 5–7 now separate three control questions and slides 13–14 contain references. |
+
+The [artifact-specific review map](SRC-002-004-review-dispositions.json)
+binds each disposition to its editable source, source map, receipt, candidate
+PDF digest and preserved publication digest. These are reviewer dispositions;
+the owner's publication decision remains pending.
 
 **Paper.** The single-column body and numbered headings are legible at page
 width. Figures 3 and 4 on page 4 each have their own caption immediately below
@@ -119,6 +124,13 @@ scratch copy erased the condition on argument slide 8 at rectangle
 `(488,84)–(583,103)` of its 693 × 390 px image. This removed 379 nonwhite
 pixels and the same test rejected the argument image. The retained expected
 images were preserved. [Repeat comparison](visual-review/repeat-comparison.json)
+
+This mutation only qualifies the argument slide 8 image check. It does not
+qualify visual-output mutation detection for the paper or fleet deck. The
+repeat comparison proves reproducibility between candidate runs, not parity
+with the preserved publications. Existing source and manifest mutation tests
+remain distinct from rendered-output checks; the per-artifact limits are
+recorded in the [review map](SRC-002-004-review-dispositions.json).
 
 The text alternatives preserve wording and spatial row order. Word-box heights
 measure extracted geometry. The native-reader observations below assess
