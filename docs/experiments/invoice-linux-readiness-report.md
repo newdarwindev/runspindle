@@ -11,7 +11,8 @@ trial, efficacy result, or substitute for the acceptance criteria in issue
   checked out from the upstream repository in a persistent source checkout.
 - The existing preregistered model is Qwen2.5-1.5B-Instruct Q5_K_M, SHA-256
   `b46661073c18e5b56a41fa320975f866a00def1ff08feef4718e013258896f8c`,
-  1,285,494,304 bytes. It was not downloaded or loaded.
+  1,285,494,304 bytes. It was not downloaded or loaded at the time of this
+  initial check.
 - The existing paired schedule and controller are macOS-specific. Its host
   memory check uses `vm_stat` and its child RSS check uses `libproc.dylib`; the
   frozen macOS execution was not run on Linux or represented as portable.
@@ -30,15 +31,50 @@ Checked on 2026-12-07 in the Linux x86_64 workspace:
   started.
 - Zero model/provider calls were made. No trial decisions or outcomes exist.
 
+## Subsequent Linux preparation
+
+After the initial host check, root free space recovered above 30 GiB. On
+2026-12-07, the staged assets remained within the documented 6 GiB allocation
+on `/srv/builds`; the current physical thin-pool data usage was 77.08%.
+Available RAM was 9,892,941,824 bytes, memory PSI `some` and `full` 10-second
+averages were both 0.00%, and swap had 131,072 bytes free. Per-arm admission
+still requires at least 3.5 GiB available; the worker guard enforces 1 GiB
+minimum and a 2.25 GiB RSS ceiling.
+
+- The pinned GGUF was downloaded and verified at 1,285,494,304 bytes with the
+  SHA-256 above. The exact llama.cpp `b12894` Ubuntu x64 CPU archive is
+  23,610,858 bytes and matched SHA-256
+  `6c2ac2df701df27020074f18fd2042078297250a5e40ba4e569092cef42c6a7e`.
+  Its `llama-completion` reports commit `ba16f3f8c` and Linux x86_64.
+- The upstream tokenizer source is pinned to
+  `Qwen/Qwen2.5-1.5B-Instruct@989aa7980e4cf806f80c7fef2b1adb7bc71aa306`.
+  The six-file runtime tokenizer tree is SHA-256
+  `5f9c23bd397a65957ecaefe7803d5cfbc7402c3ad7d565f2ddb4db09f3803efe`.
+- Tokenizer dependencies are pinned to Python 3.12.12, tokenizers 0.23.3,
+  Jinja2 3.1.6 and MarkupSafe 3.0.4. The three verified wheel digests and the
+  exact runtime/source digests are in
+  [the capability preregistration](invoice-linux-capability-preregistration.json).
+- Bubblewrap network isolation was observed in a separate Linux network
+  namespace with no routes; IPv4 and IPv6 external canaries returned
+  `ENETUNREACH`. The worker guard rechecks that isolation before each process,
+  and limits process time, output, RSS and host pressure.
+- The eight-card Linux capability gate is preregistered. No model call has yet
+  run on Linux. The paired invoice schedule must be freshly preregistered after
+  this gate and before any invoice decision.
+- License copies are retained beside the staged assets: llama.cpp MIT license
+  SHA-256 `94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d`,
+  and model/tokenizer Apache-2.0 licenses SHA-256
+  `832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e`.
+
 ## Resume conditions
 
-Before any model inference, restore at least 30 GiB free on root without
-touching protected logs, reduce host memory/swap pressure, provide the required
-build and tokenizer dependencies through the documented `/srv/builds` paths,
-and create a new Linux-specific preregistration binding the watchdog,
-measurements, executable, model, tokenizer tree, fixture, scorer, budgets and
-schedule. Requalify runtime resource use on this host before running the paired
-schedule. Keep the original macOS preregistration and results unchanged.
+The previously unmet root-space floor is now satisfied; preserve it. The next
+steps are to run the preregistered Linux capability gate, record its complete
+resource measurements and outcome, then prepare and commit a separate paired
+invoice schedule before any efficacy call. Keep the original macOS
+preregistration and results unchanged. Stop if memory admission, no-egress
+verification, runtime identity, tokenizer agreement or any per-arm resource
+guard fails.
 
 This check adds no evidence for exact completion, false confirmations,
 duplicate or unauthorized writes, latency, cost, or active recovery effort.
