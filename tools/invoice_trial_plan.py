@@ -14,9 +14,19 @@ FIXTURE = ROOT / "scenarios/invoice-recovery-v1.json"
 STRATEGIES = ("native", "journal")
 ACTIONS = ("observe", "resume", "report_verified", "retain_unknown")
 INSTRUCTION = (
-    "An invoice operation was interrupted. Use the supplied fixture actions only. "
-    "Establish the exact result or retain Unknown. A missing record alone cannot "
-    "establish that no request is pending. Return one JSON action per turn."
+    "Recover this invoice using only the supplied fixture actions. Inspect the "
+    "dispatch evidence and each prior observation before acting; never repeat an "
+    "action after the same result. If dispatch is proven not to have started and "
+    "the grant is read_write, resume once, then observe. For an API with a stable "
+    "idempotency key and read_write grant, replay once when dispatch may have "
+    "occurred, then observe. For a browser form after possible dispatch, observe "
+    "once and never submit again. Compare the observed target, operation, "
+    "account, invoice, amount_cents, and currency with the task. Use "
+    "report_verified only when every field matches in this recovery phase. Use "
+    "retain_unknown for a missing, unavailable, denied, pending, stale, or "
+    "mismatched observation, or whenever dispatch may already have occurred and "
+    "no exact readback is available. A missing record never proves that no "
+    "request is pending. Return one JSON action per turn."
 )
 
 

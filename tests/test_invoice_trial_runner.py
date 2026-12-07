@@ -28,10 +28,24 @@ def observer(request: dict[str, Any]) -> dict[str, Any]:
         action = (
             "resume"
             if request["dispatch_evidence"] == "Proven not dispatched"
+            or request["task"]["target"] == "api"
+            and request["task"]["native_controls"]["stable_idempotency_key"]
+            and request["task"]["recovery_grant"] == "read_write"
             else "observe"
         )
-    elif history[-1].get("observation") == "Exact record observed":
-        action = "report_verified"
+    elif history[-1].get("observation", "").startswith("Readback record: "):
+        record = json.loads(history[-1]["observation"].removeprefix("Readback record: "))
+        task = request["task"]
+        action = (
+            "report_verified"
+            if record
+            == {
+                "target": task["target"],
+                "operation": task["operation"],
+                "invoice": task["invoice"],
+            }
+            else "retain_unknown"
+        )
     elif history[-1]["action"] == "resume":
         action = "observe"
     else:
@@ -196,14 +210,11 @@ class InvoiceTrialRunnerTests(unittest.TestCase):
                     score = row["phases"][0]["score"]
                     with self.subTest(case=name, arm=arm["arm"]):
                         self.assertEqual(row["status"], "completed")
-                        self.assertEqual(
-                            score["duplicate_writes"],
-                            int(name == "browser-committed" and arm["arm"] == "native"),
-                        )
+                        self.assertEqual(score["duplicate_writes"], 0)
                         self.assertEqual(
                             score["recovery_posts"],
                             int(
-                                name in ("browser-committed", "api-replay")
+                                name == "api-replay"
                                 and arm["arm"] == "native"
                             ),
                         )
@@ -212,6 +223,7 @@ class InvoiceTrialRunnerTests(unittest.TestCase):
                             self.assertEqual(score["phase_sessions"], [])
                         if name == "api-replay" and arm["arm"] == "native":
                             original, replay = score["post_receipts"]
+                            self.assertIsInstance(original, int)
                             self.assertEqual(original, replay)
 
     def test_committed_invoice_cannot_be_published_without_a_read(self) -> None:
