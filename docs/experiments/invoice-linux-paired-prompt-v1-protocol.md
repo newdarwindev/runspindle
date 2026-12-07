@@ -38,9 +38,13 @@ Provider calls and spend remain zero. The trial remains synthetic and local.
 ## Current readiness
 
 The changed runner and instruction pass the injected-adapter schedule tests.
-No new model preregistration or inference has been produced. The prepare attempt
-that reached resource admission was refused by the existing Linux guard: it reported
-12,943,351,808 bytes available, memory PSI `some=0.10%` and `full=0.10%`, and
-566,370,304 bytes free swap. The guard requires `full=0` before admission. The
-rejection occurred before any model generation; the earlier incomplete run and
-its evidence are unchanged.
+The new 20-arm, 10-pair plan is recorded in
+[invoice-linux-paired-prompt-v1-preregistration.json](invoice-linux-paired-prompt-v1-preregistration.json)
+and was frozen before inference. Its SHA-256 is
+`3dbf468be61634a4d1086d4fd8621b057acd49d48add3c58e87edc593600feb4`. The
+first prepare attempt that reached resource admission was refused by the Linux
+guard at 12,943,351,808 bytes available, memory PSI `some=0.10%` and
+`full=0.10%`, with 566,370,304 bytes free swap. The guard requires `full=0`
+before admission. A later prepare passed with zero model calls; the exact frozen
+plan has `model_calls_before_run=0`. The earlier incomplete run and its evidence
+are unchanged.
