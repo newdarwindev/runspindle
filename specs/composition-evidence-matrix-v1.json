@@ -13,7 +13,7 @@
       "repository": "newdarwindev/runspindle-console"
     },
     "core": {
-      "commit": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+      "commit": "d2755b2c8c24a75bc7b2830526e63b7081c0b3e3",
       "path": "components/core",
       "repository": "newdarwindev/runspindle-core"
     },
@@ -38,7 +38,7 @@
       "repository": "newdarwindev/runspindle-tether"
     }
   },
-  "composition_lock_sha256": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+  "composition_lock_sha256": "255f13641b4cf193a096474f5de3fa0d863a9e62142b910129d70feeaa90e582",
   "contract": "runspindle.integration.v1",
   "independent_observation_dimensions": [
     "permitted_writes",
@@ -78,7 +78,7 @@
       "blocker": "Tether-only intake exists; Core/Host and original-thread joint event/readback remain unqualified.",
       "current_joint_receipt": null,
       "dependency_component_pins": {
-        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+        "core": "d2755b2c8c24a75bc7b2830526e63b7081c0b3e3",
         "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
         "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
       },
@@ -117,10 +117,12 @@
       "title": "Original-thread task progress"
     },
     {
-      "blocker": "Existing isolated receipt is tied to an older composition and component pin set.",
-      "current_joint_receipt": null,
+      "current_joint_receipt": {
+        "path": "docs/composition-h02-phase-receipt-20261207.json",
+        "sha256": "40a08b82a8f75ea7524145c20c4c30df0561b30c136d4c866a92c9eeba0aeb48"
+      },
       "dependency_component_pins": {
-        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+        "core": "d2755b2c8c24a75bc7b2830526e63b7081c0b3e3",
         "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
         "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c"
       },
@@ -160,10 +162,10 @@
         },
         {
           "path": "tools/runtime_integration_scenario.py",
-          "sha256": "7e67bd8a9f1fa9a9d6b2e977dd3107dc4568ad6d9873cd8eea1f636d4281a9e1"
+          "sha256": "9ed2193c0d3853cfd947c7d4f58dade49d8f8c6c9889cd18dd17fbcfa605a209"
         }
       ],
-      "status": "blocked",
+      "status": "passed",
       "title": "Pinned native-session recovery"
     },
     {
@@ -171,7 +173,7 @@
       "current_joint_receipt": null,
       "dependency_component_pins": {
         "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
-        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+        "core": "d2755b2c8c24a75bc7b2830526e63b7081c0b3e3",
         "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76"
       },
       "fixtures": [
@@ -213,7 +215,7 @@
       "current_joint_receipt": null,
       "dependency_component_pins": {
         "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
-        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c"
+        "core": "d2755b2c8c24a75bc7b2830526e63b7081c0b3e3"
       },
       "fixtures": [
         {
@@ -253,7 +255,7 @@
       "current_joint_receipt": null,
       "dependency_component_pins": {
         "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
-        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+        "core": "d2755b2c8c24a75bc7b2830526e63b7081c0b3e3",
         "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76"
       },
       "fixtures": [
@@ -295,7 +297,7 @@
       "dependency_component_pins": {
         "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
         "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
-        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c"
+        "core": "d2755b2c8c24a75bc7b2830526e63b7081c0b3e3"
       },
       "fixtures": [
         {
@@ -331,10 +333,10 @@
       "title": "Passive viewing and authenticated handback"
     },
     {
-      "blocker": "Existing H07 receipt is tied to an older composition; protected same-size mutation and current Core/Tether receipt remain unqualified.",
+      "blocker": "Protected same-size mutation and current Core/Tether custody checks remain unqualified; the pinned lane report covers duplicate delivery and conflicting receipt fencing.",
       "current_joint_receipt": null,
       "dependency_component_pins": {
-        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+        "core": "d2755b2c8c24a75bc7b2830526e63b7081c0b3e3",
         "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
         "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
       },
@@ -374,7 +376,7 @@
         },
         {
           "path": "tools/runtime_integration_scenario.py",
-          "sha256": "7e67bd8a9f1fa9a9d6b2e977dd3107dc4568ad6d9873cd8eea1f636d4281a9e1"
+          "sha256": "9ed2193c0d3853cfd947c7d4f58dade49d8f8c6c9889cd18dd17fbcfa605a209"
         }
       ],
       "status": "blocked",
@@ -385,7 +387,7 @@
       "current_joint_receipt": null,
       "dependency_component_pins": {
         "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
-        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+        "core": "d2755b2c8c24a75bc7b2830526e63b7081c0b3e3",
         "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
         "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c"
       },
@@ -429,7 +431,7 @@
       "dependency_component_pins": {
         "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
         "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
-        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+        "core": "d2755b2c8c24a75bc7b2830526e63b7081c0b3e3",
         "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
         "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c"
       },
@@ -569,7 +571,7 @@
       "blocker": "Refinery serving lane exists; Core exact approval and joint durable authority remain unqualified.",
       "current_joint_receipt": null,
       "dependency_component_pins": {
-        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+        "core": "d2755b2c8c24a75bc7b2830526e63b7081c0b3e3",
         "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b"
       },
       "fixtures": [
@@ -609,7 +611,7 @@
       "blocker": "Prior offline bundle evidence is for older pins and Linux arm64; current full bundle/host target remains unqualified.",
       "current_joint_receipt": null,
       "dependency_component_pins": {
-        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+        "core": "d2755b2c8c24a75bc7b2830526e63b7081c0b3e3",
         "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
         "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b"
       },

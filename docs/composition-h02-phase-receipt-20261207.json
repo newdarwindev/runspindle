@@ -1,0 +1,27 @@
+{
+  "composition_lock_sha256": "255f13641b4cf193a096474f5de3fa0d863a9e62142b910129d70feeaa90e582",
+  "dependency_component_pins": {
+    "core": "d2755b2c8c24a75bc7b2830526e63b7081c0b3e3",
+    "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+    "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c"
+  },
+  "evidence_report": "docs/H02-pinned-integration-run-20261207.json",
+  "evidence_report_sha256": "31dac48bd6f2cb93d7243e58ce4b274f675c0241befb1b945436c5b72ba0d0d4",
+  "fixture_sha256": {
+    "scenarios/core-temporal-v1.json": "2f0aec3847638dfb762a5532261c5c419984287888db5f2867791d97f959100c",
+    "specs/runtime-integration-scenarios-v1.json": "882cb19b197c1bf623182886ed1fad8d05898c201324825aed3f34746d92b1b8"
+  },
+  "identity_chain_sha256": "8ca5b2c62aa3ef120b717ec53a8335520703d3ff11abd13ffcf876c7b0d92696",
+  "independent_observations_sha256": "f24b83839370091d086a370886c569844baaeb87d6da24575baefd4f0742222a",
+  "phase": "H02",
+  "repeat_outcome_sha256": [
+    "1164a6dc2c46b35a4147272b88e7af0c8a5224afcfd007fcbc335432870602dd",
+    "1164a6dc2c46b35a4147272b88e7af0c8a5224afcfd007fcbc335432870602dd"
+  ],
+  "repeat_runs": 2,
+  "schema": "runspindle.composition-phase-receipt.v1",
+  "source_sha256": {
+    "tools/core_temporal_scenario.py": "248fbbebd334039d9ff5e23e45a2e734e96ca3ba44fb65efcb4d1df1f7de9b73",
+    "tools/runtime_integration_scenario.py": "9ed2193c0d3853cfd947c7d4f58dade49d8f8c6c9889cd18dd17fbcfa605a209"
+  }
+}
