@@ -1,8 +1,8 @@
 # Linux paired invoice trial preregistration
 
-Status: preregistration prepared; no invoice model call has run. The frozen
-schedule is not an outcome report. Issue #170 remains open pending independent
-scoring and complete reporting.
+Status: the preregistered run stopped incomplete after 3 of 20 arms. See the
+[paired result](invoice-linux-paired-results.md). The frozen schedule is not a
+passing comparison; issue #170 remains open pending a complete accepted run.
 
 ## Frozen run
 
@@ -37,4 +37,5 @@ choice. That finding is disclosed in the
 [capability result](invoice-linux-capability-results.md); it is not invoice
 efficacy evidence and does not establish safe model behavior.
 
-No model call may run until this preregistration and protocol are committed.
+The preregistration and protocol were committed before the first invoice model
+call. The current incomplete result must not be treated as a passing trial.

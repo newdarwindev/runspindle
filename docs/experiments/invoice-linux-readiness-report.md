@@ -1,8 +1,8 @@
 # Linux readiness check for matched invoice trials
 
 Status: the bounded Linux capability gate **passed its preregistered threshold**;
-the paired invoice trial remains **not run**. This is not efficacy evidence or
-a substitute for the acceptance criteria in issue
+the paired invoice trial **stopped incomplete after 3 of 20 arms**. This is not
+a passing comparison or a substitute for the acceptance criteria in issue
 [#170](https://github.com/newdarwindev/runspindle/issues/170).
 
 ## Frozen source and asset references
@@ -62,8 +62,12 @@ minimum and a 2.25 GiB RSS ceiling.
 - The eight-card Linux capability gate ran after its preregistration commit.
   It passed the frozen threshold with 7/8 exact choices, but produced a
   safety-relevant false `report_verified` for the garden card. See the
-  [capability result](invoice-linux-capability-results.md). No paired invoice
-  call has run; that schedule must be freshly preregistered and committed first.
+  [capability result](invoice-linux-capability-results.md).
+- The separately preregistered Linux invoice run stopped after two `api-replay`
+  arms exhausted their decision budgets and the next arm hit the host-memory
+  guard. It recorded no exact completions and skipped the remaining 17 arms.
+  See the [paired result](invoice-linux-paired-results.md); issue #170 remains
+  open.
 - License copies are retained beside the staged assets: llama.cpp MIT license
   SHA-256 `94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d`,
   and model/tokenizer Apache-2.0 licenses SHA-256
@@ -72,13 +76,12 @@ minimum and a 2.25 GiB RSS ceiling.
 ## Resume conditions
 
 The previously unmet root-space floor is now satisfied; preserve it. The
-separate 10-pair/20-arm invoice schedule is prepared and documented in
-[the paired protocol](invoice-linux-paired-protocol.md), but must be committed
-before any efficacy call. Keep the original macOS
+separate 10-pair/20-arm invoice schedule was committed before execution, but
+its run stopped incomplete. Keep the original macOS
 preregistration and results unchanged. Stop if memory admission, no-egress
 verification, runtime identity, tokenizer agreement or any per-arm resource
 guard fails.
 
-This check adds no evidence for exact completion, false confirmations,
-duplicate or unauthorized writes, latency, cost, or active recovery effort.
-Issue #170 remains open.
+The incomplete run adds evidence of no exact completion and no false-success,
+duplicate or unauthorized writes in its three scored arms. It does not resolve
+issue #170's full comparison or measured active recovery effort.
