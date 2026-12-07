@@ -155,8 +155,31 @@ python3 tools/feedback_hero.py --tether local/feedback-sources/tether --refinery
 python3 -O tools/materialized_feedback_hero.py --tether local/feedback-sources/tether --refinery local/feedback-sources/refinery
 ```
 
-See the [local qualification record](materialized-feedback-hero-evidence.json)
-for exact pins and checks. The evidence covers the H10 signed synthetic
+The materialized hero exposes separate `--mode tether-only` and `--mode joint`
+commands as well as the default `--mode all`. Tether-only loads the pinned Tether
+modules without importing Refinery, then reads the retained feedback revision,
+actor and exact output binding independently from SQLite. A repeated callback
+leaves the revision unchanged; a conflicting signed callback quarantines that
+identity. Component evidence grants neither collection nor training authority.
+The joint mode retains the Tether-to-Refinery dataset replay and adds a
+six-family split contract check: one incomplete source is quarantined, family
+assignments are stable across input order, include train and held-out families,
+and a forged assignment is detected. The joint lane signs six distinct feedback
+records, collects one six-family lineage, and materializes all six items into
+optimization (train) and evaluation (held-out) manifests. Independent SQLite
+reads verify exact targets, actors, outputs, family hashes, split assignments,
+receipt hashes and readback bytes. The materialized result has five train
+families and one held-out family, with no family leakage. The pre-materialization
+split mutation check remains supplemental to that materialized proof.
+
+```sh
+python3 -O tools/materialized_feedback_hero.py --mode tether-only --tether local/feedback-sources/tether
+python3 -O tools/materialized_feedback_hero.py --mode joint --tether local/feedback-sources/tether --refinery local/feedback-sources/refinery
+```
+
+See the [historical H10 qualification record](materialized-feedback-hero-evidence.json)
+and the [current feedback mode record](feedback-modes-evidence.json) for exact
+pins and checks. The evidence covers the H10 signed synthetic
 feedback batch. Full H10 remains blocked on the complete authorized
 artifact and live source chain. Provider transport, DSPy execution,
 dataset upload, and deployment are not run.

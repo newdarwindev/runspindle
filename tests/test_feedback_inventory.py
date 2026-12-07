@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tools import feedback_hero, hygiene
+from tools import feedback_hero, hygiene, materialized_feedback_hero
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -86,3 +86,29 @@ class FeedbackInventoryTests(unittest.TestCase):
             self.assertIn("RUNSPINDLE_FEEDBACK_HERO_REFINERY:", section)
             self.assertIn("MYPYPATH:", section)
             self.assertNotIn("continue-on-error", section)
+
+    def test_tether_only_and_six_family_materialized_lanes(self) -> None:
+        tether = ROOT / "components/tether"
+        refinery = ROOT / "components/refinery"
+        isolated = materialized_feedback_hero.run_tether_only(tether)
+        self.assertEqual(isolated["status"], "passed")
+        self.assertFalse(isolated["refinery_imported"])
+        self.assertEqual(isolated["repeat_runs"], 2)
+        self.assertEqual(isolated["replay"]["duplicate_callback"], "unchanged")
+        self.assertEqual(isolated["replay"]["conflict"], "quarantined")
+        split = materialized_feedback_hero.verify_family_split(refinery)
+        self.assertEqual(split["status"], "passed")
+        self.assertEqual(split["family_count"], 6)
+        self.assertEqual(split["cross_family_leakage"], "none")
+        self.assertEqual(split["missing_context"], "quarantined")
+        self.assertTrue(split["input_order_stable"])
+        self.assertTrue(split["mutation_detected"])
+        joint = materialized_feedback_hero.run_joint(tether, refinery)
+        self.assertEqual(joint["status"], "passed")
+        self.assertEqual(joint["repeat_runs"], 2)
+        self.assertEqual(joint["materialized_dataset_items"], 6)
+        self.assertEqual(joint["materialized_families"], 6)
+        self.assertEqual(joint["replay"]["heldout_families"], 1)
+        self.assertEqual(joint["replay"]["train_families"], 5)
+        self.assertEqual(joint["materialized_cross_family_leakage"], "none")
+        self.assertEqual(joint["system_acceptance"], "blocked")
