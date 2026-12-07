@@ -1,0 +1,58 @@
+{
+  "aggregate": "blocked",
+  "component_pins": {
+    "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+    "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+    "core": "d2755b2c8c24a75bc7b2830526e63b7081c0b3e3",
+    "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+    "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
+    "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b",
+    "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
+  },
+  "composition_base": "776e9f1051a9982dc5d9a238d14c9e283e9b850d",
+  "evidence_class": "pinned_isolated_integration",
+  "issue": 155,
+  "lanes": {
+    "H02": {
+      "normalized_outcome_sha256": "da274312ecd99257bd9c68a2fd0ca14acd0c99c1f825b5e148d76a29f2ee39b2",
+      "repeat_runs": 2,
+      "report": "docs/H02-pinned-integration-run-20261207.json",
+      "status": "passed"
+    },
+    "H07": {
+      "normalized_outcome_sha256": "0a4a0bee651499d5493b07727674258f773e53407603399e7fba17af72602a12",
+      "repeat_runs": 2,
+      "report": "docs/H07-pinned-integration-run-20261207.json",
+      "status": "passed"
+    }
+  },
+  "live_acceptance": "not_run",
+  "remaining_gates": {
+    "Tether_source_and_transport": "blocked",
+    "browser_fencing": "not_run",
+    "console_projection": "not_run",
+    "full_workflow_acceptance": "blocked",
+    "live_acceptance": "not_run",
+    "native_wire": "blocked",
+    "provider_live": "not_run"
+  },
+  "runtime_candidates": {
+    "core": {
+      "binary_sha256": "9b1b92e970f20727ea884f8872dd03874ae9bc209434c0d5ee6b4bf835ca7420",
+      "features": "verified-authority",
+      "image_id": "sha256:fc9238c2f363bf70fb0c17707393ed17f9d1b7575d96ca54b7485d1154f7d4cf",
+      "receipt": "components/core/docs/runtime-preparation-run-20261207.json",
+      "source_commit": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+      "source_sha256": "0cabdad487c72b4d21323a06ca9678d7eea70369d51f78fc6da285c1677cfc9f"
+    },
+    "temporal": {
+      "architecture": "amd64",
+      "archive_sha256": "521f461f3d108902763bb71e85cd0fd382dc9357b59604ae03da6ae734d16890",
+      "binary_sha256": "6968c86c97d91d4b49e19c0c9b0842bfb5eb2d356f22b989006d1e09164eab5b",
+      "image_id": "sha256:244369c64ef20ca99c237cf19dd6b9a713b2d1855024797cf84377183c4cb8d9",
+      "pins_sha256": "8318dcd9ecd49755203d45caf3b8b444b01b0f8358fc292be9a61ecb8519772e",
+      "version": "temporal version 1.10.0 (Server 1.32.2, UI 2.56.1)"
+    }
+  },
+  "schema_version": 1
+}
