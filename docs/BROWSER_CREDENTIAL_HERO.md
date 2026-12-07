@@ -53,3 +53,13 @@ lock and scenario hashes, Python runtime, and observed outcomes. A failed
 Browser check exits nonzero. The aggregate H03 acceptance remains blocked.
 The all-fake model lane, replay across processes with real Core admission,
 and actual website credential injection require separate qualification.
+
+## Recorded run: 2026-12-07
+
+The pinned Browser lane passed normal and optimized execution with two repeats
+per mode, and its two focused unit tests passed. The receipt records the seven
+composition pins, input digests, all 16 fault cases, and detection of the
+`ignore_observation_age` mutation in
+[h03-browser-credential-run-20261207.json](h03-browser-credential-run-20261207.json).
+The synthetic lane passed; H03 aggregate acceptance remains blocked because
+Core-only, Host-only, joint, and live runs were not performed.
