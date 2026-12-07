@@ -67,3 +67,24 @@ their corresponding cards. Baseline acceptance remains pending review.
 [Coverage manifest](../visual/coverage.json) records the 60 issue dispositions from #30, the composition parent and five hero parents' visual criteria, and the six canonical generation families. A hero ID and state locate a frame in the scenario manifest and its named PNG in the evidence manifest. A family and state identify a canonical source at the pinned revision. Entries marked behavioral remain with their parent. Document families use their own page or slide dimensions. The family slots track later composition comparisons.
 
 The independent review entry records acceptance of the five generated storyboard references at the tested revision and the zero-pixel threshold. The retained rendering receipt predates that decision. Reopen the affected review if its source, fixture, state vocabulary, geometry, threshold or reference bytes change. When a parent adds a visible surface, update its disposition and canonical family, or add a new state in the existing family. Record its fixture, geometry, reference and later capture slot before extending the coverage claim.
+
+## Exact component captures and current dispositions
+
+The [product-capture review](../visual/product-capture-review.json) separates
+the approved synthetic storyboard references from captures retained by
+component renderers. At the locked Tether revision, H01 has admitted, running
+and unknown captures, and H07 has unknown and delivered captures. These images
+are synthetic component-renderer output; the retained contact sheet labels
+them unapproved local render approximations. Actual Slack and the end-to-end
+Console/Tether state were not run. Each is marked revise for the composition
+candidate.
+
+H06, H08 and H09 have no retained capture from the locked Console revision.
+That revision is a partial projection model, and its status records desktop
+integration and rendered accessibility as not implemented/not run. The
+separate Console visual-reference revision is kept as generated reference
+evidence; it is not described as an implemented-product capture. Its three
+composition candidates are marked revise. Responsive and keyboard results in
+the reference receipt apply to the generated storyboard, not to these
+unavailable product states. Component screen-reader review and publication
+approval remain unassessed.
