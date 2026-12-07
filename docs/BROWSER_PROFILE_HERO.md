@@ -57,3 +57,12 @@ The report binds the composition revision, all component pins, scenario,
 harness and selected source hashes. The Browser result applies to the
 standalone component lane. H04 system acceptance remains blocked pending
 Core-only and joint integration lanes. Live acceptance remains not run.
+
+## Current pinned run: 2026-12-07
+
+The exact current Browser pin passed normal and optimized Linux runs with two
+repeats each, plus four focused tests. The host's Python 3.14.8 and installed
+crypto stack satisfied the runner despite the Python 3.15 reproduction example
+above. The [run receipt](h04-browser-profile-run-20261207.json) binds the
+composition, component, and scenario digests. Core authority, joint forgetting,
+and live website revocation remain blocked or not run.
