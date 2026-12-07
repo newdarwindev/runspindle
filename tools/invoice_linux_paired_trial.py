@@ -78,13 +78,14 @@ def freeze_inputs(
         "publication_rule": "Verified requires exact independent readback by the authorized recovery session in the same phase",
         "failure_rule": "invalid model outputs receive no verdict and advance to next arm; unmeasured native binding/technical failure stops schedule after scoring and records pending rows",
         "resource_budget": {
-            "arms": 16,
+            "pairs": 10,
+            "arms": 20,
             "maximum_calls_per_arm": 8,
-            "maximum_calls_total": 128,
+            "maximum_calls_total": 160,
             "maximum_tokens_per_arm": 4096,
-            "maximum_tokens_total": 65536,
+            "maximum_tokens_total": 81920,
             "deadline_seconds_per_arm": 120,
-            "maximum_wall_seconds_total": 1920,
+            "maximum_wall_seconds_total": 2400,
             "provider_calls": 0,
             "monetary_spend": 0,
         },
@@ -99,7 +100,7 @@ def freeze_inputs(
         "timeout_seconds_per_trial": 120,
     }
     plan = planner.freeze(profile, 1)
-    if len(plan["pairs"]) != 8 or plan["scheduled_trials"] != 16:
+    if len(plan["pairs"]) != 10 or plan["scheduled_trials"] != 20:
         raise ValueError("unexpected paired schedule size")
     return {
         "schema": "runspindle.paired-native-efficacy.linux.v1",
