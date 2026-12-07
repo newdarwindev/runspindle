@@ -12,13 +12,13 @@ jobs:
     runs-on: [self-hosted, linux, x64, runspindle-isolated, strix]
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           persist-credentials: false
           submodules: recursive
           fetch-depth: 0
       - name: Prepare exact Tether feedback candidate
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           repository: newdarwindev/runspindle-tether
           ref: 1e8d2091c55dfad47fdc64ec2e73fcd946da9921
@@ -26,7 +26,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Prepare exact Refinery feedback candidate
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           repository: newdarwindev/runspindle-refinery
           ref: d86a720b0a41bbc8e2dfefb773348aaaa563961b
