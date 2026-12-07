@@ -34,3 +34,13 @@ behavior; only a complete, independently scored model run can support issue
 #170's efficacy acceptance.
 
 Provider calls and spend remain zero. The trial remains synthetic and local.
+
+## Current readiness
+
+The changed runner and instruction pass the injected-adapter schedule tests.
+No new model preregistration or inference has been produced. The prepare attempt
+that reached resource admission was refused by the existing Linux guard: it reported
+12,943,351,808 bytes available, memory PSI `some=0.10%` and `full=0.10%`, and
+566,370,304 bytes free swap. The guard requires `full=0` before admission. The
+rejection occurred before any model generation; the earlier incomplete run and
+its evidence are unchanged.
