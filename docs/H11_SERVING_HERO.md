@@ -1,0 +1,24 @@
+# H11 serving recovery lane
+
+`tools.serving_hero.py` runs the H11 Refinery-only recovery scenario against the
+exact Refinery commit in `composition.lock.json`. It uses a scripted provider,
+a synthetic approval verifier and a disposable SQLite serving target. Two
+repeated runs qualify paired held-out evaluation under one eight-attempt global
+budget, independent serving-byte readback, fresh-process recovery after the
+candidate load, and rollback to the exact approved predecessor.
+
+Negative cases reject forged approval, an approval bound to a changed candidate
+digest, and stale-generation rollback before any additional load. A deliberately
+false loader acknowledgement is detected by independent readback. The scenario
+does not test the Core approval lane: the pinned Core reports native activation
+as not implemented. Production authority, DSPy execution, provider trials and
+full-system acceptance remain blocked or not run; issue #157 remains open.
+
+Run the lane and test from the repository root:
+
+```sh
+python3 -B -m tools.serving_hero
+PYTHONDONTWRITEBYTECODE=1 python3 -B -m pytest -q tests/test_serving_hero.py
+```
+
+Exact source and outcome hashes are in [the H11 evidence record](H11-serving-hero-evidence.json).

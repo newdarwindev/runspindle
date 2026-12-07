@@ -9,5 +9,5 @@
   "repeat_runs": 2,
   "answers": ["first", "second"],
   "budget_id": "h11-shared",
-  "faults": ["forged_approval", "crash_after_load", "rejected_rollback"]
+  "faults": ["forged_approval", "changed_candidate_binding", "stale_generation", "crash_after_load", "rejected_rollback"]
 }
