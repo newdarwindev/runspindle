@@ -100,3 +100,11 @@ Cargo runs locked and offline. The fixture denies Python socket creation.
 The runner uses a disposable build and state directory and bounds subprocesses.
 Read `lane_status` for the result. A passing lane produces exit 78 while the
 combined system remains blocked. Failed execution produces exit 1.
+
+Cargo storage is a required preflight: use the UUID-mounted `/srv/builds` volume
+and its private `/srv/builds/cargo` workspace, with at least 5 GiB free. The
+temporary Cargo target is capped at 4 GiB and removed with the scenario's
+temporary directory. Invoke Cargo through the PATH launcher and provide the
+same mount dependency to automated runners before compilation. The estimated
+temporary allocation is at most 4 GiB, owned by the H07 scenario process,
+reviewed 2026-12-07, and not retained.

@@ -7,7 +7,9 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import signal
+import stat
 import subprocess
 import sys
 import tempfile
@@ -26,6 +28,10 @@ CASES = (
 )
 MUTATION_CASE = "test_input_cannot_broaden_independent_expected_authority"
 VERSION = "runspindle.tether-delivery-scenario.v1"
+BUILD_VOLUME = pathlib.Path("/srv/builds")
+BUILD_WORKSPACE = BUILD_VOLUME / "cargo"
+BUILD_TARGET_CAP = 4 * 1024**3
+BUILD_MIN_FREE = BUILD_TARGET_CAP + 1024**3
 MANIFEST = "specs/tether-delivery-scenario-v1.json"
 CORE_INPUTS = (
     "Cargo.lock",
@@ -34,6 +40,43 @@ CORE_INPUTS = (
     "tests/fixtures/tether_wire_peer.py",
     "tests/test_tether_wire_fixture.py",
 )
+
+
+def require_build_volume() -> dict[str, Any]:
+    if not BUILD_VOLUME.is_dir() or not BUILD_VOLUME.is_mount():
+        raise Blocked("Cargo volume is not mounted")
+    try:
+        workspace_info = BUILD_WORKSPACE.stat()
+        mount_uuid = subprocess.check_output(
+            ["findmnt", "--noheadings", "--output", "UUID", "--target", str(BUILD_VOLUME)],
+            text=True,
+            timeout=10,
+        ).strip()
+        mount_target = subprocess.check_output(
+            ["findmnt", "--noheadings", "--output", "TARGET", "--target", str(BUILD_VOLUME)],
+            text=True,
+            timeout=10,
+        ).strip()
+    except (OSError, subprocess.SubprocessError) as error:
+        raise Blocked("Cargo volume identity unavailable") from error
+    if (
+        not BUILD_WORKSPACE.is_dir()
+        or BUILD_WORKSPACE.is_symlink()
+        or workspace_info.st_uid != os.geteuid()
+        or stat.S_IMODE(workspace_info.st_mode) & 0o077
+        or workspace_info.st_dev != BUILD_VOLUME.stat().st_dev
+        or mount_target != str(BUILD_VOLUME)
+        or re.fullmatch(r"[0-9a-fA-F-]{36}", mount_uuid) is None
+    ):
+        raise Blocked("private UUID-mounted Cargo workspace is required")
+    if shutil.disk_usage(BUILD_VOLUME).free < BUILD_MIN_FREE:
+        raise Blocked("Cargo volume lacks the reserved build budget")
+    return {
+        "mountpoint": str(BUILD_VOLUME),
+        "mount_type": "UUID-mounted",
+        "temporary_target_budget_bytes": BUILD_TARGET_CAP,
+        "cleanup": "removed with enclosing temporary directory",
+    }
 
 
 def source_inventory(root: pathlib.Path, core: pathlib.Path) -> dict[str, Any]:
@@ -135,7 +178,10 @@ def qualify(
     headers = sorted(protoc_include.rglob("*.proto"))
     if not headers:
         raise Blocked("protobuf includes unavailable")
-    with tempfile.TemporaryDirectory(prefix="runspindle-h07-tether-") as directory:
+    volume = require_build_volume()
+    with tempfile.TemporaryDirectory(
+        prefix="runspindle-h07-tether-", dir=BUILD_WORKSPACE
+    ) as directory:
         scratch = pathlib.Path(directory)
         (scratch / "python3").symlink_to(sys.executable)
         env = {
@@ -209,6 +255,10 @@ def qualify(
                 "expected-binding mutations",
             )
             runs.append(observations(rust, python))
+        target = scratch / "cargo-target"
+        target_bytes = sum(path.stat().st_size for path in target.rglob("*") if path.is_file())
+        if target_bytes > BUILD_TARGET_CAP:
+            raise RuntimeError("Cargo target exceeded its temporary budget")
         if runs[0] != runs[1] or source_inventory(root, core) != sources:
             raise RuntimeError(
                 "source inventory or normalized observations changed across runs"
@@ -230,6 +280,7 @@ def qualify(
             json.dumps(runs[0], sort_keys=True).encode()
         ),
         "repeat_modes": ["normal_python", "optimized_python"],
+        "cargo_volume": volume,
     }
 
 
