@@ -51,6 +51,55 @@ def digest(value: str) -> str:
     return hashlib.sha256(value.encode()).hexdigest()
 
 
+def visible_job_timing(
+    start: str | None, jobs: list[dict[str, Any]]
+) -> dict[str, float | None]:
+    """Measure a successful attempt, not host utilisation or queue attribution."""
+    fields = (
+        "to_first_visible_job_seconds",
+        "visible_active_job_seconds",
+        "without_visible_job_seconds",
+        "summed_visible_job_seconds",
+    )
+    missing: dict[str, float | None] = dict.fromkeys(fields)
+    if not isinstance(start, str) or not start or not jobs:
+        return missing
+    intervals: list[tuple[float, float]] = []
+    for job in jobs:
+        if job.get("conclusion") != "success":
+            return missing
+        started_at = job.get("started_at")
+        completed_at = job.get("completed_at")
+        if not isinstance(started_at, str) or not isinstance(completed_at, str):
+            return missing
+        try:
+            left = seconds(start, started_at)
+            right = seconds(start, completed_at)
+        except (TypeError, ValueError):
+            return missing
+        if left is None or right is None or right < left:
+            return missing
+        intervals.append((left, right))
+    intervals.sort()
+    active = 0.0
+    previous_end = 0.0
+    for left, right in intervals:
+        active += max(0.0, right - max(previous_end, left))
+        previous_end = max(previous_end, right)
+    return dict(
+        zip(
+            fields,
+            (
+                intervals[0][0],
+                active,
+                max(0.0, previous_end - active),
+                sum(right - left for left, right in intervals),
+            ),
+            strict=True,
+        )
+    )
+
+
 def attempt(
     repo: dict[str, Any], run: dict[str, Any], jobs: list[dict[str, Any]]
 ) -> dict[str, Any]:
@@ -98,6 +147,11 @@ def attempt(
     )
     result["job_span_seconds"] = seconds(starts, terminal)
     result["submission_to_last_job_seconds"] = seconds(run["created_at"], terminal)
+    result.update(visible_job_timing(starts, jobs if status == "success" else []))
+    if result["visible_active_job_seconds"] is None:
+        result["missing"]["visible_job_timing"] = (
+            "needs a successful attempt with complete job timestamps"
+        )
     # GitHub supplies job completion timestamps. updated_at can also change after completion.
     for job in jobs:
         labels = job.get("labels", [])

@@ -105,6 +105,44 @@ class KpiTests(unittest.TestCase):
     def test_missing_timestamp(self) -> None:
         self.assertIsNone(seconds(None, "2026-12-01T00:00:01Z"))
 
+    def test_visible_timing_separates_overlap_from_pre_start_and_gaps(self) -> None:
+        from tools.kpi.measure import visible_job_timing
+
+        def at(second: int) -> str:
+            return f"2026-12-01T04:00:{second:02d}Z"
+
+        def job(start: int, end: int) -> dict[str, str]:
+            return dict(
+                started_at=at(start), completed_at=at(end), conclusion="success"
+            )
+
+        self.assertEqual(
+            visible_job_timing(at(0), [job(12, 14), job(4, 8), job(2, 6)]),
+            dict(
+                to_first_visible_job_seconds=2,
+                visible_active_job_seconds=8,
+                without_visible_job_seconds=6,
+                summed_visible_job_seconds=10,
+            ),
+        )
+
+    def test_visible_timing_marks_partial_or_inconsistent_evidence_unknown(
+        self,
+    ) -> None:
+        from tools.kpi.measure import visible_job_timing
+
+        stamp = "2026-12-01T04:00:00Z"
+        job = dict(started_at=stamp, completed_at=stamp, conclusion="success")
+        for jobs in (
+            [],
+            [job, job | {"completed_at": None}],
+            [job | {"started_at": "not a timestamp"}],
+            [job | {"started_at": "2026-12-01T04:00:01Z"}],
+            [job | {"conclusion": "skipped"}],
+        ):
+            with self.subTest(jobs=jobs):
+                self.assertEqual(set(visible_job_timing(stamp, jobs).values()), {None})
+
     def test_cancelled_job_before_discovery(self) -> None:
         from tools.kpi.measure import attempt
 
@@ -136,6 +174,7 @@ class KpiTests(unittest.TestCase):
         self.assertEqual(rec["submission_to_terminal_seconds"], 10806)
         self.assertEqual(rec["status"], "cancelled")
         self.assertEqual(rec["observations"], [])
+        self.assertIsNone(rec["without_visible_job_seconds"])
 
     def test_new_head_replaces_bot_comment(self) -> None:
         from tools.kpi import report

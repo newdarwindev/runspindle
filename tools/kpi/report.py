@@ -267,9 +267,11 @@ def publish(number: int, run: dict[str, Any], paths: str, comments: bool) -> Non
         for n in range(1, candidate["run_attempt"] + 1):
             obs = read_attempt(repo, source(candidate["id"], n))
             reports.append(obs)
+            gap = obs.get("without_visible_job_seconds")
+            visible = f", no visible job running {gap:g} s" if gap is not None else ""
             text.append(
                 f"- [Run {obs['run_id']}, attempt {n}]({obs['evidence_url']}) · {obs['status']} · "
-                f"attempt elapsed {obs['elapsed_seconds']} s, through last job {obs['job_span_seconds']} s"
+                f"attempt elapsed {obs['elapsed_seconds']} s, through last job {obs['job_span_seconds']} s{visible}"
             )
         scopes: dict[tuple[str, str, str, str], dict[str, Any]] = {}
         for obs in reports:

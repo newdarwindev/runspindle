@@ -34,8 +34,14 @@ def month_rows(row: dict[str, Any]) -> list[list[Any]]:
         "submission_to_terminal_seconds",
         "job_span_seconds",
         "submission_to_last_job_seconds",
+        "to_first_visible_job_seconds",
+        "visible_active_job_seconds",
+        "without_visible_job_seconds",
+        "summed_visible_job_seconds",
     ):
-        rows.append([metric, cohort, row["status"], row[metric]])
+        # Old attempt artifacts predate the visible-job fields.
+        if metric in row:
+            rows.append([metric, cohort, row["status"], row[metric]])
     for job in row["jobs"]:
         lane = json.dumps([cohort, job["job_key"], job["runner_class"]])
         for metric in ("wait_seconds", "runner_seconds"):
