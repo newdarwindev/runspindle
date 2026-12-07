@@ -71,9 +71,10 @@ minimum and a 2.25 GiB RSS ceiling.
 
 ## Resume conditions
 
-The previously unmet root-space floor is now satisfied; preserve it. The next
-steps are to prepare and commit a separate paired invoice schedule before any
-efficacy call. Keep the original macOS
+The previously unmet root-space floor is now satisfied; preserve it. The
+separate 10-pair/20-arm invoice schedule is prepared and documented in
+[the paired protocol](invoice-linux-paired-protocol.md), but must be committed
+before any efficacy call. Keep the original macOS
 preregistration and results unchanged. Stop if memory admission, no-egress
 verification, runtime identity, tokenizer agreement or any per-arm resource
 guard fails.
