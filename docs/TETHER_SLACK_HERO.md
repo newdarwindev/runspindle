@@ -49,3 +49,11 @@ aggregate blocked and the Core-only, Host-only, and live lanes unrun. Actual
 Slack transport, native capabilities, and cross-component acceptance remain
 open under [H01](https://github.com/newdarwindev/runspindle/issues/8) and
 [issue #45](https://github.com/newdarwindev/runspindle/issues/45).
+
+## Current pinned run: 2026-12-07
+
+The exact Tether pin passed normal and optimized runs with two repeats per
+mode, and both focused tests passed. The [run receipt](h01-tether-slack-run-20261207.json)
+binds the clean main composition, lock, fixture, harness, and all component
+pins. Core-only and Host-only runs, original-thread readback, and live Slack
+acceptance remain unqualified or not run.
