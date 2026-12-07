@@ -1,0 +1,121 @@
+{
+  "schema": "runspindle.product-capture-review.v1",
+  "scope": "Issue #148 links component-owned captures and records unavailable product states separately from approved storyboard references.",
+  "composition_pins": {
+    "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921",
+    "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f"
+  },
+  "generated_reference_review": {
+    "status": "approved_synthetic_reference",
+    "reviewed_composition_commit": "64be21243749cecc4d214b6f372ff42eda0b0c61",
+    "receipt": "visual/coverage.json#independent_storyboard_review",
+    "receipt_sha256": "85bd32e8cf1f0d775bba8de696e40a6132a88cfd344300467b6b23234e3c50ae",
+    "pixel_difference_threshold": 0,
+    "responsive_widths_css_px": [320, 390, 768, 1440],
+    "keyboard_focus_order": "passed_dom_order_and_reverse_traversal_at_each_width",
+    "text_contrast_minimum_ratio": 4.5,
+    "long_identity_at_200_percent_css_zoom": "passed",
+    "scope_limit": "This review approves the generated reference images. It does not approve an implemented application, a live integration, or publication."
+  },
+  "stories": {
+    "h01": {
+      "issue": 8,
+      "candidate_disposition": "revise",
+      "component_capture_status": "partial_component_capture",
+      "component": "tether",
+      "component_revision": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921",
+      "component_evidence": {
+        "url": "https://github.com/newdarwindev/runspindle-tether/blob/1e8d2091c55dfad47fdc64ec2e73fcd946da9921/docs/visual-reference/evidence.json",
+        "sha256": "49beb85df3e68da4e0bde3a9f328d281bed80d7d043d779c25912e45b537465d"
+      },
+      "component_capture_review": "unapproved_local_render_approximation",
+      "captures": {
+        "admitted": {
+          "url": "https://github.com/newdarwindev/runspindle-tether/blob/1e8d2091c55dfad47fdc64ec2e73fcd946da9921/docs/visual-reference/admitted.png",
+          "sha256": "20e712ab8dc82a94762fee3f8daca5e7c45bb2e0e2358660fdacdd77c2f8abf8"
+        },
+        "running": {
+          "url": "https://github.com/newdarwindev/runspindle-tether/blob/1e8d2091c55dfad47fdc64ec2e73fcd946da9921/docs/visual-reference/running.png",
+          "sha256": "7aae2f0ef58a0e0015029f4687a51c8d497f0fbad49f0b5ad2020bf35e67cebb"
+        },
+        "unknown": {
+          "url": "https://github.com/newdarwindev/runspindle-tether/blob/1e8d2091c55dfad47fdc64ec2e73fcd946da9921/docs/visual-reference/unknown.png",
+          "sha256": "6f9234ca4725762d331dff1786f1bd1fe39dd47cbb50f0b91112ff983e1807d9"
+        }
+      },
+      "capture_evidence": "Synthetic Tether renderer output at the composition pin; not an actual Slack capture.",
+      "responsive_widths_css_px": [320, 390, 768, 1440],
+      "keyboard": "automated_traversal_and_space_expansion_passed; manual_spot_check_passed",
+      "screen_reader": "not_run",
+      "actual_slack": "not_run",
+      "revise_reason": "The Tether component capture is available, but the cross-surface application state and actual Slack remain unobserved."
+    },
+    "h06": {
+      "issue": 13,
+      "candidate_disposition": "revise",
+      "component_capture_status": "unavailable",
+      "component": "console",
+      "component_revision": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+      "visual_reference_revision": "a0706bc907beb17fa5b4a6ad11639d45a02bf9be",
+      "component_status_sha256": "c32ad04c74b8dfe9f45a6e0600f0a896ee5e0a6371f66f4502c44b2f9346022a",
+      "component_manifest_sha256": "c84cd81eaf377c85e2dfc2a13a2674061fa4a1bcd86b243d1b3a19089ecc8e81",
+      "capture_evidence": null,
+      "responsive_accessibility": "not_assessed_on_implemented_surface",
+      "revise_reason": "The locked Console revision is a partial projection model; its STATUS.json records desktop integration and rendered accessibility as not implemented/not run. The separate Console visual reference is not a product capture."
+    },
+    "h07": {
+      "issue": 14,
+      "candidate_disposition": "revise",
+      "component_capture_status": "partial_component_capture",
+      "component": "tether",
+      "component_revision": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921",
+      "component_evidence": {
+        "url": "https://github.com/newdarwindev/runspindle-tether/blob/1e8d2091c55dfad47fdc64ec2e73fcd946da9921/docs/visual-reference/evidence.json",
+        "sha256": "49beb85df3e68da4e0bde3a9f328d281bed80d7d043d779c25912e45b537465d"
+      },
+      "component_capture_review": "unapproved_local_render_approximation",
+      "captures": {
+        "unknown": {
+          "url": "https://github.com/newdarwindev/runspindle-tether/blob/1e8d2091c55dfad47fdc64ec2e73fcd946da9921/docs/visual-reference/unknown.png",
+          "sha256": "6f9234ca4725762d331dff1786f1bd1fe39dd47cbb50f0b91112ff983e1807d9"
+        },
+        "delivered": {
+          "url": "https://github.com/newdarwindev/runspindle-tether/blob/1e8d2091c55dfad47fdc64ec2e73fcd946da9921/docs/visual-reference/delivered.png",
+          "sha256": "019d062f3b571363ac31530efe3a07402379d700cdb3fefccc5104b705d22faa"
+        }
+      },
+      "capture_evidence": "Unapproved synthetic Tether renderer candidates at the composition pin; they cover message delivery states only, not Console acceptance or end-to-end delivery.",
+      "responsive_widths_css_px": [320, 390, 768, 1440],
+      "keyboard": "automated_traversal_and_space_expansion_passed; manual_spot_check_passed",
+      "screen_reader": "not_run",
+      "actual_slack": "not_run",
+      "revise_reason": "The component capture does not cover the Console acceptance state or prove the exact cross-surface artifact receipt."
+    },
+    "h08": {
+      "issue": 15,
+      "candidate_disposition": "revise",
+      "component_capture_status": "unavailable",
+      "component": "console",
+      "component_revision": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+      "visual_reference_revision": "a0706bc907beb17fa5b4a6ad11639d45a02bf9be",
+      "component_status_sha256": "c32ad04c74b8dfe9f45a6e0600f0a896ee5e0a6371f66f4502c44b2f9346022a",
+      "component_manifest_sha256": "c84cd81eaf377c85e2dfc2a13a2674061fa4a1bcd86b243d1b3a19089ecc8e81",
+      "capture_evidence": null,
+      "responsive_accessibility": "not_assessed_on_implemented_surface",
+      "revise_reason": "No exact-revision implemented telemetry capture is retained. The reference shows a synthetic projection, not persisted telemetry or service readback."
+    },
+    "h09": {
+      "issue": 16,
+      "candidate_disposition": "revise",
+      "component_capture_status": "unavailable",
+      "component": "console",
+      "component_revision": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+      "visual_reference_revision": "a0706bc907beb17fa5b4a6ad11639d45a02bf9be",
+      "component_status_sha256": "c32ad04c74b8dfe9f45a6e0600f0a896ee5e0a6371f66f4502c44b2f9346022a",
+      "component_manifest_sha256": "c84cd81eaf377c85e2dfc2a13a2674061fa4a1bcd86b243d1b3a19089ecc8e81",
+      "capture_evidence": null,
+      "responsive_accessibility": "not_assessed_on_implemented_surface",
+      "revise_reason": "No exact-revision implemented fleet capture is retained. The reference does not establish a live host observation or native session state."
+    }
+  }
+}
