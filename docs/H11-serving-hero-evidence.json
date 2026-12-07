@@ -46,7 +46,7 @@
   "schema_version": 1,
   "source_archive_sha256": "1b1b7e926f714ee5a6d988a53c83ddd4a394a76cc72ab3046b615f79cc62d122",
   "source_sha256": {
-    "docs/H11_SERVING_HERO.md": "8475b3b2cc9c862baa11958e96416b3f0ba3d085c10c1a3d823a2f1b9fb89e5f",
+    "docs/H11_SERVING_HERO.md": "b46481a89441c0883744f954b4879752316bf8cce4f4bafc1171a885cb851397",
     "scenarios/refinery-serving-recovery-v1.json": "1a246bd6465af355a7d1faf01c6545d0911e3ef7b9473aa19cb2d8b82f28bd86",
     "tests/test_serving_hero.py": "13e7478ba518d8cb7458e601a2040884b6b5bcc2816cfa9c210432d1e2ea3ad7",
     "tools/serving_hero.py": "215a5737876fa5ff77fe878886e8f5d67176ff831ede424ad7726bd878f3e50f"
@@ -58,6 +58,7 @@
   "status": "partial",
   "verification": {
     "diff_check": "passed",
+    "pinned_refinery_evaluation_tests": "34 passed, 52 subtests passed (test_durable, test_qualification_thresholds, test_sample_policy)",
     "scaffold": "passed",
     "serving_hero_normal": "passed (2 repetitions)",
     "serving_hero_optimized": "passed (2 repetitions)",

@@ -19,6 +19,7 @@ Run the lane and test from the repository root:
 ```sh
 python3 -B -m tools.serving_hero
 PYTHONDONTWRITEBYTECODE=1 python3 -B -m pytest -q tests/test_serving_hero.py
+(cd components/refinery && PYTHONDONTWRITEBYTECODE=1 python3 -B -m pytest -q tests/test_durable.py tests/test_qualification_thresholds.py tests/test_sample_policy.py)
 ```
 
 Exact source and outcome hashes are in [the H11 evidence record](H11-serving-hero-evidence.json).
