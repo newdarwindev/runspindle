@@ -486,9 +486,14 @@ def run(lane, platform_prepared, core_prepared, root=ROOT):
         if prepared.get("features") != declared.get("features"):
             raise ValueError("prepared feature binding mismatch")
         allowed = (
-            ("delivery-runtime",)
+            ("delivery-runtime", "verified-authority")
             if lane == "H07"
-            else ("host-runtime", "host-runtime,artifact-store", "delivery-runtime")
+            else (
+                "host-runtime",
+                "host-runtime,artifact-store",
+                "delivery-runtime",
+                "verified-authority",
+            )
         )
         if prepared.get("features") not in allowed:
             raise ValueError("required runtime feature absent")
