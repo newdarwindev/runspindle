@@ -49,3 +49,12 @@ fe5374f4bd24b616e5b6464a78abbfe8ad34c17cce3e2f4527f9f38f227025ff  scenarios/brow
 69909bbba417a334d8638b47b0ab3771f1887c794785020d71d9463b1abb3247  tools/browser_handback_hero.py
 67300ecea7bc16ea8eea6d43ce849728626dfe0e798c5caf025df51ca5fc9223  tests/test_browser_handback_hero.py
 ```
+
+## Current pinned run
+
+The [2026-12-07 execution report](h06-browser-handback-run-20261207.json) binds
+the clean composition main commit `776e9f1051a9982dc5d9a238d14c9e283e9b850d`
+and the pinned Browser component. Normal and optimized Python each passed two
+independent runs and detected the incomplete-closure mutant. This is Browser
+component evidence only; Core ownership, Console viewer closure and joint H06
+acceptance remain open.
