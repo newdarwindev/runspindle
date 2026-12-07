@@ -5,8 +5,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import re
 import signal
+import shutil
 import sqlite3
+import stat
 import subprocess
 import tempfile
 from contextlib import closing
@@ -22,6 +26,10 @@ WORKER = Path(__file__).with_suffix(".rs")
 VERSION = "runspindle.host-session-freshness.v1"
 FILES = ("Cargo.toml", "Cargo.lock", "src/lib.rs", "src/lifecycle.rs", "src/storage.rs")
 MUTATION = "|| observation.sequence <= value.last_sequence"
+BUILD_VOLUME = Path("/srv/builds")
+BUILD_WORKSPACE = BUILD_VOLUME / "cargo"
+BUILD_TARGET_CAP = 2 * 1024**3
+BUILD_MIN_FREE = BUILD_TARGET_CAP + 1024**3
 
 
 class InvariantError(ValueError):
@@ -106,8 +114,45 @@ def stage_source(directory: Path, expected: dict[str, str]) -> dict[str, Any]:
     }
 
 
-def build(source: Path) -> Path:
+def require_build_volume() -> dict[str, Any]:
+    require(BUILD_VOLUME.is_dir() and BUILD_VOLUME.is_mount(), "Cargo volume is not mounted")
+    workspace_info = BUILD_WORKSPACE.stat()
+    require(
+        BUILD_WORKSPACE.is_dir()
+        and not BUILD_WORKSPACE.is_symlink()
+        and workspace_info.st_uid == os.geteuid()
+        and stat.S_IMODE(workspace_info.st_mode) & 0o077 == 0
+        and workspace_info.st_dev == BUILD_VOLUME.stat().st_dev,
+        "private Cargo workspace on the build volume is required",
+    )
+    mount_uuid = subprocess.check_output(
+        ["findmnt", "--noheadings", "--output", "UUID", "--target", str(BUILD_VOLUME)],
+        text=True,
+        timeout=10,
+    ).strip()
+    mount_target = subprocess.check_output(
+        ["findmnt", "--noheadings", "--output", "TARGET", "--target", str(BUILD_VOLUME)],
+        text=True,
+        timeout=10,
+    ).strip()
+    free = shutil.disk_usage(BUILD_VOLUME).free
+    require(mount_target == str(BUILD_VOLUME), "Cargo volume mount target changed")
+    require(re.fullmatch(r"[0-9a-fA-F-]{36}", mount_uuid) is not None, "Cargo volume UUID unavailable")
+    require(free >= BUILD_MIN_FREE, "Cargo volume lacks the reserved build budget")
+    return {
+        "mountpoint": str(BUILD_VOLUME),
+        "mount_type": "UUID-mounted",
+        "temporary_target_budget_bytes": BUILD_TARGET_CAP,
+        "cleanup": "removed with enclosing temporary directory",
+    }
+
+
+def build(source: Path, target: Path) -> Path:
     # Resolve only the staged Cargo.lock using an already prepared registry.
+    require(target.resolve().is_relative_to(BUILD_VOLUME.resolve()), "Cargo target is outside /srv/builds")
+    target.mkdir(mode=0o700, parents=True, exist_ok=True)
+    environment = os.environ.copy()
+    environment["CARGO_TARGET_DIR"] = str(target)
     result = subprocess.run(
         [
             "cargo",
@@ -122,6 +167,7 @@ def build(source: Path) -> Path:
         text=True,
         capture_output=True,
         timeout=180,
+        env=environment,
     )
     require(result.returncode == 0, f"offline Host build failed:\n{result.stderr}")
     executables = [
@@ -133,6 +179,8 @@ def build(source: Path) -> Path:
     ]
     require(len(executables) == 1, "offline Host build emitted no unique executable")
     require(executables[0].is_file(), "offline Host executable is missing")
+    target_size = sum(path.stat().st_size for path in target.rglob("*") if path.is_file())
+    require(target_size <= BUILD_TARGET_CAP, "Cargo target exceeded its temporary budget")
     return executables[0]
 
 
@@ -312,11 +360,15 @@ def run(*, check_mutation: bool) -> dict[str, Any]:
     fixture_bytes = FIXTURE.read_bytes()
     manifest = json.loads(fixture_bytes)
     require(manifest["version"] == VERSION, "unsupported Host scenario fixture")
-    with tempfile.TemporaryDirectory(prefix="runspindle-h09-host-") as temporary:
+    volume = require_build_volume()
+    with tempfile.TemporaryDirectory(
+        prefix="runspindle-h09-host-", dir=BUILD_WORKSPACE
+    ) as temporary:
         directory = Path(temporary).resolve()
         source = directory / "source"
         evidence = stage_source(source, manifest["components"])
-        executable = build(source)
+        target = directory / "cargo-target"
+        executable = build(source, target)
         first = run_matrix(executable, directory / "first", manifest)
         second = run_matrix(executable, directory / "second", manifest)
         require(first == second, "normalized Host observations differ")
@@ -327,7 +379,7 @@ def run(*, check_mutation: bool) -> dict[str, Any]:
             require(original.count(MUTATION) == 1, "sequence mutation target changed")
             lifecycle.write_text(original.replace(MUTATION, "", 1))
             try:
-                run_matrix(build(source), directory / "mutation", manifest)
+                run_matrix(build(source, target), directory / "mutation", manifest)
             except InvariantError as error:
                 require(
                     str(error) == "reordered-sequence: durable state mismatch",
@@ -349,6 +401,7 @@ def run(*, check_mutation: bool) -> dict[str, Any]:
         "observations": first,
         "repeat_runs": 2,
         "mutation": mutation,
+        "cargo_volume": volume,
         "real_component": "host",
         "sibling_components": "synthetic",
         "lane": "passed",

@@ -55,6 +55,14 @@ observations, toolchain versions, and normalized outcomes. Build and worker
 processes have deadlines. Temporary staged code, binaries, databases, and
 ledgers are removed when the command exits normally or raises an error.
 
+Build storage is a required preflight: the UUID-mounted `/srv/builds` volume must
+have at least 3 GiB free. Staged source and Cargo output use a private temporary
+directory beneath `/srv/builds/cargo`; the Cargo target is capped at 2 GiB and
+removed on exit. Run with the PATH Cargo launcher and a verified dependency cache
+on the build volume. Automated runners must provide the same mount before
+compilation. The estimated temporary allocation is at most 2 GiB, owned by the
+H09 harness process, reviewed 2026-12-07, and not retained.
+
 The H09 system aggregate remains blocked. This lane covers the pinned Host
 library with a scripted native peer. An authenticated native transport,
 physical host and desktop capture, and isolated cross-component integration
