@@ -182,14 +182,18 @@ inputs. The paper's section titles are headings. Each deck slide has a heading;
 tables expose column and row headers, and the cost equation has a prose
 description that states the zero-accepted-outcome case. Link labels are retained.
 The [build receipt](accessibility/receipt.json) records each output hash and
-marks the screen-reader review as not run.
+records build facts separately from assistive-technology review. A limited
+manual Orca pass on the exact HTML hashes is recorded in the
+[screen-reader review record](accessibility/screen-reader-review-20261208.json).
+It confirms the sampled heading order and named-table/header announcements;
+the record lists the unreviewed tables and content.
 
 These are source-linked reading-copy candidates, not an approval of the PDFs or
 publication. TeX4ht output was post-processed because its raw Beamer frame titles
-were spans and its table cells were all data cells. The copy still requires an
-actual Orca navigation and speech review for the paper, argument deck and fleet
-deck; the independent reviewer disposition remains **revise** until that review
-is recorded.
+were spans and its table cells were all data cells. The copies still need
+exhaustive table and content review, plus an independent assistive-technology
+review. The independent reviewer disposition remains **revise**; this manual
+pass does not change the owner's baseline or publication decisions.
 
 Rebuild from the repository root with TeX Live TeX4ht (`htlatex`) and `dvisvgm`:
 
