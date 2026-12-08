@@ -57,3 +57,9 @@ mode, and both focused tests passed. The [run receipt](h01-tether-slack-run-2026
 binds the clean main composition, lock, fixture, harness, and all component
 pins. Core-only and Host-only runs, original-thread readback, and live Slack
 acceptance remain unqualified or not run.
+
+The [2026-12-08 replay](h01-tether-slack-run-20261208.json) again passed the
+normal and optimized Tether-only lanes with two repeats per mode, detected the
+blind-resend mutation, and passed both focused tests. Core-only and Host-only
+lanes, actual original-thread readback, and live Slack acceptance remain
+unqualified or not run.
