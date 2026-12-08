@@ -43,6 +43,16 @@ normal and optimized Python. Static quality, scaffold and library pin alignment
 passed. Physical overlap prevention, authenticated issuer and real viewer
 closure still require separate evidence.
 
+## Current-main Browser pin: 2026-12-08
+
+At Browser `7434d5a0422bb169ea5be17b45657679a82e4791`, the normal and optimized
+H06 runs passed with matching observations. Each detected the incomplete-closure
+mutation; three focused tests passed. The receipt is in
+[the current-pin report](h06-browser-handback-current-pins-20261208.json).
+Console viewer closure, Core ownership, physical overlap prevention, authenticated
+issuer and real desktop input remain unqualified; system acceptance remains
+blocked.
+
 ```text
 c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0  composition.lock.json
 fe5374f4bd24b616e5b6464a78abbfe8ad34c17cce3e2f4527f9f38f227025ff  scenarios/browser-handback-v1.json
