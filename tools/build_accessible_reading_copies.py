@@ -119,19 +119,35 @@ def text_content(node: ET.Element) -> str:
     return " ".join("".join(node.itertext()).split())
 
 
+def accessible_content(node: ET.Element) -> bool:
+    if text_content(node):
+        return True
+    return any(
+        image.get("alt", "").strip()
+        for image in node.iter(tag("img"))
+    )
+
+
 def children_named(node: ET.Element, name: str) -> list[ET.Element]:
     return list(node.iter(tag(name)))
 
 
 def table_semantics(table: ET.Element, label: str) -> int:
-    rows = children_named(table, "tr")
+    rows = [node for node in list(table) if node.tag == tag("tr")]
     nonempty = [
         row
         for row in rows
-        if any(text_content(cell) for cell in list(row) if cell.tag in (tag("td"), tag("th")))
+        if any(
+            accessible_content(cell)
+            for cell in list(row)
+            if cell.tag in (tag("td"), tag("th"))
+        )
     ]
     if not nonempty:
         return 0
+    for row in rows:
+        if row not in nonempty:
+            table.remove(row)
     header = nonempty[0]
     header_cells = [cell for cell in list(header) if cell.tag in (tag("td"), tag("th"))]
     for cell in header_cells:
@@ -190,6 +206,15 @@ def verify_document(root: ET.Element, output: Path) -> None:
             raise ValueError("every table needs an accessible name and header cells")
         if any(node.get("scope") not in ("col", "row") for node in table.iter(tag("th"))):
             raise ValueError("every table header needs an explicit row or column scope")
+        if any(
+            not any(
+                accessible_content(cell)
+                for cell in list(row)
+                if cell.tag in (tag("td"), tag("th"))
+            )
+            for row in (node for node in list(table) if node.tag == tag("tr"))
+        ):
+            raise ValueError("table contains an empty layout row")
     for image in root.iter(tag("img")):
         if not image.get("alt"):
             raise ValueError("non-decorative image lacks alternative text")

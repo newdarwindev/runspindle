@@ -1,0 +1,54 @@
+from __future__ import annotations
+
+import unittest
+from xml.etree import ElementTree as ET
+
+from tools import build_accessible_reading_copies as builder
+
+
+class AccessibleReadingCopiesTests(unittest.TestCase):
+    def test_table_semantics_removes_layout_rows_and_keeps_data_rows(self) -> None:
+        table = ET.Element(builder.tag("table"))
+        ET.SubElement(table, builder.tag("tr"))
+        header = ET.SubElement(table, builder.tag("tr"))
+        ET.SubElement(header, builder.tag("td")).text = "Category"
+        ET.SubElement(header, builder.tag("td")).text = "Meaning"
+        spacer = ET.SubElement(table, builder.tag("tr"), {"class": "hline"})
+        ET.SubElement(ET.SubElement(spacer, builder.tag("td")), builder.tag("hr"))
+        data = ET.SubElement(table, builder.tag("tr"))
+        ET.SubElement(data, builder.tag("td")).text = "Task"
+        ET.SubElement(data, builder.tag("td")).text = "Authorized work"
+
+        header_count = builder.table_semantics(table, "Example table")
+
+        self.assertEqual(header_count, 2)
+        rows = [node for node in list(table) if node.tag == builder.tag("tr")]
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(builder.text_content(rows[0]), "CategoryMeaning")
+        self.assertEqual(rows[0][0].tag, builder.tag("th"))
+        self.assertEqual(rows[0][1].get("scope"), "col")
+        self.assertEqual(rows[1][0].get("scope"), "row")
+        self.assertEqual(table.get("aria-label"), "Example table")
+
+    def test_alt_text_keeps_nontext_image_rows(self) -> None:
+        row = ET.Element(builder.tag("tr"))
+        cell = ET.SubElement(row, builder.tag("td"))
+        ET.SubElement(cell, builder.tag("img"), {"alt": "Diagram summary"})
+
+        self.assertTrue(builder.accessible_content(cell))
+
+    def test_verify_document_rejects_empty_layout_rows(self) -> None:
+        root = ET.Element(builder.tag("html"))
+        body = ET.SubElement(root, builder.tag("body"))
+        ET.SubElement(body, builder.tag("h1")).text = "Title"
+        table = ET.SubElement(body, builder.tag("table"), {"aria-label": "Table"})
+        row = ET.SubElement(table, builder.tag("tr"))
+        ET.SubElement(row, builder.tag("th"), {"scope": "col"}).text = "Value"
+        ET.SubElement(table, builder.tag("tr"))
+
+        with self.assertRaisesRegex(ValueError, "empty layout row"):
+            builder.verify_document(root, builder.OUTPUT / "paper/index.html")
+
+
+if __name__ == "__main__":
+    unittest.main()
