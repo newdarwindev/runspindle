@@ -37,12 +37,34 @@ class StoryboardCoverageTests(unittest.TestCase):
         pins = {row["component"]: row["commit"] for row in lock["components"]}
         self.assertEqual(review["composition_pins"]["tether"], pins["tether"])
         self.assertEqual(review["composition_pins"]["console"], pins["console"])
+        self.assertEqual(
+            review["component_capture_pins"]["console"],
+            "e4479e9d6403ad30326987db2ceaf61c5550500d",
+        )
         self.assertEqual(review["generated_reference_review"]["status"], "approved_synthetic_reference")
         self.assertEqual(set(review["stories"]), {"h01", "h06", "h07", "h08", "h09"})
+        capture_root = ROOT / "visual/product-captures/console-e4479e9"
+        capture_receipt = capture_root / "evidence.json"
+        capture_evidence = json.loads(capture_receipt.read_text())
+        self.assertEqual(
+            hashlib.sha256(capture_receipt.read_bytes()).hexdigest(),
+            "ab88cf634d0f9af1e49ef31b2df109bc698b6c3e83fae44a70b194ea02fc034f",
+        )
+        self.assertEqual(
+            capture_evidence["source_revision"],
+            review["component_capture_pins"]["console"],
+        )
         for story in review["stories"].values():
             with self.subTest(issue=story["issue"]):
                 self.assertEqual(story["candidate_disposition"], "revise")
-                self.assertIn(story["component_capture_status"], {"partial_component_capture", "unavailable"})
+                self.assertIn(
+                    story["component_capture_status"],
+                    {
+                        "partial_component_capture",
+                        "partial_synthetic_component_capture",
+                        "unavailable",
+                    },
+                )
                 if story["component_capture_status"] == "partial_component_capture":
                     self.assertEqual(story["component_revision"], pins[story["component"]])
                     self.assertEqual(
@@ -54,6 +76,28 @@ class StoryboardCoverageTests(unittest.TestCase):
                     for capture in story["captures"].values():
                         self.assertEqual(len(capture["sha256"]), 64)
                         self.assertIn(story["component_revision"], capture["url"])
+                elif story["component_capture_status"] == "partial_synthetic_component_capture":
+                    self.assertEqual(story["component_revision"], pins[story["component"]])
+                    self.assertEqual(
+                        story["component_capture_revision"],
+                        review["component_capture_pins"][story["component"]],
+                    )
+                    self.assertEqual(
+                        story["component_evidence"]["sha256"],
+                        hashlib.sha256(capture_receipt.read_bytes()).hexdigest(),
+                    )
+                    self.assertIn("synthetic_read_only", story["component_capture_review"])
+                    self.assertIn("screen_reader", story["responsive_accessibility"])
+                    self.assertEqual(
+                        story["responsive_accessibility"]["screen_reader"], "not_run"
+                    )
+                    for image in story["captures"].values():
+                        path = ROOT / image["file"]
+                        self.assertTrue(path.is_file())
+                        self.assertEqual(
+                            hashlib.sha256(path.read_bytes()).hexdigest(),
+                            image["sha256"],
+                        )
                 else:
                     self.assertIsNone(story["capture_evidence"])
                     self.assertEqual(len(story["component_status_sha256"]), 64)
