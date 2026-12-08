@@ -29,9 +29,11 @@ SOURCES = {
         "effect_schema",
         "effects",
         "guarded_effects",
+        "guarded_peer",
+        "telemetry",
     )
 }
-CLOSE_GUARD = "or observed.previous_inputs_closed is not True):"
+CLOSE_GUARD = "or observed.previous_inputs_closed is not True"
 
 
 def require(value: object, reason: str) -> None:
@@ -325,7 +327,8 @@ def invoke(source: Path, data: Path, mode: str, expected_exit: int = 0) -> str:
     )
     require(not (data / "forbidden").exists(), "external call attempted")
     require(
-        result.returncode == expected_exit, "unexpected worker termination: " + mode
+        result.returncode == expected_exit and not result.stderr,
+        f"unexpected worker termination: {mode}; exit={result.returncode}; stderr={result.stderr}",
     )
     return result.stdout.strip()
 
@@ -409,7 +412,7 @@ def run() -> dict[str, object]:
         mutant_path = source / LEASE_SOURCE
         code = mutant_path.read_text()
         require(code.count(CLOSE_GUARD) == 1, "closure mutation anchor changed")
-        mutant_path.write_text(code.replace(CLOSE_GUARD, "or False):"))
+        mutant_path.write_text(code.replace(CLOSE_GUARD, "or False"))
         try:
             run_once(source, root / "mutation")
         except ValueError as error:
@@ -449,8 +452,13 @@ def main() -> int:
         return 2
     try:
         print(json.dumps(run(), sort_keys=True))
-    except (OSError, ValueError, subprocess.SubprocessError):
-        print('{"scenario":"H06","status":"failed","system_acceptance":"blocked"}')
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        print(json.dumps({
+            "scenario": "H06",
+            "status": "failed",
+            "reason": str(error),
+            "system_acceptance": "blocked",
+        }, sort_keys=True))
         return 2
     return 0
 

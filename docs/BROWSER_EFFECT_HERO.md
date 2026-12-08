@@ -69,3 +69,16 @@ Normal and optimized runs emitted identical receipts on composition base
 This is the Browser component lane for composition issues #12 and #45. Core and
 Host recovery, native browser fencing, actual site/vault adapters, and
 full-system and live acceptance remain open.
+
+## Current-main Browser pin: 2026-12-08
+
+The current-main Browser pin `7434d5a0422bb169ea5be17b45657679a82e4791`
+passed the normal and optimized H05 runs with two repeats each. The runner now
+stages the exact additional `telemetry.py` and `guarded_peer.py` imports used by
+that pin, and all three mutations (duplicate submit, stale observation, and
+readback digest) were detected. Two focused tests passed. The exact receipts
+are in [the current-pin report](H05-browser-effect-current-pins-20261208.json).
+
+This remains a Browser-only component result with synthetic site, authority,
+and clock. Core/Host recovery, native browser fencing, real site/vault adapters,
+and full-system and live acceptance remain open.

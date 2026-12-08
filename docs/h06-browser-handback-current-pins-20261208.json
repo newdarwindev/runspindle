@@ -1,0 +1,108 @@
+{
+  "captured_at_utc": "2026-12-08T08:16:51.301520+00:00",
+  "commands": [
+    "python3 -B tools/browser_handback_hero.py",
+    "python3 -O -B tools/browser_handback_hero.py"
+  ],
+  "normal": {
+    "component_pins": {
+      "browser": "7434d5a0422bb169ea5be17b45657679a82e4791",
+      "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+      "core": "8fd353625fb7724ae0aadd4b6ff16a36b4b3c898",
+      "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+      "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
+      "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b",
+      "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
+    },
+    "composition_commit": "4b6dc2e61e7c1dee87b68fee6c70f0c88fefb902",
+    "evidence_class": "real_browser_only",
+    "incomplete_closure_mutation": "detected",
+    "manifest_sha256": "9001af1360b2d4a8b4b64a945ae714f3544969d203e0852f4dc44e07b8fb696b",
+    "not_run": [
+      "Console viewer",
+      "Core ownership",
+      "PinchTab and KasmVNC"
+    ],
+    "observed": {
+      "calls": [
+        "fence:initialize",
+        "fence:takeover",
+        "input:human-input",
+        "fence:handback",
+        "inspect:incomplete",
+        "inspect:wrong-target",
+        "inspect:stale",
+        "inspect:fresh",
+        "input:agent-resumed"
+      ],
+      "failed_closed_on_crash": true,
+      "final_epoch": 3
+    },
+    "python": "3.14.8",
+    "real": [
+      "Browser control lease",
+      "Browser input journal",
+      "SQLite"
+    ],
+    "repeat_runs": 2,
+    "scenario": "H06",
+    "status": "passed",
+    "synthetic": [
+      "actor and release authority",
+      "viewer fence and readback",
+      "site input"
+    ],
+    "system_acceptance": "blocked"
+  },
+  "normal_and_optimized_equal": true,
+  "optimized": {
+    "component_pins": {
+      "browser": "7434d5a0422bb169ea5be17b45657679a82e4791",
+      "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+      "core": "8fd353625fb7724ae0aadd4b6ff16a36b4b3c898",
+      "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+      "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
+      "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b",
+      "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
+    },
+    "composition_commit": "4b6dc2e61e7c1dee87b68fee6c70f0c88fefb902",
+    "evidence_class": "real_browser_only",
+    "incomplete_closure_mutation": "detected",
+    "manifest_sha256": "9001af1360b2d4a8b4b64a945ae714f3544969d203e0852f4dc44e07b8fb696b",
+    "not_run": [
+      "Console viewer",
+      "Core ownership",
+      "PinchTab and KasmVNC"
+    ],
+    "observed": {
+      "calls": [
+        "fence:initialize",
+        "fence:takeover",
+        "input:human-input",
+        "fence:handback",
+        "inspect:incomplete",
+        "inspect:wrong-target",
+        "inspect:stale",
+        "inspect:fresh",
+        "input:agent-resumed"
+      ],
+      "failed_closed_on_crash": true,
+      "final_epoch": 3
+    },
+    "python": "3.14.8",
+    "real": [
+      "Browser control lease",
+      "Browser input journal",
+      "SQLite"
+    ],
+    "repeat_runs": 2,
+    "scenario": "H06",
+    "status": "passed",
+    "synthetic": [
+      "actor and release authority",
+      "viewer fence and readback",
+      "site input"
+    ],
+    "system_acceptance": "blocked"
+  }
+}

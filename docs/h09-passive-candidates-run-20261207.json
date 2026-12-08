@@ -1,0 +1,3975 @@
+{
+  "captured_at_utc": "2026-12-07T19:56:51.075488+00:00",
+  "invocations": [
+    "python3 -B",
+    "python3 -O -B"
+  ],
+  "normal_and_optimized_observations_equal": true,
+  "runs": [
+    {
+      "candidate_lane": "passed",
+      "candidates": {
+        "browser": {
+          "commit": "e898b73d57e0ff09c5cfad3437885f40827028dd",
+          "source_archive_sha256": "b074f1844578d6dc8bb9ecde92d8c44f8ae03c5c1bdbcf7f79b43a95e862d1b3"
+        },
+        "core": {
+          "cargo_lock_sha256": "216df163e47e5f8756267a2b62a162bcc3897f6a54aee0ddfc2eb971fcac70c6",
+          "commit": "b883d8aa81e173119ab508ced2e95db3eb333a19",
+          "source_archive_sha256": "5447104cebc39af9a168ba7d91b8095fb8f465e2d27f5686085f7e209de4dec1"
+        }
+      },
+      "clock": 100,
+      "composition": "a97471988953512251edca0def8b518891839c3b",
+      "composition_lock_sha256": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+      "composition_pins": {
+        "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+        "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+        "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+        "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
+        "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b",
+        "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
+      },
+      "fixture_sha256": "26cca98378aae4115bd1474bc549d10f43f54df6c52f137831819601072abfb3",
+      "harness_sha256": {
+        "h09_passive_browser_worker.py": "4b6d24c4b4673fb6eaf1ecebe2efbf4bf1d7d70a69ff6181225288f1384ec3a2",
+        "h09_passive_candidates.py": "a51e8213b6c78a3d6a52e124dfb09eb6cfa2249be5b6a8f2d7ae0af8c6cbcaba",
+        "h09_passive_core_worker.rs": "a4b1a31ab5aa38a323843fc00e38ad7785fd54d35542b13b1d1fc33bbd49a41b"
+      },
+      "mutation": "wrong_account_detected",
+      "observations": [
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "checked_at": 100.0,
+              "observed_at": 99.0,
+              "scope_sha256": "246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+              "selection_sha256": "e746d330580fdb3947b34e94c425dacc5ec08598fe3a60bfd4cd7bbad672a5ba"
+            }
+          },
+          "case": "pending-a",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 0,
+              "holder": null,
+              "phase": "pending"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-a",
+                "operation": "open-task-a",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 1,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 0,
+              "holder": null,
+              "phase": "pending"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-a",
+                "operation": "open-task-a",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 1,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 0,
+              "holder": null,
+              "phase": "pending"
+            },
+            "physical_observed_at": 99.0,
+            "view": "observed"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 0,
+              "holder": null,
+              "phase": "pending"
+            },
+            "physical_observed_at": 99.0,
+            "view": "observed"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "checked_at": 100.0,
+              "observed_at": 99.0,
+              "scope_sha256": "246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+              "selection_sha256": "b314d006827e181989e571940006bc8ed7a06618db1ce62c470197224727377d"
+            }
+          },
+          "case": "pending-b",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 0,
+              "holder": null,
+              "phase": "pending"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 0,
+              "holder": null,
+              "phase": "pending"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 0,
+              "holder": null,
+              "phase": "pending"
+            },
+            "physical_observed_at": 99.0,
+            "view": "observed"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 0,
+              "holder": null,
+              "phase": "pending"
+            },
+            "physical_observed_at": 99.0,
+            "view": "observed"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "checked_at": 100.0,
+              "observed_at": 99.0,
+              "scope_sha256": "246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+              "selection_sha256": "b314d006827e181989e571940006bc8ed7a06618db1ce62c470197224727377d"
+            }
+          },
+          "case": "switched-b",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 99.0,
+            "view": "observed"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 99.0,
+            "view": "observed"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "checked_at": 100.0,
+              "observed_at": 99.0,
+              "scope_sha256": "246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+              "selection_sha256": "b314d006827e181989e571940006bc8ed7a06618db1ce62c470197224727377d"
+            }
+          },
+          "case": "duplicate-b",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 99.0,
+            "view": "observed"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 99.0,
+            "view": "observed"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "checked_at": 100.0,
+              "observed_at": 99.0,
+              "scope_sha256": "246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+              "selection_sha256": "b314d006827e181989e571940006bc8ed7a06618db1ce62c470197224727377d"
+            }
+          },
+          "case": "late-pending-b",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 0,
+              "holder": null,
+              "phase": "pending"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 99.0,
+            "view": "observed"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "view": "discarded"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "checked_at": 100.0,
+              "observed_at": 99.0,
+              "scope_sha256": "246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+              "selection_sha256": "e746d330580fdb3947b34e94c425dacc5ec08598fe3a60bfd4cd7bbad672a5ba"
+            }
+          },
+          "case": "late-a-for-b",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-a",
+                "operation": "open-task-a",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 1,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-a",
+                "operation": "open-task-a",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 1,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 99.0,
+            "view": "observed"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "view": "discarded"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "checked_at": 100.0,
+              "observed_at": 99.0,
+              "scope_sha256": "246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+              "selection_sha256": "b314d006827e181989e571940006bc8ed7a06618db1ce62c470197224727377d"
+            }
+          },
+          "case": "stale-grant",
+          "core": {
+            "status": "denied"
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "status": "denied"
+          },
+          "retained_view": {
+            "view": "unknown"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "view": "unknown"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "status": "denied"
+            }
+          },
+          "case": "missing-time",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "view": "retained_only"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "view": "retained_only"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "status": "denied"
+            }
+          },
+          "case": "stale-time",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "view": "retained_only"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "view": "retained_only"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "status": "denied"
+            }
+          },
+          "case": "future-time",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "view": "retained_only"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "view": "retained_only"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "status": "denied"
+            }
+          },
+          "case": "other-account",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "view": "retained_only"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "view": "retained_only"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "status": "denied"
+            }
+          },
+          "case": "expired-passive",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "view": "retained_only"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "view": "retained_only"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "checked_at": 100.0,
+              "observed_at": 100.0,
+              "scope_sha256": "246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+              "selection_sha256": "b314d006827e181989e571940006bc8ed7a06618db1ce62c470197224727377d"
+            }
+          },
+          "case": "recovered-b",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 100.0,
+            "view": "observed"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 100.0,
+            "view": "observed"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "checked_at": 100.0,
+              "observed_at": 99.0,
+              "scope_sha256": "246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+              "selection_sha256": "b314d006827e181989e571940006bc8ed7a06618db1ce62c470197224727377d"
+            }
+          },
+          "case": "older-b",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 100.0,
+            "view": "observed"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "view": "discarded"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "checked_at": 100.0,
+              "observed_at": 100.0,
+              "scope_sha256": "246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+              "selection_sha256": "b314d006827e181989e571940006bc8ed7a06618db1ce62c470197224727377d"
+            }
+          },
+          "case": "replayed-recovery",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 100.0,
+            "view": "observed"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 100.0,
+            "view": "observed"
+          }
+        }
+      ],
+      "repeat_runs": 2,
+      "system_aggregate": "blocked",
+      "toolchain": {
+        "python": "3.14.8",
+        "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+        "sqlite": "3.53.4"
+      },
+      "version": "runspindle.h09-passive-candidates.v1"
+    },
+    {
+      "candidate_lane": "passed",
+      "candidates": {
+        "browser": {
+          "commit": "e898b73d57e0ff09c5cfad3437885f40827028dd",
+          "source_archive_sha256": "b074f1844578d6dc8bb9ecde92d8c44f8ae03c5c1bdbcf7f79b43a95e862d1b3"
+        },
+        "core": {
+          "cargo_lock_sha256": "216df163e47e5f8756267a2b62a162bcc3897f6a54aee0ddfc2eb971fcac70c6",
+          "commit": "b883d8aa81e173119ab508ced2e95db3eb333a19",
+          "source_archive_sha256": "5447104cebc39af9a168ba7d91b8095fb8f465e2d27f5686085f7e209de4dec1"
+        }
+      },
+      "clock": 100,
+      "composition": "a97471988953512251edca0def8b518891839c3b",
+      "composition_lock_sha256": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+      "composition_pins": {
+        "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+        "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+        "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+        "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
+        "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b",
+        "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
+      },
+      "fixture_sha256": "26cca98378aae4115bd1474bc549d10f43f54df6c52f137831819601072abfb3",
+      "harness_sha256": {
+        "h09_passive_browser_worker.py": "4b6d24c4b4673fb6eaf1ecebe2efbf4bf1d7d70a69ff6181225288f1384ec3a2",
+        "h09_passive_candidates.py": "a51e8213b6c78a3d6a52e124dfb09eb6cfa2249be5b6a8f2d7ae0af8c6cbcaba",
+        "h09_passive_core_worker.rs": "a4b1a31ab5aa38a323843fc00e38ad7785fd54d35542b13b1d1fc33bbd49a41b"
+      },
+      "mutation": "wrong_account_detected",
+      "observations": [
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "checked_at": 100.0,
+              "observed_at": 99.0,
+              "scope_sha256": "246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+              "selection_sha256": "e746d330580fdb3947b34e94c425dacc5ec08598fe3a60bfd4cd7bbad672a5ba"
+            }
+          },
+          "case": "pending-a",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 0,
+              "holder": null,
+              "phase": "pending"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-a",
+                "operation": "open-task-a",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 1,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 0,
+              "holder": null,
+              "phase": "pending"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-a",
+                "operation": "open-task-a",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 1,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 0,
+              "holder": null,
+              "phase": "pending"
+            },
+            "physical_observed_at": 99.0,
+            "view": "observed"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 0,
+              "holder": null,
+              "phase": "pending"
+            },
+            "physical_observed_at": 99.0,
+            "view": "observed"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "checked_at": 100.0,
+              "observed_at": 99.0,
+              "scope_sha256": "246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+              "selection_sha256": "b314d006827e181989e571940006bc8ed7a06618db1ce62c470197224727377d"
+            }
+          },
+          "case": "pending-b",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 0,
+              "holder": null,
+              "phase": "pending"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 0,
+              "holder": null,
+              "phase": "pending"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 0,
+              "holder": null,
+              "phase": "pending"
+            },
+            "physical_observed_at": 99.0,
+            "view": "observed"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 0,
+              "holder": null,
+              "phase": "pending"
+            },
+            "physical_observed_at": 99.0,
+            "view": "observed"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "checked_at": 100.0,
+              "observed_at": 99.0,
+              "scope_sha256": "246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+              "selection_sha256": "b314d006827e181989e571940006bc8ed7a06618db1ce62c470197224727377d"
+            }
+          },
+          "case": "switched-b",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 99.0,
+            "view": "observed"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 99.0,
+            "view": "observed"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "checked_at": 100.0,
+              "observed_at": 99.0,
+              "scope_sha256": "246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+              "selection_sha256": "b314d006827e181989e571940006bc8ed7a06618db1ce62c470197224727377d"
+            }
+          },
+          "case": "duplicate-b",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 99.0,
+            "view": "observed"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 99.0,
+            "view": "observed"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "checked_at": 100.0,
+              "observed_at": 99.0,
+              "scope_sha256": "246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+              "selection_sha256": "b314d006827e181989e571940006bc8ed7a06618db1ce62c470197224727377d"
+            }
+          },
+          "case": "late-pending-b",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 0,
+              "holder": null,
+              "phase": "pending"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 99.0,
+            "view": "observed"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "view": "discarded"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "checked_at": 100.0,
+              "observed_at": 99.0,
+              "scope_sha256": "246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+              "selection_sha256": "e746d330580fdb3947b34e94c425dacc5ec08598fe3a60bfd4cd7bbad672a5ba"
+            }
+          },
+          "case": "late-a-for-b",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-a",
+                "operation": "open-task-a",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 1,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-a",
+                "operation": "open-task-a",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 1,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 99.0,
+            "view": "observed"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "view": "discarded"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "checked_at": 100.0,
+              "observed_at": 99.0,
+              "scope_sha256": "246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+              "selection_sha256": "b314d006827e181989e571940006bc8ed7a06618db1ce62c470197224727377d"
+            }
+          },
+          "case": "stale-grant",
+          "core": {
+            "status": "denied"
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "status": "denied"
+          },
+          "retained_view": {
+            "view": "unknown"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "view": "unknown"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "status": "denied"
+            }
+          },
+          "case": "missing-time",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "view": "retained_only"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "view": "retained_only"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "status": "denied"
+            }
+          },
+          "case": "stale-time",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "view": "retained_only"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "view": "retained_only"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "status": "denied"
+            }
+          },
+          "case": "future-time",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "view": "retained_only"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "view": "retained_only"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "status": "denied"
+            }
+          },
+          "case": "other-account",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "view": "retained_only"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "view": "retained_only"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "status": "denied"
+            }
+          },
+          "case": "expired-passive",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "view": "retained_only"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "view": "retained_only"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "checked_at": 100.0,
+              "observed_at": 100.0,
+              "scope_sha256": "246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+              "selection_sha256": "b314d006827e181989e571940006bc8ed7a06618db1ce62c470197224727377d"
+            }
+          },
+          "case": "recovered-b",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 100.0,
+            "view": "observed"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 100.0,
+            "view": "observed"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "checked_at": 100.0,
+              "observed_at": 99.0,
+              "scope_sha256": "246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+              "selection_sha256": "b314d006827e181989e571940006bc8ed7a06618db1ce62c470197224727377d"
+            }
+          },
+          "case": "older-b",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 100.0,
+            "view": "observed"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "view": "discarded"
+          }
+        },
+        {
+          "browser": {
+            "calls": [
+              "acquire",
+              "admit",
+              "current",
+              "observe",
+              "current",
+              "close"
+            ],
+            "forbidden": [],
+            "result": {
+              "checked_at": 100.0,
+              "observed_at": 100.0,
+              "scope_sha256": "246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+              "selection_sha256": "b314d006827e181989e571940006bc8ed7a06618db1ce62c470197224727377d"
+            }
+          },
+          "case": "replayed-recovery",
+          "core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "durable_changes": 0,
+          "native_setup_calls": [
+            {
+              "action": "dispatch",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            },
+            {
+              "action": "reconcile",
+              "target": {
+                "binding": {
+                  "account": "fixture-account",
+                  "browser": "fixture-browser",
+                  "epoch": 1,
+                  "intent": "browser-control:246a847d16820fed6818fe24799bf4862e1606082ef2a70920440391445dc9a2",
+                  "operation": "fixture-initialize",
+                  "origin": "https://example.invalid",
+                  "principal": "fixture-viewer",
+                  "revision": 1,
+                  "tab": "fixture-tab"
+                },
+                "frame": "fixture-frame",
+                "frame_origin": "https://frame.invalid",
+                "native_session": "fixture-session"
+              }
+            }
+          ],
+          "projected_core": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "selection": {
+              "binding": {
+                "account": "fixture-account",
+                "browser": "fixture-browser",
+                "epoch": 1,
+                "intent": "task-b",
+                "operation": "open-task-b",
+                "origin": "https://example.invalid",
+                "principal": "fixture-viewer",
+                "revision": 2,
+                "tab": "fixture-tab"
+              },
+              "frame": "fixture-frame",
+              "frame_origin": "https://frame.invalid",
+              "native_session": "fixture-session"
+            }
+          },
+          "retained_view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 100.0,
+            "view": "observed"
+          },
+          "schema_sha256": "f4c9891a79f18e0aed78e7e72940b8895f0f9a8778e545f4195ca80c9393f7d4",
+          "view": {
+            "head": {
+              "epoch": 1,
+              "generation": 1,
+              "holder": {
+                "identity": "fixture-agent",
+                "kind": "agent"
+              },
+              "phase": "confirmed"
+            },
+            "physical_observed_at": 100.0,
+            "view": "observed"
+          }
+        }
+      ],
+      "repeat_runs": 2,
+      "system_aggregate": "blocked",
+      "toolchain": {
+        "python": "3.14.8",
+        "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+        "sqlite": "3.53.4"
+      },
+      "version": "runspindle.h09-passive-candidates.v1"
+    }
+  ],
+  "schema": "runspindle.h09-passive-candidate-execution.v1",
+  "scope": "exact Core/Browser candidate pair; composition gitlinks remain unchanged; synthetic API sources and selection coordinator",
+  "system_aggregate": "blocked"
+}

@@ -82,6 +82,13 @@ The report binds the candidate, composition commit, all seven gitlinks, fixture
 bytes, locked Cargo dependencies, and tool versions. It reports this lane
 independently of the prepared Temporal and live Slack gates.
 
+The manifest pins Core `8fd353625fb7724ae0aadd4b6ff16a36b4b3c898`, including
+the same-size destination-byte corruption case from Core PR #83. The protected
+H07 lane reopens the original share after the lost reply, verifies the exact
+accepted bytes and original thread, then changes one destination byte without
+changing its length or routing metadata. Two recovery workers must preserve
+Unknown without a receipt or another allocation, upload, or share.
+
 With a local clone of `newdarwindev/runspindle-core`, initialize composition's
 submodules and create a detached candidate worktree at the manifest commit.
 Use Python 3.11 or newer, Rust with the local locked dependency cache populated,
@@ -100,3 +107,17 @@ Cargo runs locked and offline. The fixture denies Python socket creation.
 The runner uses a disposable build and state directory and bounds subprocesses.
 Read `lane_status` for the result. A passing lane produces exit 78 while the
 combined system remains blocked. Failed execution produces exit 1.
+
+Cargo storage is a required preflight: use the UUID-mounted `/srv/builds` volume
+and its private `/srv/builds/cargo` workspace, with at least 5 GiB free. The
+temporary Cargo target is capped at 4 GiB and removed with the scenario's
+temporary directory. Invoke Cargo through the PATH launcher and provide the
+same mount dependency to automated runners before compilation. The estimated
+temporary allocation is at most 4 GiB, owned by the H07 scenario process,
+reviewed 2026-12-07, and not retained.
+
+The exact candidate run is recorded in
+[`H07-tether-delivery-evidence.json`](H07-tether-delivery-evidence.json). It
+passed all six durable cases and the expected-authority mutation in both
+normal and optimized Python modes; the prepared Temporal and live Slack gates
+remain not run.

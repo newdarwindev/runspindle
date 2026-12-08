@@ -51,13 +51,20 @@ def git(directory: Path, *args: str) -> bytes:
     )
 
 
-def stage(name: str, checkout: Path, revision: str, output: Path) -> dict[str, str]:
+def stage(
+    name: str,
+    checkout: Path,
+    revision: str,
+    output: Path,
+    current_pins: bool = False,
+) -> dict[str, str]:
     check(
         git(checkout, "rev-parse", "HEAD").decode().strip() == revision,
         f"{name}: candidate revision mismatch",
     )
     members = (
-        ("Cargo.toml", "Cargo.lock", "src", "tests/fixtures")
+        (("Cargo.toml", "Cargo.lock", "src", "examples", "tests/fixtures") if current_pins else
+         ("Cargo.toml", "Cargo.lock", "src", "tests/fixtures"))
         if name == "core"
         else ("browser_runtime",)
     )
@@ -71,7 +78,10 @@ def stage(name: str, checkout: Path, revision: str, output: Path) -> dict[str, s
 
 
 def sources(
-    directory: Path, checkouts: dict[str, Path], manifest: dict[str, Any]
+    directory: Path,
+    checkouts: dict[str, Path],
+    manifest: dict[str, Any],
+    current_pins: bool = False,
 ) -> dict[str, Any]:
     lock = (ROOT / "composition.lock.json").read_bytes()
     actual = {row["component"]: row["commit"] for row in json.loads(lock)["components"]}
@@ -88,7 +98,13 @@ def sources(
         "composition_lock_sha256": digest(lock),
         "composition_pins": actual,
         "candidates": {
-            name: stage(name, checkout, manifest["candidates"][name], directory / name)
+            name: stage(
+                name,
+                checkout,
+                manifest["candidates"][name],
+                directory / name,
+                current_pins=current_pins,
+            )
             for name, checkout in checkouts.items()
         },
     }
@@ -387,17 +403,64 @@ def run_matrix(
     return receipts
 
 
-def run(checkouts: dict[str, Path], target: Path | None = None) -> dict[str, Any]:
+def select_candidates(manifest: dict[str, Any], current_pins: bool) -> dict[str, Any]:
+    selected = dict(manifest)
+    selected["candidates"] = dict(manifest["candidates"])
+    if current_pins:
+        selected["candidates"] = {
+            name: manifest["composition_pins"][name] for name in ("core", "browser")
+        }
+    return selected
+
+
+def run(
+    checkouts: dict[str, Path],
+    target: Path | None = None,
+    current_pins: bool = False,
+) -> dict[str, Any]:
     raw = FIXTURE.read_bytes()
-    manifest = json.loads(raw)
+    manifest = select_candidates(
+        json.loads(raw), current_pins=current_pins
+    )
     check(
         manifest["version"] == "runspindle.h09-passive-candidates.v1",
         "unknown fixture version",
     )
     with tempfile.TemporaryDirectory(prefix="runspindle-h09-passive-") as directory:
         scratch = Path(directory).resolve()
-        inventory = sources(scratch, checkouts, manifest)
-        executable = build(scratch / "core", target or scratch / "target")
+        inventory = sources(scratch, checkouts, manifest, current_pins=current_pins)
+        try:
+            executable = build(scratch / "core", target or scratch / "target")
+        except ValueError as error:
+            return inventory | {
+                "version": manifest["version"],
+                "fixture_sha256": digest(raw),
+                "harness_sha256": {
+                    name: digest((ROOT / "tools" / name).read_bytes())
+                    for name in (
+                        "h09_passive_candidates.py",
+                        "h09_passive_core_worker.rs",
+                        "h09_passive_browser_worker.py",
+                    )
+                },
+                "toolchain": {
+                    "python": sys.version.split()[0],
+                    "sqlite": sqlite3.sqlite_version,
+                    "rustc": subprocess.check_output(
+                        ["rustc", "--version"], text=True, timeout=15
+                    ).strip(),
+                },
+                "clock": manifest["clock"],
+                "repeat_runs": 0,
+                "observations": [],
+                "mutation": "not_run",
+                "candidate_lane": "blocked",
+                "source_selection": (
+                    "current_composition_pins" if current_pins else "reviewed_candidates"
+                ),
+                "blocked_reason": str(error),
+                "system_aggregate": "blocked",
+            }
         browser = scratch / "browser"
         first = run_matrix(executable, browser, scratch / "first", manifest)
         second = run_matrix(executable, browser, scratch / "second", manifest)
@@ -439,6 +502,9 @@ def run(checkouts: dict[str, Path], target: Path | None = None) -> dict[str, Any
         "observations": first,
         "mutation": "wrong_account_detected",
         "candidate_lane": "passed",
+        "source_selection": (
+            "current_composition_pins" if current_pins else "reviewed_candidates"
+        ),
         "system_aggregate": "blocked",
     }
 
@@ -456,16 +522,24 @@ def main() -> int:
         type=Path,
         help="reuse an explicitly prepared local Cargo build cache",
     )
+    parser.add_argument(
+        "--current-pins",
+        action="store_true",
+        help="exercise Core and Browser at the composition lockfile revisions",
+    )
     args = parser.parse_args()
     signal.signal(signal.SIGTERM, terminate)
     try:
         report = run(
             {"core": args.core.resolve(), "browser": args.browser.resolve()},
             args.target_dir.resolve() if args.target_dir else None,
+            args.current_pins,
         )
     except (ValueError, OSError, sqlite3.Error, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(report, indent=2, sort_keys=True))
+    if report.get("candidate_lane") == "blocked":
+        return 78
     return 0
 
 
