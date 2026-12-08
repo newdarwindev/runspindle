@@ -444,6 +444,57 @@ class Oracles(unittest.TestCase):
                 with self.assertRaises(AssertionError):
                     scenario.observe_delivery(root, context)
 
+    def test_delivery_observer_rejects_same_size_byte_substitution(self) -> None:
+        cases = (
+            (
+                "accepted artifact",
+                True,
+                "core.sqlite",
+                "UPDATE artifacts SET bytes=?",
+                "changed accepted bytes",
+            ),
+            (
+                "destination readback",
+                False,
+                "destination.sqlite",
+                "UPDATE receipts SET bytes=?",
+                "destination bytes/receipt differ from acceptance",
+            ),
+        )
+        for label, before, ledger, sql, message in cases:
+            with (
+                self.subTest(boundary=label),
+                tempfile.TemporaryDirectory() as directory,
+            ):
+                root = pathlib.Path(directory)
+                context = delivery_fixture(root, before)
+                baseline = scenario.observe_delivery(root, context)
+                self.assertEqual(baseline["send_calls"], 0 if before else 1)
+                with database(root, ledger) as db:
+                    table = "artifacts" if ledger == "core.sqlite" else "receipts"
+                    column = "bytes"
+                    original = db.execute(
+                        f"SELECT {column} FROM {table}"
+                    ).fetchone()[0]
+                    altered = bytes([original[0] ^ 1]) + original[1:]
+                    self.assertEqual(len(altered), len(original))
+                    self.assertNotEqual(
+                        hashlib.sha256(altered).digest(),
+                        hashlib.sha256(original).digest(),
+                    )
+                    db.execute(sql, (altered,))
+
+                with self.assertRaisesRegex(AssertionError, message):
+                    scenario.observe_delivery(root, context)
+
+                with database(root, "destination.sqlite") as db:
+                    actions = [r[0] for r in db.execute("SELECT action FROM calls")]
+                    receipt_count = db.execute(
+                        "SELECT count(*) FROM receipts"
+                    ).fetchone()[0]
+                self.assertEqual(actions.count("send"), 0 if before else 1)
+                self.assertEqual(receipt_count, 0 if before else 1)
+
     def test_reserved_before_send_is_unknown_without_delivery_receipt(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
