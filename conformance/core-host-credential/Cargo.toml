@@ -1,0 +1,22 @@
+[package]
+name = "runspindle-core-host-credential-conformance"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+ring = "=0.17.14"
+runspindle-core = { path = "../../components/core", features = ["verified-authority"] }
+runspindle-host = { path = "../../components/host" }
+rusqlite = { version = "=0.32.1", features = ["bundled"] }
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = "=1.0.149"
+sha2 = "=0.10.9"
+
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.test]
+debug = 0
+incremental = false
