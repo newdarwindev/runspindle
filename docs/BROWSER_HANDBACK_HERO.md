@@ -36,6 +36,13 @@ incomplete closure activates the lease. The original checkout remains clean.
 The JSON receipt records the exact composition revision, seven component pins,
 fixture digest and per-lane result. Its system acceptance field remains blocked.
 
+The [2026-12-08 Linux replay](h06-browser-handback-run-20261208.json) repeated
+normal and optimized Python 3.14.8 execution at composition
+`1522ad73cf97f9a4f087aaae56dd52e5d749040c`; both receipts were identical and
+the incomplete-closure mutation was detected. The three focused unit tests
+also passed. This confirms the Browser-only lane on the current branch; it
+does not add the missing Console, Core, viewer, or native desktop evidence.
+
 Local verification used Python 3.13.18 on macOS arm64, based on composition
 `fc68cb72528922217d50663c6761a148e1a3cb35`. The Browser pin was
 `595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3`. The three focused tests passed in
