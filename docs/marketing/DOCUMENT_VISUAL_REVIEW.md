@@ -5,11 +5,11 @@ deck and fleet deck. Each document has its own input and output hashes,
 page geometry, extracted reading text and contact sheet. The candidate build
 preserves the published PDFs and the existing source-disposition maps.
 
-| Source | Pages | Visual reference | Text alternative | Evidence |
-| --- | ---: | --- | --- | --- |
-| [Research paper](runspindle-paper.tex) | 12 | [Contact sheet](visual-review/paper/contact-sheet.png) | [Reading text](visual-review/paper/text.txt) | [SRC-002 receipt](visual-review/paper/receipt.json) |
-| [Argument deck](argument.tex) | 12 | [Contact sheet](visual-review/argument/contact-sheet.png) | [Reading text](visual-review/argument/text.txt) | [SRC-003 receipt](visual-review/argument/receipt.json) |
-| [Fleet deck](fleet.tex) | 14 | [Contact sheet](visual-review/fleet/contact-sheet.png) | [Reading text](visual-review/fleet/text.txt) | [SRC-004 receipt](visual-review/fleet/receipt.json) |
+| Source | Pages | Visual reference | Text alternative | Structured HTML draft | Evidence |
+| --- | ---: | --- | --- | --- | --- |
+| [Research paper](runspindle-paper.tex) | 12 | [Contact sheet](visual-review/paper/contact-sheet.png) | [Reading text](visual-review/paper/text.txt) | [HTML reading copy](accessibility/paper/index.html) | [SRC-002 receipt](visual-review/paper/receipt.json) |
+| [Argument deck](argument.tex) | 12 | [Contact sheet](visual-review/argument/contact-sheet.png) | [Reading text](visual-review/argument/text.txt) | [HTML reading copy](accessibility/argument/index.html) | [SRC-003 receipt](visual-review/argument/receipt.json) |
+| [Fleet deck](fleet.tex) | 14 | [Contact sheet](visual-review/fleet/contact-sheet.png) | [Reading text](visual-review/fleet/text.txt) | [HTML reading copy](accessibility/fleet/index.html) | [SRC-004 receipt](visual-review/fleet/receipt.json) |
 
 The fleet deck gives separate frames to native identity, event continuity and
 passive viewing versus fenced control. The cost slides preserve the original
@@ -154,6 +154,62 @@ appeared after their table text. The view exposed no heading, table, row or
 cell roles in the three documents. A screen-reader user would therefore
 lack those navigation targets in the inspected tree. The inspection exercised
 PDFKit's exposed tree in a private window.
+
+**Independent reviewer disposition (2026-12-08).** After reviewing all three
+retained contact sheets and checking the exact source and disposition hashes
+against their receipts, I mark the paper, argument deck and fleet deck **revise**
+for accessibility. Their visual composition, extracted text, links, and recorded
+font notices are suitable as offline visual references. The compiled PDFs are
+untagged, and the observed PDFKit trees expose no heading or table navigation
+roles; the deck table text is flattened. Those gaps prevent approval as
+accessible reading copies. This is a reviewer finding, not the owner's baseline
+or publication approval. The exact per-artifact decision and receipt hashes are
+in [reviewer-disposition.json](visual-review/reviewer-disposition.json).
+
+The source-bound HTML reading copies below now provide the equivalent headings,
+table relationships, equation description and link labels required for the
+reading-copy path. The exact reference PDFs remain unchanged. The HTML drafts
+still need an actual screen-reader speech and navigation review before the
+independent accessibility disposition can change. This decision does not
+authorize publication, redistribution of the TeX cache, or a private-source
+fidelity claim.
+
+## Source-bound HTML reading copies (draft)
+
+The [HTML build tool](../../tools/build_accessible_reading_copies.py) runs
+TeX4ht in SVG mode and binds each output to the hashes of its authored TeX
+inputs. The paper's section titles are headings. Each deck slide has a heading;
+tables expose column and row headers, and the cost equation has a prose
+description that states the zero-accepted-outcome case. Link labels are retained.
+Empty layout-only rows are removed, and the builder rejects empty table rows or
+cells. The [build receipt](accessibility/receipt.json) records each output hash
+and keeps build facts separate from assistive-technology review. A limited
+manual Orca pass on the previous HTML hashes is recorded in the
+[historical screen-reader review](accessibility/screen-reader-review-20261208.json).
+It confirms sampled heading order and named-table/header announcements for
+those earlier outputs only. The copies were rebuilt after that pass, so those
+observations do not transfer to the current hashes. The
+[current review status](accessibility/screen-reader-review-status-20261208.json)
+records that Orca review of the rebuilt hashes has not run.
+
+These are source-linked reading-copy candidates, not an approval of the PDFs or
+publication. TeX4ht output was post-processed because its raw Beamer frame titles
+were spans, its table cells were all data cells, and it emitted empty layout
+rows. The current copies pass structural checks for headings, links, table
+names, header scope, nonempty rows and nonempty cells. They still need
+cell-by-cell content review and speech/navigation review on the current hashes,
+plus an independent assistive-technology review. The independent reviewer
+disposition remains **revise**; these checks do not change the owner's baseline
+or publication decisions.
+
+Rebuild from the repository root with TeX Live TeX4ht (`htlatex`) and `dvisvgm`:
+
+```sh
+python3 tools/build_accessible_reading_copies.py
+```
+
+The build uses `/srv/builds/cargo` for disposable TeX output. Its outputs are
+written under `docs/marketing/accessibility/`.
 
 **Keyboard page and link navigation.** A separate check on macOS 27.2
 (26B123) loaded each exact candidate into a single-page, auto-scaled PDFKit

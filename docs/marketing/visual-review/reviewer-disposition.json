@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-12-08",
+  "reviewer_disposition": "revise",
+  "scope": "Independent accessibility disposition of the three retained offline TeX candidates; not owner baseline approval, private-source fidelity approval, legal advice, or publication approval.",
+  "method": {
+    "contact_sheets_reviewed": [
+      "paper/contact-sheet.png",
+      "argument/contact-sheet.png",
+      "fleet/contact-sheet.png"
+    ],
+    "source_bindings": "Each receipt's authored input and disposition hashes were recomputed from the current checkout and matched.",
+    "accessibility_evidence": "Use the separately documented PDFKit accessibility-tree inspection. It did not exercise VoiceOver speech or rotor behavior."
+  },
+  "shared_findings": [
+    "Each compiled PDF is untagged.",
+    "The inspected PDFKit trees expose no heading, table, row, or cell navigation roles.",
+    "Interactive screen-reader speech and navigation have not been verified."
+  ],
+  "artifacts": [
+    {
+      "source_id": "SRC-002",
+      "name": "paper",
+      "decision": "revise",
+      "candidate_pdf_sha256": "da65d75281d5b2a650ccdfceca538dfa62aba4abf06df0333ab606937209ab7c",
+      "receipt_path": "paper/receipt.json",
+      "receipt_sha256": "8982fbf9f84f5beb8d6f13e3d9040617a4c6ff285ba6c86cab1f25e2663ee195",
+      "receipt_source_commit": "e7419bb79684431cc117bec4029e3d55843224c2",
+      "reason": "The PDFKit tree contains static text and links but lacks heading and table navigation roles. The paper remains useful as an offline visual reference; it is not approved as an accessible reading copy."
+    },
+    {
+      "source_id": "SRC-003",
+      "name": "argument",
+      "decision": "revise",
+      "candidate_pdf_sha256": "0fe16ef32d8fb87a86b8134eb0f1978bbb69462eb7a504d27c1307fff8d3ffbd",
+      "receipt_path": "argument/receipt.json",
+      "receipt_sha256": "31e4673d9b4472f0ebeff71f64c3605a583b0a0de5292c2ed640890bc626c12c",
+      "receipt_source_commit": "e7419bb79684431cc117bec4029e3d55843224c2",
+      "reason": "The PDFKit tree does not expose the argument table as navigable structure; the slide 8 equation and zero-denominator condition are present in text order but lack tagged semantic relationships. The deck remains useful as an offline visual reference, not an accessible reading copy."
+    },
+    {
+      "source_id": "SRC-004",
+      "name": "fleet",
+      "decision": "revise",
+      "candidate_pdf_sha256": "b28f169d3883f2d7080f2b02c8c62315b7ceadb857b83d47307d75aab4723d25",
+      "receipt_path": "fleet/receipt.json",
+      "receipt_sha256": "3dbd6d3034959a49d67fc0e5d761df83d40a5ab5cb798985680886fee2cc861a",
+      "receipt_source_commit": "e7419bb79684431cc117bec4029e3d55843224c2",
+      "reason": "The PDFKit tree does not expose the fleet comparison and control tables as navigable structure. Their text is present, but column relationships are flattened. The deck remains useful as an offline visual reference, not an accessible reading copy."
+    }
+  ],
+  "required_follow_up": [
+    "Add tagged semantic structure to the PDFs or provide source-bound accessible reading copies with equivalent headings, table relationships, equation descriptions, and link labels.",
+    "Run an actual screen-reader review of speech and navigation against each exact output.",
+    "Keep owner baseline, private-source fidelity, and publication decisions separate from this reviewer disposition."
+  ],
+  "comparison_evidence": {
+    "path": "repeat-comparison.json",
+    "sha256": "22e8e9faf03891d2e9941721b05c62abc5e0118a1d7cda1f5b4a8c81a9abe2a7",
+    "result": "Candidate rebuilds are byte-for-byte repeatable; this does not establish accessibility or equivalence to the preserved historical publications."
+  },
+  "notice_evidence": {
+    "path": "../DOCUMENT_VISUAL_NOTICES.md",
+    "sha256": "5b17681b6cc412b9e8fc8c00672b06255e8778dbe423215c38a4172c3b9ff839",
+    "result": "Embedded-font and build-input notice inventory is documented. The inventory records unresolved individual terms for 56 cache inputs; redistribution of the full cache remains an owner decision."
+  }
+}

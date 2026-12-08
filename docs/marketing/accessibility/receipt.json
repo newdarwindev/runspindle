@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "classification": "draft_accessible_reading_copy",
+  "observed_at": "2026-12-08T15:57:11.787929+00:00",
+  "composition_head": "e40d983b78152b0c389825df4715c4cb9880836a",
+  "build_command": "htlatex <source> xhtml,2,svg",
+  "converter": {
+    "htlatex": "/usr/bin/htlatex",
+    "dvisvgm": "/usr/bin/dvisvgm"
+  },
+  "artifacts": {
+    "paper": {
+      "tables": 5,
+      "header_cells": 13,
+      "chunks": 11,
+      "output_bytes": 75406,
+      "output_sha256": "85f1a13b9938aea4aacad2d541ca57d73eb6199e8f2e4a61195b8d32de1c1fab",
+      "source_files": {
+        "runspindle-paper.tex": "c8424f8ab26cc0146bfa98da57daee6d386b92d747fb0223c7b4afd235068f29",
+        "paper/diagrams/comparison-contract.tex": "12ae466758e489563c7cfd0f700721fed70565404cfe635121f5370accec5155",
+        "paper/diagrams/stop-triage.tex": "3b4065e983026e7837127c81b287c65985844cdb2184f112174d4f86a9c17044",
+        "paper/diagrams/effort-ledger.tex": "a7b6b665d77832b0cf6f126c1632f4b5a5bb262c3804b5d68f92968f831afc95",
+        "paper/diagrams/workflow-boundaries.tex": "4ad9437b29576046069e05b7aaa15a617196637ddcfd0cbacbfb23e819582c08",
+        "paper/diagrams/evaluation-register.tex": "02d8c787f963ecaea570df46648b91b02f04b8bf0d063b7bd439f841076bba40"
+      },
+      "source_id": "SRC-002"
+    },
+    "argument": {
+      "slides": 12,
+      "tables": 7,
+      "header_cells": 14,
+      "output_bytes": 34764,
+      "output_sha256": "ebc7be9744c4d681b5195f5ea4752cf7a758f177f586b024bd4843df45faf23b",
+      "source_files": {
+        "argument.tex": "969ef99adb7d0778933f3ff75c4e56ebc118a250b570deff1a855cc3d1120535",
+        "presentations/style.tex": "bec877d14a7f114e6b476dd0497ca4793f2bb5b22a25ec2f3a5165e28a36ef62",
+        "presentations/shared/accepted-work.tex": "6b75fae00498391c63764d8dadcd0ac84b74e78ae056d8c5ea7148da05d9937f",
+        "presentations/shared/diagnosis.tex": "bb9a11921e348b869c8d9719400940ed24d267d671f1423d647a84b786ab0b9d",
+        "presentations/shared/effort.tex": "c80bd53de5d8d2f949ced8ea84921191742d63b7700c208480485723554eb5f1",
+        "presentations/shared/market.tex": "b9c10cd4482f5e6822b6d4d06ededfb6d3351ba74c7293991984efa2cee597f5",
+        "presentations/shared/economics.tex": "567af553057fa354af09c4a52982377696234675ab1283c2ce1886268b0ca2f4",
+        "presentations/shared/durability.tex": "b76147f020f279cf1b7ab8351162fb794cf723113d47f3d11c196e304cc364bf",
+        "presentations/shared/references.tex": "4da9a858f8aa98e427225ce845cd1dda4a2a9128385191ce6c51f2359e6ee20f",
+        "presentations/argument/mechanism.tex": "1c0b24a765d89c2c3ee7055bce9bb02683a9c4e1c553be06b1997675f451629a",
+        "presentations/argument/comparison.tex": "c48ec4c802026ddbbb07ff7f74fc97a7ee083f9012a17554c6361caa40549a26",
+        "presentations/argument/evidence.tex": "73a27dfa6f5169b25f8b4b4a7b64ce71e5e0d22edd309872e5e7bd58365c11e3"
+      },
+      "source_id": "SRC-003"
+    },
+    "fleet": {
+      "slides": 14,
+      "tables": 9,
+      "header_cells": 18,
+      "output_bytes": 41586,
+      "output_sha256": "086aac765423666ed8f501948ec660bf15bf6d94ae90db8806db49a3bedfd160",
+      "source_files": {
+        "fleet.tex": "bf8605782be64ccc629a09240ceba9b4631cb897922dade7f3a63653474f56d4",
+        "presentations/style.tex": "bec877d14a7f114e6b476dd0497ca4793f2bb5b22a25ec2f3a5165e28a36ef62",
+        "presentations/shared/accepted-work.tex": "6b75fae00498391c63764d8dadcd0ac84b74e78ae056d8c5ea7148da05d9937f",
+        "presentations/shared/diagnosis.tex": "bb9a11921e348b869c8d9719400940ed24d267d671f1423d647a84b786ab0b9d",
+        "presentations/shared/effort.tex": "c80bd53de5d8d2f949ced8ea84921191742d63b7700c208480485723554eb5f1",
+        "presentations/shared/market.tex": "b9c10cd4482f5e6822b6d4d06ededfb6d3351ba74c7293991984efa2cee597f5",
+        "presentations/shared/economics.tex": "567af553057fa354af09c4a52982377696234675ab1283c2ce1886268b0ca2f4",
+        "presentations/shared/durability.tex": "b76147f020f279cf1b7ab8351162fb794cf723113d47f3d11c196e304cc364bf",
+        "presentations/shared/references.tex": "4da9a858f8aa98e427225ce845cd1dda4a2a9128385191ce6c51f2359e6ee20f",
+        "presentations/fleet/mechanism.tex": "deace7a1bc19b00e799cb37d1b2882163e7fe609932a852ca257feab0bab6773",
+        "presentations/fleet/comparison.tex": "7e48f7b33a56654bd39abada8cd7b3058aa10299b123ec04b7defb5119d2541a",
+        "presentations/fleet/evidence.tex": "afb7aa24d3e03ae80d6a2dd263f44dc56493ed0eea31f3de75e8b3b86238644e"
+      },
+      "source_id": "SRC-004"
+    }
+  },
+  "screen_reader_review": "not_run",
+  "owner_baseline_and_publication_approval": "not_inferred"
+}

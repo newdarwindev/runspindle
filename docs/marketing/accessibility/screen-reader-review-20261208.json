@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "classification": "partial_manual_screen_reader_review",
+  "observed_at": "2026-12-08T08:07:05-05:00",
+  "composition_checkout": "6b147463261c7addbb04a2842cb0efbb2a0888b1",
+  "scope": "Local generated HTML reading copies only; no external sites or accounts.",
+  "tools": {
+    "screen_reader": "Orca 51.1",
+    "accessibility_bus": "AT-SPI2 2.62.1",
+    "browser": "Chromium 156.0.8078.47",
+    "session": "X11"
+  },
+  "artifacts": {
+    "SRC-002": {
+      "path": "docs/marketing/accessibility/paper/index.html",
+      "sha256": "f38eaf6326b8178945ed7fe676cdaa1dfdbc883e1bb77729d4a8a45e11ab90d7",
+      "observations": [
+        "Orca heading navigation announced the document title and section headings through References.",
+        "Table navigation announced Figure 1 (24 rows, 2 columns), Figure 2 (42 rows, 3 columns), and Figure 3 (36 rows, 3 columns) by their accessible names."
+      ],
+      "coverage_limit": "Three of five tables were reached; cell-by-cell table reading and the remaining two diagrams were not reviewed."
+    },
+    "SRC-003": {
+      "path": "docs/marketing/accessibility/argument/index.html",
+      "sha256": "48cd6eb102daf98301928754a45917aa345d47b360c180f56cc5d93ea39327a5",
+      "observations": [
+        "Orca heading navigation announced the slide headings from Opening through the final slide, then wrapped to the document title.",
+        "Table navigation announced Human work across the task (6 rows, 2 columns) and its Work category column header."
+      ],
+      "coverage_limit": "Table cell-by-cell reading and the other six tables were not reviewed."
+    },
+    "SRC-004": {
+      "path": "docs/marketing/accessibility/fleet/index.html",
+      "sha256": "1fac9280474e3370459b43360cd27bd1a11086490f3708bcef680b196631c687",
+      "observations": [
+        "Orca heading navigation announced the slide headings from Opening through the final slide, then wrapped to the document title.",
+        "Table navigation announced Reasons work stops (6 rows, 2 columns) with the Possible cause column header and Human work across the task (6 rows, 2 columns) with the Work category column header."
+      ],
+      "coverage_limit": "Table cell-by-cell reading and the other seven tables were not reviewed."
+    }
+  },
+  "result": "The sampled heading order and named-table/header announcements were exposed through Orca. This is partial evidence for the generated HTML copies, not a full content review or a finding that every accessibility issue is resolved.",
+  "not_reviewed": [
+    "Every table cell, link, figure, and equation description",
+    "The original PDFs",
+    "An independent screen-reader user review",
+    "Owner baseline, rights, and publication decisions"
+  ],
+  "owner_decisions": "not_inferred"
+}
