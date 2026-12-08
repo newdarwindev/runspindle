@@ -341,7 +341,7 @@
       "title": "Passive viewing and authenticated handback"
     },
     {
-      "blocker": "The isolated Core/Platform delivery lane passed twice at the current locked component pins with report-bound repeat hashes. Tether source/transport and the shared joint identity-chain receipt remain unqualified, so the full phase remains blocked.",
+      "blocker": "The exact pinned Core\u2013Tether delivery and resolution lane passed in normal and optimized Python modes. The Slack destination is a synthetic fixture; prepared Temporal and the shared joint identity-chain receipt remain unqualified, so the full phase remains blocked.",
       "current_joint_receipt": null,
       "dependency_component_pins": {
         "core": "d2755b2c8c24a75bc7b2830526e63b7081c0b3e3",
@@ -372,6 +372,11 @@
           "evidence_role": "historical_or_component_only",
           "path": "docs/H07-current-integration-run-20261208.json",
           "sha256": "799a4a8ef10f446a171ec61e641df72cec1aefe420d28190f124086906d1352d"
+        },
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/H07-tether-delivery-current-20261208.json",
+          "sha256": "2f7e7c9e5e68ac75316aa4b1d46c8bc7ff14a317aabad1e50c1b464e875f8f9a"
         }
       ],
       "required_real_pinned_components": [
