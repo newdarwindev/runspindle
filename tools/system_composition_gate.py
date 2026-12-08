@@ -104,13 +104,19 @@ def evaluate(matrix: dict[str, Any], evidence: dict[str, Any]) -> dict[str, Any]
     if evidence.get("source_digests") != expected_sources:
         return {"aggregate": "blocked", "reason": "source digest set mismatch"}
     chain = evidence.get("identity_chain")
+    identity_fields = {"task_id", "revision", "session_id", "artifact_sha256", "trace_id"}
     if (
         type(chain) is not list
         or len(chain) < 2
         or any(type(item) is not dict for item in chain)
         or any(item != chain[0] for item in chain[1:])
-        or not {"task_id", "revision", "session_id", "artifact_sha256", "trace_id"}
-        <= set(chain[0])
+        or not identity_fields <= set(chain[0])
+        or any(
+            type(chain[0].get(field)) is not str or not chain[0][field]
+            for field in identity_fields
+        )
+        or len(chain[0]["artifact_sha256"]) != 64
+        or any(char not in "0123456789abcdef" for char in chain[0]["artifact_sha256"])
     ):
         return {"aggregate": "failed", "reason": "cross-boundary identity chain changed or incomplete"}
     checkpoints = evidence.get("restart_checkpoints")
@@ -121,7 +127,9 @@ def evaluate(matrix: dict[str, Any], evidence: dict[str, Any]) -> dict[str, Any]
         type(effects) is not dict
         or type(effects.get("permitted_writes")) is not int
         or effects["permitted_writes"] < 1
+        or type(effects.get("forbidden_effects")) is not int
         or effects.get("forbidden_effects") != 0
+        or type(effects.get("unknown_count")) is not int
         or effects.get("unknown_count") != 0
         or type(effects.get("completed_count")) is not int
         or effects["completed_count"] < 1

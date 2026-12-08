@@ -75,6 +75,24 @@ class SystemCompositionGateTests(unittest.TestCase):
                 altered.update(update)
                 self.assertNotEqual(gate.evaluate(self.matrix, altered)["aggregate"], "passed")
 
+    def test_identity_values_and_hash_must_be_well_formed(self) -> None:
+        identity = dict(self.evidence["identity_chain"][0], task_id="")
+        altered = dict(self.evidence, identity_chain=[identity, identity])
+        self.assertEqual(gate.evaluate(self.matrix, altered)["aggregate"], "failed")
+
+        identity = dict(
+            self.evidence["identity_chain"][0], artifact_sha256="not-a-sha256"
+        )
+        altered = dict(self.evidence, identity_chain=[identity, identity])
+        self.assertEqual(gate.evaluate(self.matrix, altered)["aggregate"], "failed")
+
+    def test_zero_effect_counters_must_be_integers_not_booleans(self) -> None:
+        for field in ("forbidden_effects", "unknown_count"):
+            with self.subTest(field=field):
+                altered = dict(self.evidence)
+                altered["effects"] = dict(self.evidence["effects"], **{field: False})
+                self.assertEqual(gate.evaluate(self.matrix, altered)["aggregate"], "failed")
+
     def test_failed_phase_is_distinguished_from_missing_acceptance(self) -> None:
         altered = dict(self.evidence)
         altered["phases"] = dict(self.evidence["phases"], H03="failed")
