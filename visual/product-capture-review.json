@@ -8,6 +8,13 @@
   "component_capture_pins": {
     "console": "e4479e9d6403ad30326987db2ceaf61c5550500d"
   },
+  "computed_accessibility_tree_review": {
+    "status": "passed_spot_check",
+    "component_revision": "e4479e9d6403ad30326987db2ceaf61c5550500d",
+    "receipt": "visual/product-captures/console-e4479e9/accessibility-tree-review.json",
+    "sha256": "81ef7b29536a442d0440a29043124e1de79a8d9e7201aca181592ead970b5dc0",
+    "screen_reader": "not_run"
+  },
   "generated_reference_review": {
     "status": "approved_synthetic_reference",
     "reviewed_composition_commit": "64be21243749cecc4d214b6f372ff42eda0b0c61",
