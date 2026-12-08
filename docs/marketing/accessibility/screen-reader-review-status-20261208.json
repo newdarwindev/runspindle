@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "classification": "current_output_screen_reader_status",
+  "recorded_at": "2026-12-08T15:57:11.787929+00:00",
+  "composition_head": "e40d983b78152b0c389825df4715c4cb9880836a",
+  "manual_screen_reader_status": "not_run_for_current_output_hashes",
+  "reason": "The HTML copies were rebuilt after removing empty layout rows and enforcing nonempty table cells. The earlier partial Orca observations remain bound to the older output hashes.",
+  "previous_review": {
+    "path": "docs/marketing/accessibility/screen-reader-review-20261208.json",
+    "sha256": "5fcbc2bb2193b58a19bf2f1ce0de75b1a72631bd2410df02f51dc63b9f42560e",
+    "classification": "partial_manual_screen_reader_review",
+    "artifact_sha256": {
+      "SRC-002": "f38eaf6326b8178945ed7fe676cdaa1dfdbc883e1bb77729d4a8a45e11ab90d7",
+      "SRC-003": "48cd6eb102daf98301928754a45917aa345d47b360c180f56cc5d93ea39327a5",
+      "SRC-004": "1fac9280474e3370459b43360cd27bd1a11086490f3708bcef680b196631c687"
+    },
+    "applies_to_current_outputs": false
+  },
+  "current_outputs": {
+    "SRC-002": {
+      "path": "docs/marketing/accessibility/paper/index.html",
+      "sha256": "85f1a13b9938aea4aacad2d541ca57d73eb6199e8f2e4a61195b8d32de1c1fab"
+    },
+    "SRC-003": {
+      "path": "docs/marketing/accessibility/argument/index.html",
+      "sha256": "ebc7be9744c4d681b5195f5ea4752cf7a758f177f586b024bd4843df45faf23b"
+    },
+    "SRC-004": {
+      "path": "docs/marketing/accessibility/fleet/index.html",
+      "sha256": "086aac765423666ed8f501948ec660bf15bf6d94ae90db8806db49a3bedfd160"
+    }
+  },
+  "other_validation": {
+    "empty_table_rows": "none in all generated tables",
+    "empty_table_cells": "none in all generated tables",
+    "visual_render": "checked with offline Chromium screenshots"
+  },
+  "remaining_review": [
+    "cell-by-cell content review",
+    "speech and navigation review on the current exact HTML hashes",
+    "independent assistive-technology review",
+    "original PDFs",
+    "owner baseline and publication decisions"
+  ]
+}

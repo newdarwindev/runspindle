@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "classification": "draft_accessible_reading_copy",
-  "observed_at": "2026-12-08T12:10:42.315394+00:00",
-  "composition_head": "54f10a3ebd62ea9fdf1687ebb39e9960da9aabd7",
+  "observed_at": "2026-12-08T15:57:11.787929+00:00",
+  "composition_head": "e40d983b78152b0c389825df4715c4cb9880836a",
   "build_command": "htlatex <source> xhtml,2,svg",
   "converter": {
     "htlatex": "/usr/bin/htlatex",
@@ -13,8 +13,8 @@
       "tables": 5,
       "header_cells": 13,
       "chunks": 11,
-      "output_bytes": 95138,
-      "output_sha256": "f38eaf6326b8178945ed7fe676cdaa1dfdbc883e1bb77729d4a8a45e11ab90d7",
+      "output_bytes": 75406,
+      "output_sha256": "85f1a13b9938aea4aacad2d541ca57d73eb6199e8f2e4a61195b8d32de1c1fab",
       "source_files": {
         "runspindle-paper.tex": "c8424f8ab26cc0146bfa98da57daee6d386b92d747fb0223c7b4afd235068f29",
         "paper/diagrams/comparison-contract.tex": "12ae466758e489563c7cfd0f700721fed70565404cfe635121f5370accec5155",
@@ -29,8 +29,8 @@
       "slides": 12,
       "tables": 7,
       "header_cells": 14,
-      "output_bytes": 35874,
-      "output_sha256": "48cd6eb102daf98301928754a45917aa345d47b360c180f56cc5d93ea39327a5",
+      "output_bytes": 34764,
+      "output_sha256": "ebc7be9744c4d681b5195f5ea4752cf7a758f177f586b024bd4843df45faf23b",
       "source_files": {
         "argument.tex": "969ef99adb7d0778933f3ff75c4e56ebc118a250b570deff1a855cc3d1120535",
         "presentations/style.tex": "bec877d14a7f114e6b476dd0497ca4793f2bb5b22a25ec2f3a5165e28a36ef62",
@@ -51,8 +51,8 @@
       "slides": 14,
       "tables": 9,
       "header_cells": 18,
-      "output_bytes": 43010,
-      "output_sha256": "1fac9280474e3370459b43360cd27bd1a11086490f3708bcef680b196631c687",
+      "output_bytes": 41586,
+      "output_sha256": "086aac765423666ed8f501948ec660bf15bf6d94ae90db8806db49a3bedfd160",
       "source_files": {
         "fleet.tex": "bf8605782be64ccc629a09240ceba9b4631cb897922dade7f3a63653474f56d4",
         "presentations/style.tex": "bec877d14a7f114e6b476dd0497ca4793f2bb5b22a25ec2f3a5165e28a36ef62",

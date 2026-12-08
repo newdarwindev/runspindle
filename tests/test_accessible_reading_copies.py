@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import unittest
 from xml.etree import ElementTree as ET
 
@@ -13,6 +15,28 @@ class AccessibleReadingCopiesTests(unittest.TestCase):
                 output = builder.OUTPUT / name / "index.html"
                 root = builder.parse_html(output)
                 builder.verify_document(root, output)
+
+    def test_current_review_status_binds_current_and_historical_hashes(self) -> None:
+        receipt_path = builder.OUTPUT / "receipt.json"
+        status_path = builder.OUTPUT / "screen-reader-review-status-20261208.json"
+        previous_path = builder.OUTPUT / "screen-reader-review-20261208.json"
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        status = json.loads(status_path.read_text(encoding="utf-8"))
+        previous = json.loads(previous_path.read_text(encoding="utf-8"))
+
+        self.assertEqual(receipt["screen_reader_review"], "not_run")
+        self.assertFalse(status["previous_review"]["applies_to_current_outputs"])
+        self.assertEqual(
+            status["previous_review"]["sha256"],
+            hashlib.sha256(previous_path.read_bytes()).hexdigest(),
+        )
+        for name, artifact in receipt["artifacts"].items():
+            key = artifact["source_id"]
+            output = builder.OUTPUT / name / "index.html"
+            digest = hashlib.sha256(output.read_bytes()).hexdigest()
+            self.assertEqual(artifact["output_sha256"], digest)
+            self.assertEqual(status["current_outputs"][key]["sha256"], digest)
+            self.assertNotEqual(previous["artifacts"][key]["sha256"], digest)
 
     def test_table_semantics_removes_layout_rows_and_keeps_data_rows(self) -> None:
         table = ET.Element(builder.tag("table"))

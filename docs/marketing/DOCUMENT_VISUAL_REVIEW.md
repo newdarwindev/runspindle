@@ -181,19 +181,26 @@ TeX4ht in SVG mode and binds each output to the hashes of its authored TeX
 inputs. The paper's section titles are headings. Each deck slide has a heading;
 tables expose column and row headers, and the cost equation has a prose
 description that states the zero-accepted-outcome case. Link labels are retained.
-The [build receipt](accessibility/receipt.json) records each output hash and
-records build facts separately from assistive-technology review. A limited
-manual Orca pass on the exact HTML hashes is recorded in the
-[screen-reader review record](accessibility/screen-reader-review-20261208.json).
-It confirms the sampled heading order and named-table/header announcements;
-the record lists the unreviewed tables and content.
+Empty layout-only rows are removed, and the builder rejects empty table rows or
+cells. The [build receipt](accessibility/receipt.json) records each output hash
+and keeps build facts separate from assistive-technology review. A limited
+manual Orca pass on the previous HTML hashes is recorded in the
+[historical screen-reader review](accessibility/screen-reader-review-20261208.json).
+It confirms sampled heading order and named-table/header announcements for
+those earlier outputs only. The copies were rebuilt after that pass, so those
+observations do not transfer to the current hashes. The
+[current review status](accessibility/screen-reader-review-status-20261208.json)
+records that Orca review of the rebuilt hashes has not run.
 
 These are source-linked reading-copy candidates, not an approval of the PDFs or
 publication. TeX4ht output was post-processed because its raw Beamer frame titles
-were spans and its table cells were all data cells. The copies still need
-exhaustive table and content review, plus an independent assistive-technology
-review. The independent reviewer disposition remains **revise**; this manual
-pass does not change the owner's baseline or publication decisions.
+were spans, its table cells were all data cells, and it emitted empty layout
+rows. The current copies pass structural checks for headings, links, table
+names, header scope, nonempty rows and nonempty cells. They still need
+cell-by-cell content review and speech/navigation review on the current hashes,
+plus an independent assistive-technology review. The independent reviewer
+disposition remains **revise**; these checks do not change the owner's baseline
+or publication decisions.
 
 Rebuild from the repository root with TeX Live TeX4ht (`htlatex`) and `dvisvgm`:
 
