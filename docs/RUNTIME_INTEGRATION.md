@@ -7,16 +7,40 @@ These are two independently runnable isolated development lanes:
 - H07: real core SQLite artifact acceptance/outbox and pinned Temporal; scripted
   destination. Tether's real source/transport remains a separate blocker.
 
+Before either lane, inspect the current H01-H12 evidence inventory without
+building or starting a runtime:
+
+```sh
+python3 tools/runtime_integration_scenario.py --check-matrix
+```
+
+Exit 78 means the matrix is valid but the joint aggregate remains blocked; exit
+1 indicates a failed phase or inconsistent evidence, and exit 0 requires all
+twelve current-revision receipts plus the repeated joint receipt for one task,
+session, artifact and trace identity chain. The report from each H02/H07 lane
+includes the matrix digest and aggregate. A component pass alone cannot satisfy
+the other phases.
+
+Each passing phase receipt also binds a hash-matched run report for the same
+phase, with two repeats and the exact composition component pins. Its
+independent-observation digest must equal the canonical digest of the report's
+independent observations, and its two repeat digests must equal the report's
+per-repeat hashes over both component outcomes and independent observations.
+Invalid repeat/observation digests, missing reports, stale report bytes or
+mismatched pins keep the aggregate blocked.
+
 The reviewed `runspindle.integration.v1` extension leaves Runtime v1 and the
 synthetic fixture format unchanged. Component gitlinks/lock entries and core's
 host library Cargo revision must agree. Preparation pins exact dependencies,
 bundled SQLite bytes, notices, toolchain, source, executable and image. Missing
 or mismatching preparation blocks a lane; no service/runner is substituted.
-Use the reviewed `delivery-runtime` prepared artifact matching
-`components/core/docs/runtime-build.json`. Explicit acquisition/build is
-`python3 components/core/tools/prepare_temporal_runtime.py --acquire --features delivery-runtime`.
-It produces a candidate; a different image/build record needs separate
-qualification and must not silently replace the committed record.
+Use the prepared artifact matching `components/core/docs/runtime-build.json`.
+The current record selects `verified-authority`; that Cargo feature includes
+`runtime-envelope`, which includes `delivery-runtime`, so it supports both H02
+and H07. Explicit acquisition/build is
+`python3 components/core/tools/prepare_temporal_runtime.py --acquire --features verified-authority`.
+A different feature set or image needs separate qualification and must not
+silently replace the committed record.
 
 ```sh
 python3 tools/check_library_pins.py

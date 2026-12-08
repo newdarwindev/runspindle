@@ -16,6 +16,22 @@ from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "specs/runtime-integration-scenarios-v1.json"
+EVIDENCE_MATRIX = ROOT / "specs/composition-evidence-matrix-v1.json"
+PHASE_ISSUES = {
+    "H01": 158,
+    "H02": 155,
+    "H03": 161,
+    "H04": 153,
+    "H05": 160,
+    "H06": 152,
+    "H07": 159,
+    "H08": 154,
+    "H09": 151,
+    "H10": 156,
+    "H11": 157,
+    "H12": 162,
+}
+PHASE_STATUSES = {"passed", "failed", "blocked", "not_run"}
 GATES = {
     "native_wire": "blocked",
     "Tether_source_and_transport": "blocked",
@@ -65,8 +81,368 @@ def validate_manifest(value):
     return value
 
 
-def aggregate(lane):
-    return "failed" if lane == "failed" else "blocked"
+def matrix_status(phases):
+    if type(phases) is dict:
+        matrix = phases
+        rows = matrix.get("phases", [])
+        joint_status = matrix.get("joint_run_status")
+        joint_receipt = matrix.get("joint_run_receipt")
+    else:
+        rows = phases
+        joint_status = None
+        joint_receipt = None
+    statuses = {row.get("phase"): row.get("status") for row in rows}
+    if joint_status == "failed" or any(status == "failed" for status in statuses.values()):
+        return "failed"
+    if set(statuses) != set(PHASE_ISSUES) or any(
+        statuses.get(phase) != "passed" for phase in PHASE_ISSUES
+    ):
+        return "blocked"
+    return "passed" if joint_status == "passed" and joint_receipt is not None else "blocked"
+
+
+def aggregate(lane, phases=None):
+    if lane == "failed":
+        return "failed"
+    if lane != "passed" or phases is None:
+        return "blocked"
+    return matrix_status(phases)
+
+
+def validate_evidence_matrix(value, root=ROOT):
+    lock_path = root / "composition.lock.json"
+    lock_bytes = lock_path.read_bytes()
+    lock = json.loads(lock_bytes)
+    expected_components = {
+        row["component"]: {
+            "repository": row["repository"],
+            "path": row["path"],
+            "commit": row["commit"],
+        }
+        for row in lock["components"]
+    }
+    if (
+        type(value) is not dict
+        or value.get("schema") != "runspindle.composition-evidence-matrix.v1"
+        or value.get("contract") != "runspindle.integration.v1"
+        or value.get("composition_lock_sha256") != sha(lock_bytes)
+        or value.get("components") != expected_components
+        or value.get("phase_order") != list(PHASE_ISSUES)
+        or type(value.get("phases")) is not list
+        or len(value["phases"]) != len(PHASE_ISSUES)
+        or value.get("joint_identity_fields")
+        != [
+            "task_id",
+            "task_revision",
+            "session_id",
+            "attempt_id",
+            "artifact_id",
+            "artifact_revision",
+            "artifact_sha256",
+            "trace_id",
+        ]
+        or value.get("restart_checkpoints")
+        != [
+            "after_ingress_before_ack",
+            "after_native_start_ack_loss",
+            "after_uncertain_external_effect",
+            "after_artifact_acceptance_before_delivery",
+            "after_feedback_materialization",
+            "after_candidate_load_before_registry_ack",
+            "after_upgrade_before_readiness",
+            "before_teardown",
+        ]
+        or value.get("independent_observation_dimensions")
+        != [
+            "permitted_writes",
+            "forbidden_effects",
+            "unknown_vs_completed",
+            "identity_continuity",
+            "teardown",
+        ]
+    ):
+        raise Blocked("composition evidence matrix identity or phase inventory changed")
+
+    def bound_files(files, label):
+        if type(files) is not list:
+            raise Blocked("invalid " + label + " inventory")
+        bound = {}
+        for entry in files:
+            if type(entry) is not dict or set(entry) - {"path", "schema", "sha256"}:
+                raise Blocked("invalid " + label + " entry")
+            relative = entry.get("path")
+            if (
+                type(relative) is not str
+                or pathlib.PurePosixPath(relative).is_absolute()
+                or ".." in pathlib.PurePosixPath(relative).parts
+            ):
+                raise Blocked("unsafe " + label + " path")
+            path = root / relative
+            try:
+                resolved = path.resolve(strict=True)
+            except OSError as error:
+                raise Blocked(label + " is unavailable") from error
+            if (
+                path.is_symlink()
+                or root.resolve() not in resolved.parents
+                or not resolved.is_file()
+                or entry.get("sha256") != sha(resolved.read_bytes())
+            ):
+                raise Blocked(label + " digest mismatch")
+            bound[relative] = entry
+        return bound
+
+    seen = set()
+    for row in value["phases"]:
+        if type(row) is not dict:
+            raise Blocked("invalid composition phase row")
+        phase = row.get("phase")
+        if (
+            phase not in PHASE_ISSUES
+            or phase in seen
+            or row.get("issue") != PHASE_ISSUES[phase]
+            or row.get("status") not in PHASE_STATUSES
+        ):
+            raise Blocked("invalid or duplicate composition phase")
+        seen.add(phase)
+        dependencies = row.get("required_real_pinned_components")
+        pins = row.get("dependency_component_pins")
+        if (
+            type(dependencies) is not list
+            or not dependencies
+            or any(name not in expected_components for name in dependencies)
+            or pins != {name: expected_components[name]["commit"] for name in dependencies}
+        ):
+            raise Blocked("phase dependency pins do not match composition lock")
+        if (
+            type(row.get("required_scripted_or_simulated_adapters")) is not list
+            or not row["required_scripted_or_simulated_adapters"]
+        ):
+            raise Blocked("phase adapter boundary is missing")
+        fixtures = bound_files(row.get("fixtures"), "fixture")
+        sources = bound_files(row.get("source_files"), "source")
+        if not fixtures or not sources:
+            raise Blocked("phase fixture or source binding is empty")
+        for entry in fixtures.values():
+            manifest = json.loads((root / entry["path"]).read_bytes())
+            schema = (
+                manifest.get("version")
+                or manifest.get("schema_version")
+                or manifest.get("contract")
+                or "schema-bound-by-sha256"
+            )
+            if entry.get("schema") != schema:
+                raise Blocked("fixture schema does not match its bytes")
+        for entry in row.get("prior_evidence", []):
+            prior_path = entry.get("path") if type(entry) is dict else None
+            if type(prior_path) is str:
+                prior = pathlib.PurePosixPath(prior_path)
+                prior_file = root / prior_path
+            else:
+                prior = pathlib.PurePosixPath("/")
+                prior_file = root
+            if (
+                type(entry) is not dict
+                or entry.get("evidence_role") != "historical_or_component_only"
+                or prior.is_absolute()
+                or ".." in prior.parts
+                or prior_file.is_symlink()
+                or root.resolve() not in prior_file.resolve().parents
+                or not prior_file.is_file()
+                or entry.get("sha256") != sha(prior_file.read_bytes())
+            ):
+                raise Blocked("invalid prior-evidence reference")
+        receipt = row.get("current_joint_receipt")
+        if row["status"] == "passed":
+            if type(receipt) is not dict or set(receipt) != {"path", "sha256"}:
+                raise Blocked("passed phase lacks a current joint receipt")
+            relative = receipt.get("path")
+            receipt_files = bound_files(
+                [{"path": relative, "sha256": receipt.get("sha256")}],
+                "joint receipt",
+            )
+            evidence = json.loads((root / relative).read_bytes())
+            if type(evidence) is not dict:
+                raise Blocked("joint receipt is not an object")
+            expected_source = {name: entry["sha256"] for name, entry in sources.items()}
+            expected_fixture = {name: entry["sha256"] for name, entry in fixtures.items()}
+            repeat_hashes = evidence.get("repeat_outcome_sha256")
+            identity_digest = evidence.get("identity_chain_sha256")
+            observation_digest = evidence.get("independent_observations_sha256")
+            report_path = evidence.get("evidence_report")
+            report_digest = evidence.get("evidence_report_sha256")
+            report_files = bound_files(
+                [{"path": report_path, "sha256": report_digest}],
+                "phase evidence report",
+            )
+            report = json.loads((root / next(iter(report_files))).read_bytes())
+            if type(report) is not dict:
+                raise Blocked("phase evidence report is not an object")
+            report_sources = report.get("sources")
+            report_components = (
+                report_sources.get("components")
+                if type(report_sources) is dict
+                else None
+            )
+            report_observations = report.get("independent_observations")
+            report_component_outcomes = report.get("component_outcomes")
+            report_repeat_hashes = report.get("repeat_outcome_sha256")
+            report_observation_digest = (
+                sha(
+                    json.dumps(
+                        report_observations,
+                        sort_keys=True,
+                        separators=(",", ":"),
+                    ).encode()
+                )
+                if type(report_observations) in (list, dict)
+                else None
+            )
+            report_outcome_digest = (
+                sha(
+                    json.dumps(
+                        {
+                            "independent_observations": report_observations,
+                            "component_outcomes": report_component_outcomes,
+                        },
+                        sort_keys=True,
+                        separators=(",", ":"),
+                    ).encode()
+                )
+                if type(report_observations) in (list, dict)
+                and report_observations
+                and type(report_component_outcomes) in (list, dict)
+                and report_component_outcomes
+                else None
+            )
+            if (
+                evidence.get("schema") != "runspindle.composition-phase-receipt.v1"
+                or evidence.get("phase") != phase
+                or evidence.get("composition_lock_sha256") != value["composition_lock_sha256"]
+                or evidence.get("dependency_component_pins") != pins
+                or evidence.get("source_sha256") != expected_source
+                or evidence.get("fixture_sha256") != expected_fixture
+                or evidence.get("repeat_runs") != 2
+                or type(repeat_hashes) is not list
+                or len(repeat_hashes) != 2
+                or repeat_hashes[0] != repeat_hashes[1]
+                or any(
+                    type(digest) is not str
+                    or re.fullmatch(r"[0-9a-f]{64}", digest) is None
+                    for digest in repeat_hashes
+                )
+                or type(identity_digest) is not str
+                or re.fullmatch(r"[0-9a-f]{64}", identity_digest) is None
+                or type(observation_digest) is not str
+                or re.fullmatch(r"[0-9a-f]{64}", observation_digest) is None
+                or observation_digest != report_observation_digest
+                or report.get("schema_version") != "runspindle.integration-scenario-report.v1"
+                or report.get("lane") != phase
+                or report.get("lane_status") != "passed"
+                or report.get("evidence_class") != "isolated_integration"
+                or report.get("repeat_runs") != 2
+                or report_repeat_hashes != repeat_hashes
+                or report_outcome_digest is None
+                or repeat_hashes[0] != report_outcome_digest
+                or report.get("aggregate") not in {"blocked", "failed", "passed"}
+                or report_components
+                != {
+                    name: {"commit": item["commit"], "path": item["path"]}
+                    for name, item in expected_components.items()
+                }
+            ):
+                raise Blocked("joint receipt does not bind the exact phase evidence")
+        elif receipt is not None:
+            raise Blocked("non-passing phase cannot carry a passing joint receipt")
+
+    if seen != set(PHASE_ISSUES):
+        raise Blocked("composition matrix phase set is inconsistent")
+    joint_status = value.get("joint_run_status")
+    joint_receipt = value.get("joint_run_receipt")
+    if joint_status not in {"not_run", "blocked", "failed", "passed"}:
+        raise Blocked("invalid joint composition run status")
+    if joint_status == "passed":
+        if any(row["status"] != "passed" for row in value["phases"]):
+            raise Blocked("joint run cannot pass while an H01-H12 phase is incomplete")
+        if type(joint_receipt) is not dict or set(joint_receipt) != {"path", "sha256"}:
+            raise Blocked("passing joint run lacks an exact receipt")
+        joint_path = joint_receipt["path"]
+        bound_files([{"path": joint_path, "sha256": joint_receipt["sha256"]}], "joint receipt")
+        evidence = json.loads((root / joint_path).read_bytes())
+        if type(evidence) is not dict:
+            raise Blocked("joint composition receipt is not an object")
+        phase_receipt_hashes = {
+            row["phase"]: row["current_joint_receipt"]["sha256"]
+            for row in value["phases"]
+            if row["status"] == "passed"
+        }
+        identity_chain = evidence.get("identity_chain")
+        if (
+            type(identity_chain) is not dict
+            or set(identity_chain) != set(value["joint_identity_fields"])
+            or any(type(item) is not str or not item for item in identity_chain.values())
+        ):
+            raise Blocked("joint receipt lacks one complete identity chain")
+        checkpoints = evidence.get("restart_checkpoints")
+        observation_digests = evidence.get("independent_observation_sha256")
+        if (
+            type(checkpoints) is not list
+            or len(checkpoints) != len(value["restart_checkpoints"])
+            or set(checkpoints) != set(value["restart_checkpoints"])
+            or type(observation_digests) is not dict
+            or set(observation_digests) != set(value["independent_observation_dimensions"])
+            or any(
+                type(digest) is not str or re.fullmatch(r"[0-9a-f]{64}", digest) is None
+                for digest in observation_digests.values()
+            )
+        ):
+            raise Blocked("joint receipt lacks complete restart or observation evidence")
+        if (
+            evidence.get("schema") != "runspindle.composition-joint-receipt.v1"
+            or evidence.get("composition_lock_sha256") != value["composition_lock_sha256"]
+            or evidence.get("phase_receipt_sha256") != phase_receipt_hashes
+            or evidence.get("repeat_runs") != 2
+            or type(evidence.get("repeat_outcome_sha256")) is not list
+            or len(evidence["repeat_outcome_sha256"]) != 2
+            or evidence["repeat_outcome_sha256"][0] != evidence["repeat_outcome_sha256"][1]
+            or any(
+                type(digest) is not str or re.fullmatch(r"[0-9a-f]{64}", digest) is None
+                for digest in evidence["repeat_outcome_sha256"]
+            )
+            or evidence.get("identity_chain_sha256")
+            != sha(json.dumps(identity_chain, sort_keys=True, separators=(",", ":")).encode())
+            or any(
+                row["current_joint_receipt"].get("identity_chain_sha256")
+                != evidence["identity_chain_sha256"]
+                for row in value["phases"]
+            )
+            or evidence.get("deliberately_broken_case_detected") is not True
+            or evidence.get("teardown") != "passed"
+        ):
+            raise Blocked("joint receipt does not bind the complete composition matrix")
+    elif joint_receipt is not None:
+        raise Blocked("non-passing joint run cannot carry a passing receipt")
+    if value.get("aggregate") != matrix_status(value):
+        raise Blocked("joint status contradicts the composition aggregate")
+    return value
+
+
+def load_evidence_matrix(root=ROOT):
+    return validate_evidence_matrix(
+        json.loads((root / EVIDENCE_MATRIX.relative_to(ROOT)).read_bytes()),
+        root,
+    )
+
+
+def evidence_matrix_summary(root=ROOT):
+    matrix = load_evidence_matrix(root)
+    return {
+        "path": "specs/composition-evidence-matrix-v1.json",
+        "sha256": sha((root / EVIDENCE_MATRIX.relative_to(ROOT)).read_bytes()),
+        "aggregate": matrix_status(matrix),
+        "phases": {row["phase"]: row["status"] for row in matrix["phases"]},
+        "joint_run_status": matrix["joint_run_status"],
+    }
 
 
 def git(directory: pathlib.Path, *args: str) -> str:
@@ -470,11 +846,30 @@ def observe_delivery(directory, context):
     }
 
 
+def repeated_outcome_digests(independent, component):
+    if not independent or len(independent) != len(component):
+        raise Blocked("missing repeated integration outcome")
+    return [
+        sha(
+            json.dumps(
+                {
+                    "independent_observations": observed,
+                    "component_outcomes": outcomes,
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode()
+        )
+        for observed, outcomes in zip(independent, component)
+    ]
+
+
 def run(lane, platform_prepared, core_prepared, root=ROOT):
     config = validate_manifest(
         json.loads((root / "specs/runtime-integration-scenarios-v1.json").read_text())
     )
     sources = inventory(root)
+    evidence_matrix = load_evidence_matrix(root)
     if lane not in LANES:
         raise Blocked("unsupported lane")
     core = root / "components/core"
@@ -486,9 +881,14 @@ def run(lane, platform_prepared, core_prepared, root=ROOT):
         if prepared.get("features") != declared.get("features"):
             raise ValueError("prepared feature binding mismatch")
         allowed = (
-            ("delivery-runtime",)
+            ("delivery-runtime", "verified-authority")
             if lane == "H07"
-            else ("host-runtime", "host-runtime,artifact-store", "delivery-runtime")
+            else (
+                "host-runtime",
+                "host-runtime,artifact-store",
+                "delivery-runtime",
+                "verified-authority",
+            )
         )
         if prepared.get("features") not in allowed:
             raise ValueError("required runtime feature absent")
@@ -556,11 +956,14 @@ def run(lane, platform_prepared, core_prepared, root=ROOT):
         "independent seeded outcomes differ",
     )
     check(all(o == component[0] for o in component), "component seeded outcomes differ")
+    check(len(independent) == config["repeat_runs"], "wrong integration repeat count")
+    repeat_hashes = repeated_outcome_digests(independent, component)
     return {
         "schema_version": "runspindle.integration-scenario-report.v1",
         "lane": lane,
         "lane_status": "passed",
-        "aggregate": aggregate("passed"),
+        "aggregate": aggregate("passed", evidence_matrix),
+        "evidence_matrix": evidence_matrix_summary(root),
         "evidence_class": "isolated_integration",
         "sources": sources,
         "repeat_runs": config["repeat_runs"],
@@ -568,6 +971,7 @@ def run(lane, platform_prepared, core_prepared, root=ROOT):
         "boundary_matrix": LANES[lane],
         "independent_observations": independent[0],
         "component_outcomes": component[0],
+        "repeat_outcome_sha256": repeat_hashes,
         "normalized_outcome_sha256": sha(
             json.dumps(independent[0], sort_keys=True).encode()
         ),
@@ -578,11 +982,32 @@ def run(lane, platform_prepared, core_prepared, root=ROOT):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--lane", choices=list(LANES), required=True)
-    p.add_argument("--platform-prepared", required=True)
-    p.add_argument("--core-prepared", required=True)
-    p.add_argument("--report", required=True)
+    p.add_argument("--check-matrix", action="store_true")
+    p.add_argument("--lane", choices=list(LANES))
+    p.add_argument("--platform-prepared")
+    p.add_argument("--core-prepared")
+    p.add_argument("--report")
     a = p.parse_args()
+    if a.check_matrix:
+        try:
+            matrix = load_evidence_matrix()
+            status = matrix_status(matrix)
+        except (Blocked, OSError, ValueError, KeyError, TypeError) as error:
+            print(json.dumps({"evidence_matrix": "blocked", "reason": type(error).__name__}))
+            raise SystemExit(78)
+        print(
+            json.dumps(
+                {
+                    "evidence_matrix": status,
+                    "aggregate": status,
+                    "phases": {row["phase"]: row["status"] for row in matrix["phases"]},
+                    "joint_run_status": matrix["joint_run_status"],
+                }
+            )
+        )
+        raise SystemExit(0 if status == "passed" else 1 if status == "failed" else 78)
+    if not all((a.lane, a.platform_prepared, a.core_prepared, a.report)):
+        p.error("--lane, --platform-prepared, --core-prepared, and --report are required")
     try:
         report = run(a.lane, a.platform_prepared, a.core_prepared)
     except (
@@ -610,6 +1035,24 @@ def main():
             "live_acceptance": "not_run",
         }
     report["observed_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    if "evidence_matrix" not in report:
+        try:
+            report["evidence_matrix"] = evidence_matrix_summary()
+        except (Blocked, OSError, ValueError, KeyError, TypeError):
+            report["evidence_matrix"] = {
+                "path": "specs/composition-evidence-matrix-v1.json",
+                "aggregate": "blocked",
+                "phases": {},
+            }
+    report["aggregate"] = aggregate(
+        report.get("lane_status"),
+        [
+            {"phase": phase, "status": status}
+            for phase, status in report["evidence_matrix"].get("phases", {}).items()
+        ]
+        if report.get("evidence_matrix", {}).get("aggregate") == "passed"
+        else None,
+    )
     pathlib.Path(a.report).write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n"
     )
