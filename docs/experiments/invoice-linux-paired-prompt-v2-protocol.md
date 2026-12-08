@@ -37,5 +37,15 @@ zero model calls. The exact file is
 SHA-256
 `70e94a5d52dcbca1fe25b11c5de5743733b5fa64f80ff3422541e679b6ba9822`.
 Its model, runtime, tokenizer, scorer, fixture, seed and budgets are bound in
-the file. The new preregistration must be published before inference. No v2
-model outcome exists yet. Provider calls and spend remain zero.
+the file. It was published before inference. Provider calls and spend remained
+zero.
+
+The frozen plan subsequently ran all 20 arms. Every arm exhausted its budget;
+all 132 model turns chose `observe`, with zero exact completions, zero
+model-chosen correct `Unknown` results and zero false `Verified` claims. The
+independent scorer returned `No verdict` for all 20 arms. The exact outcome is
+recorded in
+[invoice-linux-paired-prompt-v2-results.md](invoice-linux-paired-prompt-v2-results.md)
+and its
+[machine-readable record](invoice-linux-paired-prompt-v2-results.json). The
+run is inconclusive for efficacy and does not satisfy issue #170.
