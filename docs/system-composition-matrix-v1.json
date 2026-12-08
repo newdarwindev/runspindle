@@ -365,7 +365,14 @@
       "component_outcomes"
     ],
     "observation_independence_field": "independent=true",
-    "outcome_success_field": "status=passed"
+    "outcome_success_field": "status=passed",
+    "joint_run_fields": [
+      "joint_run_id",
+      "identity_chain",
+      "restart_checkpoints",
+      "effects",
+      "teardown"
+    ]
   },
   "required_independent_observations": [
     "permitted writes",

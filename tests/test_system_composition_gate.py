@@ -12,6 +12,24 @@ class SystemCompositionGateTests(unittest.TestCase):
     def setUp(self) -> None:
         self.matrix = gate.read_matrix()
         matrix_sha256 = gate.sha(gate.MATRIX)
+        identity_chain = [
+            {
+                "task_id": "task-synthetic",
+                "revision": "rev-synthetic",
+                "session_id": "session-synthetic",
+                "artifact_sha256": "a" * 64,
+                "trace_id": "trace-synthetic",
+            }
+            for _ in range(3)
+        ]
+        restart_checkpoints = list(gate.RESTART_CHECKPOINTS)
+        effects = {
+            "permitted_writes": 1,
+            "forbidden_effects": 0,
+            "unknown_count": 0,
+            "completed_count": 1,
+            "independent_observation": True,
+        }
         phase_receipts = {}
         for phase in self.matrix["phases"]:
             report = {
@@ -20,6 +38,11 @@ class SystemCompositionGateTests(unittest.TestCase):
                 "status": "passed",
                 "matrix_sha256": matrix_sha256,
                 "source_digests": phase["source_digests"],
+                "joint_run_id": "joint-synthetic",
+                "identity_chain": identity_chain,
+                "restart_checkpoints": restart_checkpoints,
+                "effects": effects,
+                "teardown": True,
                 "normalized_observations": [
                     {"independent": True, "independent_effect_count": 1},
                     {"independent": True, "independent_effect_count": 1},
@@ -43,24 +66,10 @@ class SystemCompositionGateTests(unittest.TestCase):
             },
             "phases": {phase: "passed" for phase in gate.REQUIRED_PHASES},
             "phase_receipts": phase_receipts,
-            "identity_chain": [
-                {
-                    "task_id": "task-synthetic",
-                    "revision": "rev-synthetic",
-                    "session_id": "session-synthetic",
-                    "artifact_sha256": "a" * 64,
-                    "trace_id": "trace-synthetic",
-                }
-                for _ in range(3)
-            ],
-            "restart_checkpoints": list(gate.RESTART_CHECKPOINTS),
-            "effects": {
-                "permitted_writes": 1,
-                "forbidden_effects": 0,
-                "unknown_count": 0,
-                "completed_count": 1,
-                "independent_observation": True,
-            },
+            "joint_run_id": "joint-synthetic",
+            "identity_chain": identity_chain,
+            "restart_checkpoints": restart_checkpoints,
+            "effects": effects,
             "teardown": True,
         }
 
@@ -133,6 +142,27 @@ class SystemCompositionGateTests(unittest.TestCase):
         altered["phase_receipts"] = receipts
         self.assertEqual(gate.evaluate(self.matrix, altered)["aggregate"], "failed")
 
+    def test_phase_receipts_bind_the_shared_identity_effect_and_teardown(self) -> None:
+        for field, value in (
+            ("joint_run_id", "another-run"),
+            ("identity_chain", []),
+            ("restart_checkpoints", []),
+            ("effects", dict(self.evidence["effects"], permitted_writes=2)),
+            ("teardown", False),
+        ):
+            with self.subTest(field=field):
+                altered = dict(self.evidence)
+                receipts = {**self.evidence["phase_receipts"]}
+                envelope = dict(receipts["H01"])
+                report = dict(envelope["report"], **{field: value})
+                envelope["report"] = report
+                envelope["report_sha256"] = gate.digest_json(report)
+                receipts["H01"] = envelope
+                altered["phase_receipts"] = receipts
+                self.assertEqual(
+                    gate.evaluate(self.matrix, altered)["aggregate"], "blocked"
+                )
+
     def test_identity_effect_digest_and_teardown_mismatches_never_pass(self) -> None:
         mutations = (
             ("identity", {"identity_chain": [self.evidence["identity_chain"][0], {}]}),
@@ -151,12 +181,36 @@ class SystemCompositionGateTests(unittest.TestCase):
     def test_identity_values_and_hash_must_be_well_formed(self) -> None:
         identity = dict(self.evidence["identity_chain"][0], task_id="")
         altered = dict(self.evidence, identity_chain=[identity, identity])
+        altered["phase_receipts"] = {
+            phase: {
+                **envelope,
+                "report": {
+                    **envelope["report"],
+                    "identity_chain": [identity, identity],
+                },
+            }
+            for phase, envelope in self.evidence["phase_receipts"].items()
+        }
+        for envelope in altered["phase_receipts"].values():
+            envelope["report_sha256"] = gate.digest_json(envelope["report"])
         self.assertEqual(gate.evaluate(self.matrix, altered)["aggregate"], "failed")
 
         identity = dict(
             self.evidence["identity_chain"][0], artifact_sha256="not-a-sha256"
         )
         altered = dict(self.evidence, identity_chain=[identity, identity])
+        altered["phase_receipts"] = {
+            phase: {
+                **envelope,
+                "report": {
+                    **envelope["report"],
+                    "identity_chain": [identity, identity],
+                },
+            }
+            for phase, envelope in self.evidence["phase_receipts"].items()
+        }
+        for envelope in altered["phase_receipts"].values():
+            envelope["report_sha256"] = gate.digest_json(envelope["report"])
         self.assertEqual(gate.evaluate(self.matrix, altered)["aggregate"], "failed")
 
     def test_zero_effect_counters_must_be_integers_not_booleans(self) -> None:

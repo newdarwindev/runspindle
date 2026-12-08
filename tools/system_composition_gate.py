@@ -28,6 +28,13 @@ PHASE_RECEIPT_CONTRACT = {
     "repeated_fields": ["normalized_observations", "component_outcomes"],
     "observation_independence_field": "independent=true",
     "outcome_success_field": "status=passed",
+    "joint_run_fields": [
+        "joint_run_id",
+        "identity_chain",
+        "restart_checkpoints",
+        "effects",
+        "teardown",
+    ],
 }
 
 
@@ -147,6 +154,11 @@ def evaluate(matrix: dict[str, Any], evidence: dict[str, Any]) -> dict[str, Any]
             or phases[phase] != report.get("status")
         ):
             return {"aggregate": "blocked", "reason": "phase receipt pin or outcome mismatch: " + phase}
+        if any(
+            report.get(field) != evidence.get(field)
+            for field in PHASE_RECEIPT_CONTRACT["joint_run_fields"]
+        ):
+            return {"aggregate": "blocked", "reason": "phase receipt joint-run binding mismatch: " + phase}
         repeated = (
             report.get("normalized_observations"),
             report.get("component_outcomes"),
