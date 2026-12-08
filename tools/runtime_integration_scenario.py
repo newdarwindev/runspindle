@@ -295,6 +295,11 @@ def validate_evidence_matrix(value, root=ROOT):
                 or type(repeat_hashes) is not list
                 or len(repeat_hashes) != 2
                 or repeat_hashes[0] != repeat_hashes[1]
+                or any(
+                    type(digest) is not str
+                    or re.fullmatch(r"[0-9a-f]{64}", digest) is None
+                    for digest in repeat_hashes
+                )
                 or type(identity_digest) is not str
                 or re.fullmatch(r"[0-9a-f]{64}", identity_digest) is None
                 or type(observation_digest) is not str
@@ -304,7 +309,7 @@ def validate_evidence_matrix(value, root=ROOT):
                 or report.get("lane_status") != "passed"
                 or report.get("evidence_class") != "isolated_integration"
                 or report.get("repeat_runs") != 2
-                or report.get("aggregate") not in {"blocked", "passed"}
+                or report.get("aggregate") not in {"blocked", "failed", "passed"}
                 or report_components
                 != {
                     name: {"commit": item["commit"], "path": item["path"]}

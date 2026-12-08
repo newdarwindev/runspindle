@@ -317,7 +317,7 @@ class Oracles(unittest.TestCase):
                 "lane_status": "passed",
                 "evidence_class": "isolated_integration",
                 "repeat_runs": 2,
-                "aggregate": "blocked",
+                "aggregate": "failed",
                 "sources": {
                     "components": {
                         name: {"commit": item["commit"], "path": item["path"]}
@@ -372,6 +372,16 @@ class Oracles(unittest.TestCase):
 
             report_file.write_bytes(report_bytes)
             phase_receipt["independent_observations_sha256"] = "not-a-digest"
+            receipt_bytes = json.dumps(phase_receipt, sort_keys=True).encode()
+            receipt_file.write_bytes(receipt_bytes)
+            phase["current_joint_receipt"]["sha256"] = digest(receipt_bytes)
+            with self.assertRaisesRegex(
+                scenario.Blocked, "joint receipt does not bind"
+            ):
+                scenario.validate_evidence_matrix(matrix, root)
+
+            phase_receipt["independent_observations_sha256"] = "c" * 64
+            phase_receipt["repeat_outcome_sha256"] = ["bad", "bad"]
             receipt_bytes = json.dumps(phase_receipt, sort_keys=True).encode()
             receipt_file.write_bytes(receipt_bytes)
             phase["current_joint_receipt"]["sha256"] = digest(receipt_bytes)
