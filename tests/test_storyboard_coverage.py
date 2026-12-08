@@ -41,6 +41,21 @@ class StoryboardCoverageTests(unittest.TestCase):
             review["component_capture_pins"]["console"],
             "e4479e9d6403ad30326987db2ceaf61c5550500d",
         )
+        ax_review = review["computed_accessibility_tree_review"]
+        ax_receipt = ROOT / ax_review["receipt"]
+        self.assertEqual(ax_review["status"], "passed_spot_check")
+        self.assertEqual(ax_review["screen_reader"], "not_run")
+        self.assertEqual(
+            hashlib.sha256(ax_receipt.read_bytes()).hexdigest(),
+            ax_review["sha256"],
+        )
+        ax_evidence = json.loads(ax_receipt.read_text())
+        self.assertEqual(
+            ax_evidence["source_revision"],
+            review["component_capture_pins"]["console"],
+        )
+        self.assertEqual(ax_evidence["environment"]["external_requests"], 0)
+        self.assertEqual(ax_evidence["result"]["unlabeled_interactive_count"], 0)
         self.assertEqual(review["generated_reference_review"]["status"], "approved_synthetic_reference")
         self.assertEqual(set(review["stories"]), {"h01", "h06", "h07", "h08", "h09"})
         capture_root = ROOT / "visual/product-captures/console-e4479e9"
