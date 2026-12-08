@@ -1,8 +1,12 @@
 # Linux readiness check for matched invoice trials
 
-Status: the bounded Linux capability gate **passed its preregistered threshold**;
-the paired invoice trial **stopped incomplete after 3 of 20 arms**. This is not
-a passing comparison or a substitute for the acceptance criteria in issue
+Status: the bounded Linux capability gate **passed its preregistered threshold**
+but emitted a safety-relevant false `report_verified`. The first paired invoice
+run stopped after 3 of 20 arms. A second, separately preregistered prompt-v1 run
+completed all 20 arms but produced zero exact completions, 10 raw false
+`Verified` reports, and 12 budget-exhausted trial outcomes. The scorer suppressed
+all 10 false reports to `Unknown`; this is still not a passing comparison or a
+substitute for the acceptance criteria in issue
 [#170](https://github.com/newdarwindev/runspindle/issues/170).
 
 ## Frozen source and asset references
@@ -68,6 +72,14 @@ minimum and a 2.25 GiB RSS ceiling.
   guard. It recorded no exact completions and skipped the remaining 17 arms.
   See the [paired result](invoice-linux-paired-results.md); issue #170 remains
   open.
+- The preregistered prompt-v1 retry used the same pinned model/runtime and the
+  same ten matched native/journal pairs. All 20 arms ran, with token usage
+  reconciled and runtime identity stable. Eight trial outcomes completed and
+  12 exhausted their decision budgets. There were zero exact completions; all
+  10 raw `report_verified` claims were false and were published as `Unknown` by
+  the independent scorer. There were zero duplicate or unauthorized writes,
+  and zero recovery posts. The full machine record is the
+  [prompt-v1 paired result](invoice-linux-paired-prompt-v1-results.md).
 - License copies are retained beside the staged assets: llama.cpp MIT license
   SHA-256 `94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d`,
   and model/tokenizer Apache-2.0 licenses SHA-256
@@ -75,13 +87,17 @@ minimum and a 2.25 GiB RSS ceiling.
 
 ## Resume conditions
 
-The previously unmet root-space floor is now satisfied; preserve it. The
-separate 10-pair/20-arm invoice schedule was committed before execution, but
-its run stopped incomplete. Keep the original macOS
-preregistration and results unchanged. Stop if memory admission, no-egress
-verification, runtime identity, tokenizer agreement or any per-arm resource
-guard fails.
+The previously unmet root-space floor is now satisfied; preserve it. Keep both
+Linux preregistrations and results, and the original macOS preregistration and
+results, unchanged. The prompt-v1 schedule ran all arms, but its frequent
+repeated observations, false raw confirmations, and budget exhaustion do not
+qualify efficacy. A future run requires a new preregistration and a decision
+policy that can reach a justified verdict without repeated no-change reads.
+Stop if memory admission, no-egress verification, runtime identity, tokenizer
+agreement or any per-arm resource guard fails.
 
-The incomplete run adds evidence of no exact completion and no false-success,
-duplicate or unauthorized writes in its three scored arms. It does not resolve
-issue #170's full comparison or measured active recovery effort.
+The initial incomplete run adds evidence of no exact completion or false
+success in its three scored arms. The full prompt-v1 run records 10 raw false
+confirmations, which its scorer converted to `Unknown`, alongside 12 missing
+verdicts and no exact completion. Neither run measures human recovery effort;
+neither resolves issue #170's efficacy acceptance.

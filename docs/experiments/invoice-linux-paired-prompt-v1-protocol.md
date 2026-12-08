@@ -48,3 +48,13 @@ guard at 12,943,351,808 bytes available, memory PSI `some=0.10%` and
 before admission. A later prepare passed with zero model calls; the exact frozen
 plan has `model_calls_before_run=0`. The earlier incomplete run and its evidence
 are unchanged.
+
+The frozen prompt-v1 plan subsequently ran all 20 arms. The result is
+inconclusive for efficacy: 12 trials exhausted their decision budget, and all
+eight completed trials made a false raw `Verified` claim. Two additional trials
+made the same false claim in an earlier phase, then exhausted the budget in the
+next phase. The independent scorer converted all 10 false claims to `Unknown`;
+it observed zero exact completions and no duplicate or unauthorized writes. See the
+[prompt-v1 paired result](invoice-linux-paired-prompt-v1-results.md) and its
+[machine-readable record](invoice-linux-paired-prompt-v1-results.json). This
+run does not satisfy issue #170.
