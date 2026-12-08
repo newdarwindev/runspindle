@@ -24,8 +24,10 @@ the other phases.
 Each passing phase receipt also binds a hash-matched run report for the same
 phase, with two repeats and the exact composition component pins. Its
 independent-observation digest must equal the canonical digest of the report's
-independent observations. Invalid repeat/observation digests, missing reports,
-stale report bytes or mismatched pins keep the aggregate blocked.
+independent observations, and its two repeat digests must equal the report's
+per-repeat hashes over both component outcomes and independent observations.
+Invalid repeat/observation digests, missing reports, stale report bytes or
+mismatched pins keep the aggregate blocked.
 
 The reviewed `runspindle.integration.v1` extension leaves Runtime v1 and the
 synthetic fixture format unchanged. Component gitlinks/lock entries and core's

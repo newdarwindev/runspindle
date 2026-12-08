@@ -1,6 +1,6 @@
 {
   "aggregate": "blocked",
-  "aggregate_rule": "A joint aggregate is passed only when every H01-H12 phase is passed with a current-revision receipt bound to its fixture, sources, dependency component pins, composition lock, and hash-matched repeated lane report whose independent-observation digest matches the report, and a two-run joint receipt binds one identity chain, all restart checkpoints, independent effect/state/teardown observations, and a detected broken case. Any failed phase fails; any blocked, not_run, unknown, or missing evidence blocks.",
+  "aggregate_rule": "A joint aggregate is passed only when every H01-H12 phase is passed with a current-revision receipt bound to its fixture, sources, dependency component pins, composition lock, and hash-matched repeated lane report whose independent-observation and per-repeat outcome digests match the report, and a two-run joint receipt binds one identity chain, all restart checkpoints, independent effect/state/teardown observations, and a detected broken case. Any failed phase fails; any blocked, not_run, unknown, or missing evidence blocks.",
   "components": {
     "browser": {
       "commit": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
@@ -159,7 +159,7 @@
         },
         {
           "path": "tools/runtime_integration_scenario.py",
-          "sha256": "a8924ee1da204f38736860aaeaa30491ceb1e10298f41a64c836a9ef0ae5e76c"
+          "sha256": "7b85a8b21aafb54780804e8113dbb13c75620eb75251fc5427b14880def96034"
         }
       ],
       "status": "blocked",
@@ -374,7 +374,7 @@
         },
         {
           "path": "tools/runtime_integration_scenario.py",
-          "sha256": "a8924ee1da204f38736860aaeaa30491ceb1e10298f41a64c836a9ef0ae5e76c"
+          "sha256": "7b85a8b21aafb54780804e8113dbb13c75620eb75251fc5427b14880def96034"
         }
       ],
       "status": "blocked",

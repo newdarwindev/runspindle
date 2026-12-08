@@ -285,6 +285,7 @@ def validate_evidence_matrix(value, root=ROOT):
                 else None
             )
             report_observations = report.get("independent_observations")
+            report_repeat_hashes = report.get("repeat_outcome_sha256")
             report_observation_digest = (
                 sha(
                     json.dumps(
@@ -322,6 +323,7 @@ def validate_evidence_matrix(value, root=ROOT):
                 or report.get("lane_status") != "passed"
                 or report.get("evidence_class") != "isolated_integration"
                 or report.get("repeat_runs") != 2
+                or report_repeat_hashes != repeat_hashes
                 or report.get("aggregate") not in {"blocked", "failed", "passed"}
                 or report_components
                 != {
@@ -824,6 +826,24 @@ def observe_delivery(directory, context):
     }
 
 
+def repeated_outcome_digests(independent, component):
+    if not independent or len(independent) != len(component):
+        raise Blocked("missing repeated integration outcome")
+    return [
+        sha(
+            json.dumps(
+                {
+                    "independent_observations": observed,
+                    "component_outcomes": outcomes,
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode()
+        )
+        for observed, outcomes in zip(independent, component)
+    ]
+
+
 def run(lane, platform_prepared, core_prepared, root=ROOT):
     config = validate_manifest(
         json.loads((root / "specs/runtime-integration-scenarios-v1.json").read_text())
@@ -916,6 +936,8 @@ def run(lane, platform_prepared, core_prepared, root=ROOT):
         "independent seeded outcomes differ",
     )
     check(all(o == component[0] for o in component), "component seeded outcomes differ")
+    check(len(independent) == config["repeat_runs"], "wrong integration repeat count")
+    repeat_hashes = repeated_outcome_digests(independent, component)
     return {
         "schema_version": "runspindle.integration-scenario-report.v1",
         "lane": lane,
@@ -929,6 +951,7 @@ def run(lane, platform_prepared, core_prepared, root=ROOT):
         "boundary_matrix": LANES[lane],
         "independent_observations": independent[0],
         "component_outcomes": component[0],
+        "repeat_outcome_sha256": repeat_hashes,
         "normalized_outcome_sha256": sha(
             json.dumps(independent[0], sort_keys=True).encode()
         ),
