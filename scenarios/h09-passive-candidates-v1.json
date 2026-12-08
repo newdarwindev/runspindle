@@ -1,9 +1,9 @@
 {
   "version": "runspindle.h09-passive-candidates.v1",
   "composition_pins": {
-    "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+    "core": "8fd353625fb7724ae0aadd4b6ff16a36b4b3c898",
     "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
-    "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+    "browser": "7434d5a0422bb169ea5be17b45657679a82e4791",
     "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921",
     "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b",
     "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",

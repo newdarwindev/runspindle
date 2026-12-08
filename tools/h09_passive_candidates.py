@@ -63,7 +63,7 @@ def stage(
         f"{name}: candidate revision mismatch",
     )
     members = (
-        (("Cargo.toml", "Cargo.lock", "src") if current_pins else
+        (("Cargo.toml", "Cargo.lock", "src", "examples", "tests/fixtures") if current_pins else
          ("Cargo.toml", "Cargo.lock", "src", "tests/fixtures"))
         if name == "core"
         else ("browser_runtime",)

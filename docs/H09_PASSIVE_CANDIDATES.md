@@ -67,16 +67,22 @@ offline evidence for the passive seam. Actual desktop streaming, a real
 Console client, authenticated native adapters, and full integration at the
 composition gitlinks still require separate verification.
 
-## Current composition pins
+## Composition pin compatibility
 
-The [2026-12-08 current-pin run](h09-current-pins-run-20261208.json) uses the
-Core and Browser revisions from the checked-in composition lock. The Browser
-source stages, but the Core worker does not compile: Core pin
+The initial [2026-12-08 current-pin run](h09-current-pins-run-20261208.json)
+used the old Core and Browser revisions from the checked-in composition lock.
+The Browser source staged, but the Core worker could not compile: Core pin
 `18b5d65392b176e1ab6c4b65ac27e941f530956c` lacks the `browser_control`,
 `browser_effect_registry`, and `browser_effect_wire` APIs required by the
 scenario. The harness emits a machine-readable blocked receipt and exits 78;
-it does not report a pass or run Browser observations. The reviewed candidate
-pair above remains a separate result.
+it does not report a pass or run Browser observations.
+
+The root lock now selects Core `8fd353625fb7724ae0aadd4b6ff16a36b4b3c898`
+and Browser `7434d5a0422bb169ea5be17b45657679a82e4791`, the current merged
+component-main revisions. The [current-main pair replay](h09-main-pair-run-20261208.json)
+passes the H09 passive Core/Browser seam and detects the wrong-account scope
+mutation. It does not qualify the other five components, actual desktop
+streaming, or the full H09 system aggregate.
 
 ## Executed candidate replay
 

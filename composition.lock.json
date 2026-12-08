@@ -5,7 +5,7 @@
       "component": "core",
       "repository": "newdarwindev/runspindle-core",
       "path": "components/core",
-      "commit": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+      "commit": "8fd353625fb7724ae0aadd4b6ff16a36b4b3c898",
       "url": "https://github.com/newdarwindev/runspindle-core.git"
     },
     {
@@ -19,7 +19,7 @@
       "component": "browser",
       "repository": "newdarwindev/runspindle-browser",
       "path": "components/browser",
-      "commit": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+      "commit": "7434d5a0422bb169ea5be17b45657679a82e4791",
       "url": "https://github.com/newdarwindev/runspindle-browser.git"
     },
     {
