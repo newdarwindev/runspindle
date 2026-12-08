@@ -1,0 +1,29 @@
+{
+  "version": "runspindle.h05-browser-effect-run.v1",
+  "observed_at": "2026-12-07T20:12:24Z",
+  "composition_head": "776e9f1051a9982dc5d9a238d14c9e283e9b850d",
+  "browser_commit": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+  "composition_lock_sha256": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+  "manifest_sha256": "259052a9497fd6edde4db339f2269c8c1ed997530bdc68e24d0206656e5579c4",
+  "runtime": {"python": "3.14.8", "sqlite": "3.53.4"},
+  "runs": {"normal": {"status": "passed", "repeats": 2}, "optimized": {"status": "passed", "repeats": 2}, "unit_tests": {"status": "passed", "count": 2}},
+  "cases": {
+    "lost_reply": {"site_effects": 1, "outcome": "confirmed", "readback_faults": ["timeout", "wrong_digest", "wrong_revision", "revoked", "worker_crash"]},
+    "crash_before_site_commit": {"site_effects": 0, "outcome": "unknown"},
+    "crash_after_site_commit": {"site_effects": 1, "outcome": "confirmed"}
+  },
+  "mutations_detected": ["duplicate_submit", "stale_observation", "readback_digest"],
+  "component_pins": {
+    "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+    "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+    "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+    "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+    "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
+    "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b",
+    "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
+  },
+  "external_site": "synthetic_sqlite",
+  "authority": "synthetic_guard",
+  "core_host_joint_and_live_acceptance": "blocked",
+  "browser_lane": "passed"
+}
