@@ -1,0 +1,199 @@
+{
+  "schema": "runspindle.product-capture-review.v1",
+  "scope": "Issue #148 links component-owned captures and records unavailable product states separately from approved storyboard references.",
+  "composition_pins": {
+    "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921",
+    "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f"
+  },
+  "component_capture_pins": {
+    "console": "e4479e9d6403ad30326987db2ceaf61c5550500d"
+  },
+  "computed_accessibility_tree_review": {
+    "status": "passed_spot_check",
+    "component_revision": "e4479e9d6403ad30326987db2ceaf61c5550500d",
+    "receipt": "visual/product-captures/console-e4479e9/accessibility-tree-review.json",
+    "sha256": "81ef7b29536a442d0440a29043124e1de79a8d9e7201aca181592ead970b5dc0",
+    "screen_reader": "covered_by_separate_scoped_manual_review"
+  },
+  "manual_screen_reader_review": {
+    "status": "passed_scoped_initial_and_dialog_flow",
+    "component_revision": "e4479e9d6403ad30326987db2ceaf61c5550500d",
+    "receipt": "visual/product-captures/console-e4479e9/screen-reader-review.json",
+    "sha256": "421a8d07753a760707b14809da67e00a94570446393e16dbd7a9e97bb03e12c6",
+    "scope": "Console synthetic read-only capture; initial and dialog states only",
+    "broader_story_accessibility": "not_assessed"
+  },
+  "generated_reference_review": {
+    "status": "approved_synthetic_reference",
+    "reviewed_composition_commit": "64be21243749cecc4d214b6f372ff42eda0b0c61",
+    "receipt": "visual/coverage.json#independent_storyboard_review",
+    "receipt_sha256": "85bd32e8cf1f0d775bba8de696e40a6132a88cfd344300467b6b23234e3c50ae",
+    "pixel_difference_threshold": 0,
+    "responsive_widths_css_px": [320, 390, 768, 1440],
+    "keyboard_focus_order": "passed_dom_order_and_reverse_traversal_at_each_width",
+    "text_contrast_minimum_ratio": 4.5,
+    "long_identity_at_200_percent_css_zoom": "passed",
+    "scope_limit": "This review approves the generated reference images. It does not approve an implemented application, a live integration, or publication."
+  },
+  "stories": {
+    "h01": {
+      "issue": 8,
+      "candidate_disposition": "revise",
+      "component_capture_status": "partial_component_capture",
+      "component": "tether",
+      "component_revision": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921",
+      "component_evidence": {
+        "url": "https://github.com/newdarwindev/runspindle-tether/blob/1e8d2091c55dfad47fdc64ec2e73fcd946da9921/docs/visual-reference/evidence.json",
+        "sha256": "49beb85df3e68da4e0bde3a9f328d281bed80d7d043d779c25912e45b537465d"
+      },
+      "component_capture_review": "unapproved_local_render_approximation",
+      "captures": {
+        "admitted": {
+          "url": "https://github.com/newdarwindev/runspindle-tether/blob/1e8d2091c55dfad47fdc64ec2e73fcd946da9921/docs/visual-reference/admitted.png",
+          "sha256": "20e712ab8dc82a94762fee3f8daca5e7c45bb2e0e2358660fdacdd77c2f8abf8"
+        },
+        "running": {
+          "url": "https://github.com/newdarwindev/runspindle-tether/blob/1e8d2091c55dfad47fdc64ec2e73fcd946da9921/docs/visual-reference/running.png",
+          "sha256": "7aae2f0ef58a0e0015029f4687a51c8d497f0fbad49f0b5ad2020bf35e67cebb"
+        },
+        "unknown": {
+          "url": "https://github.com/newdarwindev/runspindle-tether/blob/1e8d2091c55dfad47fdc64ec2e73fcd946da9921/docs/visual-reference/unknown.png",
+          "sha256": "6f9234ca4725762d331dff1786f1bd1fe39dd47cbb50f0b91112ff983e1807d9"
+        }
+      },
+      "capture_evidence": "Synthetic Tether renderer output at the composition pin; not an actual Slack capture.",
+      "responsive_widths_css_px": [320, 390, 768, 1440],
+      "keyboard": "automated_traversal_and_space_expansion_passed; manual_spot_check_passed",
+      "screen_reader": "not_run",
+      "actual_slack": "not_run",
+      "revise_reason": "The Tether component capture is available, but the cross-surface application state and actual Slack remain unobserved."
+    },
+    "h06": {
+      "issue": 13,
+      "candidate_disposition": "revise",
+      "component_capture_status": "partial_synthetic_component_capture",
+      "component": "console",
+      "component_revision": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+      "component_capture_revision": "e4479e9d6403ad30326987db2ceaf61c5550500d",
+      "visual_reference_revision": "a0706bc907beb17fa5b4a6ad11639d45a02bf9be",
+      "component_capture_review": "synthetic_read_only_console_ui",
+      "component_evidence": {
+        "url": "https://github.com/newdarwindev/runspindle-console/tree/e4479e9d6403ad30326987db2ceaf61c5550500d/ui",
+        "receipt": "visual/product-captures/console-e4479e9/evidence.json",
+        "sha256": "ab88cf634d0f9af1e49ef31b2df109bc698b6c3e83fae44a70b194ea02fc034f"
+      },
+      "captures": {
+        "takeover_pending_mobile": {
+          "file": "visual/product-captures/console-e4479e9/takeover-pending-390.png",
+          "sha256": "f4aed2ae6d20144968eb87a72f91bd6fc7fa178cbc0d4d1211d4c0b635accd13"
+        },
+        "fresh_desktop": {
+          "file": "visual/product-captures/console-e4479e9/fresh-1440.png",
+          "sha256": "17040f1a2ddc949778f339f428c4aedf9387afc13e4b6516a6f601b70f115889"
+        }
+      },
+      "capture_evidence": "Exact-revision screenshots of the synthetic read-only Console shell. The takeover-pending view states that no viewer opened and no control capability is connected.",
+      "responsive_accessibility": {
+        "tested_widths_css_px": [320, 390, 768, 1440],
+        "horizontal_overflow": "none observed",
+        "keyboard_dialog": "focus trap, Escape close and focus return passed at 1440 CSS px",
+        "screen_reader": "not_run"
+      },
+      "revise_reason": "This component capture is synthetic and read-only; it does not demonstrate an actual viewer, passive input count, authenticated closure or target readback."
+    },
+    "h07": {
+      "issue": 14,
+      "candidate_disposition": "revise",
+      "component_capture_status": "partial_component_capture",
+      "component": "tether",
+      "component_revision": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921",
+      "component_evidence": {
+        "url": "https://github.com/newdarwindev/runspindle-tether/blob/1e8d2091c55dfad47fdc64ec2e73fcd946da9921/docs/visual-reference/evidence.json",
+        "sha256": "49beb85df3e68da4e0bde3a9f328d281bed80d7d043d779c25912e45b537465d"
+      },
+      "component_capture_review": "unapproved_local_render_approximation",
+      "captures": {
+        "unknown": {
+          "url": "https://github.com/newdarwindev/runspindle-tether/blob/1e8d2091c55dfad47fdc64ec2e73fcd946da9921/docs/visual-reference/unknown.png",
+          "sha256": "6f9234ca4725762d331dff1786f1bd1fe39dd47cbb50f0b91112ff983e1807d9"
+        },
+        "delivered": {
+          "url": "https://github.com/newdarwindev/runspindle-tether/blob/1e8d2091c55dfad47fdc64ec2e73fcd946da9921/docs/visual-reference/delivered.png",
+          "sha256": "019d062f3b571363ac31530efe3a07402379d700cdb3fefccc5104b705d22faa"
+        }
+      },
+      "capture_evidence": "Unapproved synthetic Tether renderer candidates at the composition pin; they cover message delivery states only, not Console acceptance or end-to-end delivery.",
+      "responsive_widths_css_px": [320, 390, 768, 1440],
+      "keyboard": "automated_traversal_and_space_expansion_passed; manual_spot_check_passed",
+      "screen_reader": "not_run",
+      "actual_slack": "not_run",
+      "revise_reason": "The component capture does not cover the Console acceptance state or prove the exact cross-surface artifact receipt."
+    },
+    "h08": {
+      "issue": 15,
+      "candidate_disposition": "revise",
+      "component_capture_status": "partial_synthetic_component_capture",
+      "component": "console",
+      "component_revision": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+      "component_capture_revision": "e4479e9d6403ad30326987db2ceaf61c5550500d",
+      "visual_reference_revision": "a0706bc907beb17fa5b4a6ad11639d45a02bf9be",
+      "component_capture_review": "synthetic_read_only_console_ui",
+      "component_evidence": {
+        "url": "https://github.com/newdarwindev/runspindle-console/tree/e4479e9d6403ad30326987db2ceaf61c5550500d/ui",
+        "receipt": "visual/product-captures/console-e4479e9/evidence.json",
+        "sha256": "ab88cf634d0f9af1e49ef31b2df109bc698b6c3e83fae44a70b194ea02fc034f"
+      },
+      "captures": {
+        "stale_desktop": {
+          "file": "visual/product-captures/console-e4479e9/stale-1440.png",
+          "sha256": "558c8a6a70202db2a1415419ca886a2d38aaa34964deb9451a03449014bf1c2a"
+        },
+        "offline_mobile": {
+          "file": "visual/product-captures/console-e4479e9/offline-390.png",
+          "sha256": "ca3688cf43b8db85f5accff09ca13c6bb8a6692a6fa893fec1e8b6285f583e98"
+        }
+      },
+      "capture_evidence": "Exact-revision screenshots show synthetic stale and offline projection states. The page reports no live backend; it does not show a persisted event or telemetry receiver readback.",
+      "responsive_accessibility": {
+        "tested_widths_css_px": [320, 390, 768, 1440],
+        "horizontal_overflow": "none observed",
+        "keyboard_dialog": "focus trap, Escape close and focus return passed at 1440 CSS px",
+        "screen_reader": "not_run"
+      },
+      "revise_reason": "The read-only synthetic view does not prove native telemetry emission, receiver persistence, Console freshness or exact event readback."
+    },
+    "h09": {
+      "issue": 16,
+      "candidate_disposition": "revise",
+      "component_capture_status": "partial_synthetic_component_capture",
+      "component": "console",
+      "component_revision": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+      "component_capture_revision": "e4479e9d6403ad30326987db2ceaf61c5550500d",
+      "visual_reference_revision": "a0706bc907beb17fa5b4a6ad11639d45a02bf9be",
+      "component_capture_review": "synthetic_read_only_console_ui",
+      "component_evidence": {
+        "url": "https://github.com/newdarwindev/runspindle-console/tree/e4479e9d6403ad30326987db2ceaf61c5550500d/ui",
+        "receipt": "visual/product-captures/console-e4479e9/evidence.json",
+        "sha256": "ab88cf634d0f9af1e49ef31b2df109bc698b6c3e83fae44a70b194ea02fc034f"
+      },
+      "captures": {
+        "fresh_desktop": {
+          "file": "visual/product-captures/console-e4479e9/fresh-1440.png",
+          "sha256": "17040f1a2ddc949778f339f428c4aedf9387afc13e4b6516a6f601b70f115889"
+        },
+        "offline_mobile": {
+          "file": "visual/product-captures/console-e4479e9/offline-390.png",
+          "sha256": "ca3688cf43b8db85f5accff09ca13c6bb8a6692a6fa893fec1e8b6285f583e98"
+        }
+      },
+      "capture_evidence": "Exact-revision screenshots show synthetic fresh and offline task/host projections. Synthetic identity values and the no-live-backend label remain visible.",
+      "responsive_accessibility": {
+        "tested_widths_css_px": [320, 390, 768, 1440],
+        "horizontal_overflow": "none observed",
+        "keyboard_dialog": "focus trap, Escape close and focus return passed at 1440 CSS px",
+        "screen_reader": "not_run"
+      },
+      "revise_reason": "The synthetic projection does not prove an authorized live host descriptor, fleet freshness, actual native session state or cross-component identity binding."
+    }
+  }
+}

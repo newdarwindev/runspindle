@@ -67,3 +67,30 @@ their corresponding cards. Baseline acceptance remains pending review.
 [Coverage manifest](../visual/coverage.json) records the 60 issue dispositions from #30, the composition parent and five hero parents' visual criteria, and the six canonical generation families. A hero ID and state locate a frame in the scenario manifest and its named PNG in the evidence manifest. A family and state identify a canonical source at the pinned revision. Entries marked behavioral remain with their parent. Document families use their own page or slide dimensions. The family slots track later composition comparisons.
 
 The independent review entry records acceptance of the five generated storyboard references at the tested revision and the zero-pixel threshold. The retained rendering receipt predates that decision. Reopen the affected review if its source, fixture, state vocabulary, geometry, threshold or reference bytes change. When a parent adds a visible surface, update its disposition and canonical family, or add a new state in the existing family. Record its fixture, geometry, reference and later capture slot before extending the coverage claim.
+
+## Exact component captures and current dispositions
+
+The [product-capture review](../visual/product-capture-review.json) separates
+the approved synthetic storyboard references from captures retained by
+component renderers. At the locked Tether revision, H01 has admitted, running
+and unknown captures, and H07 has unknown and delivered captures. These images
+are synthetic component-renderer output; the retained contact sheet labels
+them unapproved local render approximations. Actual Slack and the end-to-end
+Console/Tether state were not run. Each is marked revise for the composition
+candidate.
+
+H06, H08 and H09 now link screenshots from the exact Console UI commit
+`e4479e9d6403ad30326987db2ceaf61c5550500d` in
+[`visual/product-captures/console-e4479e9/`](../visual/product-captures/console-e4479e9/evidence.json).
+This is a synthetic, read-only observation shell, captured offline at 320, 390,
+768 and 1440 CSS px. No horizontal overflow was observed; the dialog focus trap,
+Escape close and focus return passed. Screen-reader review was not run. The H06
+capture explicitly shows no viewer opened; H08 shows synthetic stale/offline
+states; H09 shows synthetic fresh/offline task and host projections. These are
+captures of the implemented Console component UI, not evidence of a live
+runtime, viewer, persisted telemetry, authorized host or integrated composition.
+
+The original composition pin remains `d89ce7efd3545ba78e25452383ee88bc4c59e48f`;
+the newer UI capture pin is recorded separately. All three candidates remain
+revise until their live and cross-component criteria are observed. Component
+screen-reader review and publication approval remain unassessed.

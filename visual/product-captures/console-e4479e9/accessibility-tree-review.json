@@ -1,0 +1,106 @@
+{
+  "schema": "runspindle.console.computed-accessibility-tree.v1",
+  "review_date": "2026-12-08",
+  "source_revision": "e4479e9d6403ad30326987db2ceaf61c5550500d",
+  "source_tree_git_oid": "b0111eb132d33cc7dea55670cacd8305aa043841",
+  "package_lock_sha256": "f36b50ed68610fcf49f1363569acc468cd9d1f88d4d3c068dd6fdcc29914aa51",
+  "browser": {
+    "name": "Chromium",
+    "version": "156.0.8078.47",
+    "executable_sha256": "2254527d9535f2b6ba7d11b536cc29d631879546d80f4b88d35791300ec36f5c",
+    "playwright": "1.58.2"
+  },
+  "environment": {
+    "offline": true,
+    "external_requests": 0,
+    "viewport_css_px": {
+      "width": 1440,
+      "height": 900
+    },
+    "generated_bundle": "/srv/builds/runspindle-quality-ui/a11y-review-exact-20261208"
+  },
+  "method": "Chromium DevTools Accessibility.getFullAXTree; role/name/focusable spot check only; not a screen-reader audit.",
+  "states": [
+    {
+      "state": "initial",
+      "nodes": [
+        {
+          "role": "combobox",
+          "name": "Synthetic scenario",
+          "focusable": true
+        },
+        {
+          "role": "heading",
+          "name": "Know what is observed. Keep authority separate.",
+          "focusable": false
+        },
+        {
+          "role": "region",
+          "name": "Read-only task projection",
+          "focusable": true
+        },
+        {
+          "role": "button",
+          "name": "Inspect evidence boundary",
+          "focusable": true
+        },
+        {
+          "role": "link",
+          "name": "Browse synthetic tasks",
+          "focusable": true
+        },
+        {
+          "role": "heading",
+          "name": "Task projection",
+          "focusable": false
+        },
+        {
+          "role": "status",
+          "name": "",
+          "focusable": false
+        }
+      ],
+      "unlabeled_interactive_count": 0
+    },
+    {
+      "state": "dialog-open",
+      "nodes": [
+        {
+          "role": "dialog",
+          "name": "Observation is not authority",
+          "focusable": true
+        },
+        {
+          "role": "heading",
+          "name": "Observation is not authority",
+          "focusable": false
+        },
+        {
+          "role": "button",
+          "name": "Cancel inspection",
+          "focusable": true
+        },
+        {
+          "role": "button",
+          "name": "Close inspection",
+          "focusable": true
+        },
+        {
+          "role": "region",
+          "name": "Read-only task projection",
+          "focusable": true
+        },
+        {
+          "role": "status",
+          "name": "",
+          "focusable": false
+        }
+      ],
+      "unlabeled_interactive_count": 0
+    }
+  ],
+  "result": {
+    "unlabeled_interactive_count": 0,
+    "screen_reader": "not_run"
+  }
+}

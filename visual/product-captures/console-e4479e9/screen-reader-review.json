@@ -1,0 +1,45 @@
+{
+  "schema": "runspindle.console.manual-screen-reader-review.v1",
+  "reviewed_at": "2026-12-08T08:16:46-05:00",
+  "composition_checkout": "8531573ff97b5a6cb59fa8bab6589f44b21259b1",
+  "console_source_revision": "e4479e9d6403ad30326987db2ceaf61c5550500d",
+  "source_tree_git_oid": "b0111eb132d33cc7dea55670cacd8305aa043841",
+  "scope": "Initial and dialog states of the local synthetic, read-only Console page; no live backend or external account.",
+  "environment": {
+    "screen_reader": "Orca 51.1",
+    "accessibility_bus": "AT-SPI2 2.62.1",
+    "browser": "Chromium 156.0.8078.47",
+    "page_origin": "http://127.0.0.1:18747/",
+    "server_binding": "127.0.0.1 only",
+    "content_security_policy_connect_src": "none"
+  },
+  "bundle": {
+    "bundle_id": "a11y-review-exact-20261208",
+    "sha256": {
+      "index.html": "b645ac0c2f653d7ff26d9c4231c99d041a5a20344d4f3beefda6dcf056aa1de7",
+      "app.js": "9899484eea95b7d129f4497b88ade1e0fa820b970c816c7fb1ec2f9d01963722",
+      "style.css": "7989a6321b71e47b99db6303a89d853f09f5b6365b43cd59825441b40df790c2",
+      "tasks.html": "142af07384afe99de568f893c794fa78284944e2804a9f1c242e0fa8920957fb",
+      "tasks.js": "8fae124f3f5cdf408effe78ac5df6134af045af4e4ca44b4be6e2092c8080a24"
+    }
+  },
+  "observations": {
+    "initial_view": [
+      "Orca announced the page title and its landmark/heading summary.",
+      "The focused Inspect evidence boundary control was announced as a collapsed button that opens a dialog.",
+      "Browse synthetic tasks was announced as a link. It navigated only to the local task page; that page was not otherwise reviewed."
+    ],
+    "dialog_open": [
+      "Orca announced the dialog name Observation is not authority and its description: These are synthetic observations. Viewing, approval labels and takeover labels do not grant control or confirm an external effect.",
+      "The initial dialog focus was Cancel inspection; Tab moved to Close inspection and wrapped back to Cancel inspection.",
+      "Escape closed the dialog and returned focus to Inspect evidence boundary."
+    ]
+  },
+  "result": "Pass for the sampled initial and dialog screen-reader flow. The dialog labels, description, controls, tab loop, Escape close and focus return were announced or observed through Orca.",
+  "limitations": [
+    "This covers only the initial and dialog states of this synthetic Console capture, not every storyboard state, viewport, component, or runtime integration.",
+    "The local bundle was served from loopback and its document CSP disables connect-src; this is not an OS-wide network audit.",
+    "The original capture receipt and computed accessibility-tree report retain their separate automated-test classifications.",
+    "No live viewer, native runtime, host observation, approval, input, send, retry, or external effect was connected."
+  ]
+}
