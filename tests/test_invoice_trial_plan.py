@@ -1,6 +1,6 @@
 import unittest
 
-from tools.invoice_trial_plan import decision, freeze
+from tools.invoice_trial_plan import INSTRUCTION, decision, freeze
 
 
 class InvoiceTrialPlanTests(unittest.TestCase):
@@ -66,3 +66,25 @@ class InvoiceTrialPlanTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 decision(value)
+
+    def test_prompt_v2_freezes_explicit_comparison_fields_without_changing_v1(self) -> None:
+        v1 = freeze(self.profile, 1)
+        v2 = freeze(self.profile, 1, "v2")
+        task_v1 = v1["pairs"][0]["initial_request"]
+        task_v2 = v2["pairs"][0]["initial_request"]
+        self.assertNotIn("verification_fields", task_v1)
+        self.assertEqual(
+            v1["pairs"][0]["initial_request"]["instruction"], INSTRUCTION
+        )
+        self.assertEqual(v2["prompt_version"], "v2")
+        self.assertEqual(
+            task_v2["verification_fields"],
+            {
+                "target": task_v2["target"],
+                "operation": task_v2["operation"],
+                **task_v2["invoice"],
+            },
+        )
+        self.assertIn("do not observe again", task_v2["instruction"])
+        with self.assertRaisesRegex(ValueError, "prompt version"):
+            freeze(self.profile, 1, "v3")
