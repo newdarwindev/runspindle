@@ -1,0 +1,67 @@
+{
+  "schema": "runspindle.console.issue-148-capture.v1",
+  "source_revision": "e4479e9d6403ad30326987db2ceaf61c5550500d",
+  "source_tree_git_oid": "b0111eb132d33cc7dea55670cacd8305aa043841",
+  "source_binding_sha256": "0eed21fe08ad9facafd9d3ac9980d19d4fd5996926f00a3eb149f11e419bb715",
+  "full_capture_receipt_sha256": "ebc41b0b24ed52001ff732897f3f7e886f8d4edc09c88575a324a67520f31e3e",
+  "capture": {
+    "classification": "exact-revision synthetic, read-only Console UI captures",
+    "source_environment": "Linux x86_64",
+    "browser": "Chromium 156.0.8078.47",
+    "playwright": "1.58.2",
+    "offline": true,
+    "live_backend": false,
+    "external_requests": 0,
+    "page_errors": 0,
+    "scenario_states": ["fresh", "stale", "offline", "takeover-pending"],
+    "tested_viewport_widths_css_px": [320, 390, 768, 1440],
+    "horizontal_overflow": false,
+    "keyboard_dialog": {
+      "focus_trapped": true,
+      "escape_closes": true,
+      "focus_restored": true,
+      "tab_steps": 5,
+      "viewport_width_css_px": 1440
+    },
+    "screen_reader": "not_run",
+    "scope_limit": "Synthetic projections only. No viewer, native runtime, telemetry readback, host observation, approval, input, send, or retry endpoint was connected."
+  },
+  "retained_captures": {
+    "fresh_desktop": {
+      "file": "fresh-1440.png",
+      "sha256": "17040f1a2ddc949778f339f428c4aedf9387afc13e4b6516a6f601b70f115889",
+      "state": "fresh",
+      "viewport_width_css_px": 1440
+    },
+    "fresh_mobile": {
+      "file": "fresh-390.png",
+      "sha256": "79460e16e0f15a883cce32c6c87c76fa671f842803fba3b799b9b765434b213e",
+      "state": "fresh",
+      "viewport_width_css_px": 390
+    },
+    "stale_desktop": {
+      "file": "stale-1440.png",
+      "sha256": "558c8a6a70202db2a1415419ca886a2d38aaa34964deb9451a03449014bf1c2a",
+      "state": "stale",
+      "viewport_width_css_px": 1440
+    },
+    "offline_desktop": {
+      "file": "offline-1440.png",
+      "sha256": "98f39678a47f0a2fcf6d0b408870015801a9dbc1732cd8598c72f6efb7a1330c",
+      "state": "offline",
+      "viewport_width_css_px": 1440
+    },
+    "offline_mobile": {
+      "file": "offline-390.png",
+      "sha256": "ca3688cf43b8db85f5accff09ca13c6bb8a6692a6fa893fec1e8b6285f583e98",
+      "state": "offline",
+      "viewport_width_css_px": 390
+    },
+    "takeover_pending_mobile": {
+      "file": "takeover-pending-390.png",
+      "sha256": "f4aed2ae6d20144968eb87a72f91bd6fc7fa178cbc0d4d1211d4c0b635accd13",
+      "state": "takeover-pending",
+      "viewport_width_css_px": 390
+    }
+  }
+}

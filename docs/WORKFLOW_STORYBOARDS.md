@@ -79,12 +79,18 @@ them unapproved local render approximations. Actual Slack and the end-to-end
 Console/Tether state were not run. Each is marked revise for the composition
 candidate.
 
-H06, H08 and H09 have no retained capture from the locked Console revision.
-That revision is a partial projection model, and its status records desktop
-integration and rendered accessibility as not implemented/not run. The
-separate Console visual-reference revision is kept as generated reference
-evidence; it is not described as an implemented-product capture. Its three
-composition candidates are marked revise. Responsive and keyboard results in
-the reference receipt apply to the generated storyboard, not to these
-unavailable product states. Component screen-reader review and publication
-approval remain unassessed.
+H06, H08 and H09 now link screenshots from the exact Console UI commit
+`e4479e9d6403ad30326987db2ceaf61c5550500d` in
+[`visual/product-captures/console-e4479e9/`](../visual/product-captures/console-e4479e9/evidence.json).
+This is a synthetic, read-only observation shell, captured offline at 320, 390,
+768 and 1440 CSS px. No horizontal overflow was observed; the dialog focus trap,
+Escape close and focus return passed. Screen-reader review was not run. The H06
+capture explicitly shows no viewer opened; H08 shows synthetic stale/offline
+states; H09 shows synthetic fresh/offline task and host projections. These are
+captures of the implemented Console component UI, not evidence of a live
+runtime, viewer, persisted telemetry, authorized host or integrated composition.
+
+The original composition pin remains `d89ce7efd3545ba78e25452383ee88bc4c59e48f`;
+the newer UI capture pin is recorded separately. All three candidates remain
+revise until their live and cross-component criteria are observed. Component
+screen-reader review and publication approval remain unassessed.
