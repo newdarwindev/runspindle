@@ -112,6 +112,7 @@ def clean_ids(raw: str) -> str:
 
 def parse_html(path: Path) -> ET.Element:
     raw = path.read_text(encoding="latin-1")
+    raw = re.sub(r"\A\s*<!doctype\s+html\s*>\s*", "", raw, count=1, flags=re.I)
     return ET.fromstring(clean_ids(raw))
 
 
@@ -215,6 +216,13 @@ def verify_document(root: ET.Element, output: Path) -> None:
             for row in (node for node in list(table) if node.tag == tag("tr"))
         ):
             raise ValueError("table contains an empty layout row")
+        if any(
+            not accessible_content(cell)
+            for row in (node for node in list(table) if node.tag == tag("tr"))
+            for cell in list(row)
+            if cell.tag in (tag("td"), tag("th"))
+        ):
+            raise ValueError("table contains an empty cell")
     for image in root.iter(tag("img")):
         if not image.get("alt"):
             raise ValueError("non-decorative image lacks alternative text")

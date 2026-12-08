@@ -7,6 +7,13 @@ from tools import build_accessible_reading_copies as builder
 
 
 class AccessibleReadingCopiesTests(unittest.TestCase):
+    def test_current_generated_copies_reparse_and_have_no_empty_layout_rows(self) -> None:
+        for name in builder.ARTIFACTS:
+            with self.subTest(artifact=name):
+                output = builder.OUTPUT / name / "index.html"
+                root = builder.parse_html(output)
+                builder.verify_document(root, output)
+
     def test_table_semantics_removes_layout_rows_and_keeps_data_rows(self) -> None:
         table = ET.Element(builder.tag("table"))
         ET.SubElement(table, builder.tag("tr"))
@@ -47,6 +54,20 @@ class AccessibleReadingCopiesTests(unittest.TestCase):
         ET.SubElement(table, builder.tag("tr"))
 
         with self.assertRaisesRegex(ValueError, "empty layout row"):
+            builder.verify_document(root, builder.OUTPUT / "paper/index.html")
+
+    def test_verify_document_rejects_empty_cells(self) -> None:
+        root = ET.Element(builder.tag("html"))
+        body = ET.SubElement(root, builder.tag("body"))
+        ET.SubElement(body, builder.tag("h1")).text = "Title"
+        table = ET.SubElement(body, builder.tag("table"), {"aria-label": "Table"})
+        header = ET.SubElement(table, builder.tag("tr"))
+        ET.SubElement(header, builder.tag("th"), {"scope": "col"}).text = "Value"
+        row = ET.SubElement(table, builder.tag("tr"))
+        ET.SubElement(row, builder.tag("td")).text = "known"
+        ET.SubElement(row, builder.tag("td"))
+
+        with self.assertRaisesRegex(ValueError, "empty cell"):
             builder.verify_document(root, builder.OUTPUT / "paper/index.html")
 
 
