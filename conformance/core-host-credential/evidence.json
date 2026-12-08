@@ -12,7 +12,8 @@
     "host_only_adapter_rechecks_target_digest_before_peer_effect",
     "signed_browser_scope_reaches_the_pinned_host_adapter_once",
     "account_origin_frame_and_epoch_changes_deny_before_host_effect",
-    "altered_signed_wire_is_denied_before_host_effect"
+    "altered_signed_wire_is_denied_before_host_effect",
+    "core_revocation_between_host_preflight_and_peer_check_denies_launch"
   ],
   "composition_pins": {
     "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
@@ -24,7 +25,7 @@
     "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
   },
   "evidence_class": "synthetic_pinned_component_conformance",
-  "interpretation": "Core policy_revision signs a digest commitment and the Host lifecycle adapter rechecks it. This uses generic Dispatch authority and demonstrates no credential-use permission.",
+  "interpretation": "Core policy_revision signs a digest commitment and the Host lifecycle adapter rechecks it. Generic Dispatch authority and revocation behavior are exercised; this demonstrates no credential-use permission.",
   "not_run": [
     "Browser Resolver",
     "credential-specific issuer or capability",
@@ -38,8 +39,9 @@
   "result": {
     "authorized_host_launches": 1,
     "failed": 0,
+    "launches_after_revocation": 0,
     "launches_after_scope_mutations": 0,
-    "passed": 5,
+    "passed": 6,
     "scope_mutations": [
       "principal",
       "account",
@@ -56,7 +58,7 @@
     ],
     "status": "passed"
   },
-  "root_base_commit": "776e9f1051a9982dc5d9a238d14c9e283e9b850d",
+  "root_base_commit": "31d5b4d6edff77633fdee8bfab2cd16f223912cb",
   "schema": "runspindle.core-host-browser-scope-conformance.v1",
   "source_files_sha256": {
     "components/core/src/authority.rs": "1743074ff355bcf2018119d1682f16b05d8973227c1e763e4659589be6002f78",
@@ -66,8 +68,8 @@
     "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
     "conformance/core-host-credential/Cargo.lock": "5f54554f0a9a2b92316a642ef1f376f39dbf2dc6690a9186bc2ce869c329f8e1",
     "conformance/core-host-credential/Cargo.toml": "ad608a068908a68f3f8b8444cf076206bda3ae144a2278da24e9ccb47437a044",
-    "conformance/core-host-credential/README.md": "f7afb1c4318a04673cfa540cbe5284194cfd53bb95041733850899caa20416d5",
-    "conformance/core-host-credential/src/lib.rs": "d8d8799115d2954f1e48d84767e917bac427eb84279f7eff29110d3b86ca3e1b",
+    "conformance/core-host-credential/README.md": "1868a5dde86c649174bb78f19ca6b45342a7ae4a2a744e64cdfcd71be1d048ff",
+    "conformance/core-host-credential/src/lib.rs": "518802dc05f564a608a5cf0c8956fc9b3f46312dc005dcb53ba000eb60d40525",
     "docs/BROWSER_CREDENTIAL_HERO.md": "770ce07658bbdb398f7797edb255de820d2dfb112ec48687e152651bf77bf2f8"
   },
   "system_acceptance": "blocked",
