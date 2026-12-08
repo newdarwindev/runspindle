@@ -142,6 +142,11 @@
           "evidence_role": "historical_or_component_only",
           "path": "docs/H02-integration-evidence.json",
           "sha256": "1f50e1d1d0d7d43d7b4d05d9f171d5d13bdecd5691b984c3dcbd40e7b19e59cb"
+        },
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/H02-current-integration-run-20261208.json",
+          "sha256": "a01b0899d51aa76e7ac95d787bd4ad238924ca2150689f04d04e3f0da07c78a8"
         }
       ],
       "required_real_pinned_components": [
@@ -164,7 +169,7 @@
       ],
       "status": "blocked",
       "title": "Pinned native-session recovery",
-      "blocker": "Re-run required after phase receipts began requiring a hash-matched repeated lane report."
+      "blocker": "Isolated H02 passed twice at the current locked component pins with report-bound repeat hashes. The full phase remains blocked pending a shared joint identity-chain receipt."
     },
     {
       "blocker": "Browser-only scope exists; Core/Host and joint identity/redirect/restart checks remain unqualified.",
@@ -331,7 +336,7 @@
       "title": "Passive viewing and authenticated handback"
     },
     {
-      "blocker": "Protected same-size mutation and current Core/Tether custody checks remain unqualified; the pinned lane report covers duplicate delivery and conflicting receipt fencing.",
+      "blocker": "The isolated Core/Platform delivery lane passed twice at the current locked component pins with report-bound repeat hashes. Tether source/transport and the shared joint identity-chain receipt remain unqualified, so the full phase remains blocked.",
       "current_joint_receipt": null,
       "dependency_component_pins": {
         "core": "d2755b2c8c24a75bc7b2830526e63b7081c0b3e3",
@@ -357,6 +362,11 @@
           "evidence_role": "historical_or_component_only",
           "path": "docs/H07-integration-evidence.json",
           "sha256": "e1f75a6367efae5386262244e17adb758c70af9cba172702c492afc3588b3807"
+        },
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/H07-current-integration-run-20261208.json",
+          "sha256": "799a4a8ef10f446a171ec61e641df72cec1aefe420d28190f124086906d1352d"
         }
       ],
       "required_real_pinned_components": [
