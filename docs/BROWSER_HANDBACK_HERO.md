@@ -58,3 +58,20 @@ and the pinned Browser component. Normal and optimized Python each passed two
 independent runs and detected the incomplete-closure mutant. This is Browser
 component evidence only; Core ownership, Console viewer closure and joint H06
 acceptance remain open.
+
+## Pinned Console component check (2026-12-08)
+
+The pinned Console component suite also passed on Node 24.21.0:
+
+```sh
+npm test --prefix components/console
+```
+
+All 14 tests passed. The [receipt](h06-console-component-tests-20261208.json)
+binds the composition and Console pins, scenario and test-source digests. The
+projection tests exercise a synthetic `openPassive` callback: they verify
+deduplication, zero calls to the control boundary, closure of delayed or stale
+handles, and close-on-disposal. They do not start KasmVNC, PinchTab or a real
+desktop viewer. At the pinned Core revision there is no browser lease module;
+Core browser ownership, authenticated release and the joint path remain
+unimplemented or unqualified. H06 system acceptance stays blocked.
