@@ -27,7 +27,7 @@ from tools.maintained_scenarios import decode
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "scenarios/refinery-serving-recovery-v1.json"
-FAULTS = ["forged_approval", "crash_after_load", "rejected_rollback"]
+FAULTS = ["forged_approval", "changed_candidate_binding", "stale_generation", "crash_after_load", "rejected_rollback"]
 DECODE: Callable[[Any], Any] = decode
 canonical: Callable[[object], bytes] = _canonical
 rows: Callable[[Path, str], list[tuple[Any, ...]]] = _rows
@@ -118,6 +118,7 @@ def begin_candidates(
             PROOF,
         )
         if index == 1:
+            deny_changed_candidate_binding(registry, version, key, approval)
             deny_forged(registry, version, key, approval)
         registry.begin(version, name, key, approval, expected_generation=index)
         checkpoint = crash_after_load if index == 1 else lambda _: None
@@ -125,6 +126,25 @@ def begin_candidates(
             registry.load(version, name, adapter, checkpoint=checkpoint) == "active",
             "initial activation failed",
         )
+
+
+def deny_changed_candidate_binding(
+    registry: Any, version: str, key: str, approval: Any
+) -> None:
+    before = registry.state("local")
+    try:
+        registry.begin(
+            version,
+            "changed-candidate",
+            key,
+            replace(approval, candidate_sha256=sha(b"changed candidate bytes")),
+            expected_generation=1,
+        )
+    except ValueError as exc:
+        require(str(exc) == "approval binding conflict", "changed bytes were not rejected")
+        require(registry.state("local") == before, "changed bytes altered serving state")
+        return
+    raise AssertionError("approval for changed candidate bytes was accepted")
 
 
 def deny_forged(registry: Any, version: str, key: str, approval: Any) -> None:
@@ -233,6 +253,19 @@ def worker(source: Path, data: Path, mode: str) -> None:
                 "confirmed loader rejection did not preserve prior selection",
             )
         elif mode == "rollback":
+            before = registry.state("local")
+            try:
+                registry.rollback(
+                    version, "stale-rollback", "local", expected_generation=2
+                )
+            except ValueError as exc:
+                require(
+                    str(exc) == "rollback ownership or history unavailable",
+                    "stale generation failed for an unexpected reason",
+                )
+            else:
+                raise AssertionError("stale generation rollback was accepted")
+            require(registry.state("local") == before, "stale generation changed state")
             registry.rollback(version, "rollback", "local", expected_generation=3)
             require(
                 registry.load(version, "rollback", adapter) == "active",
@@ -403,6 +436,8 @@ def run_case(source: Path, data: Path, spec: dict[str, Any]) -> dict[str, Any]:
         "rollback": rolled,
         **evaluation_readback(data / "refinery.sqlite", spec["budget_id"]),
         "forged_approval_loads": 0,
+        "changed_candidate_binding_loads": 0,
+        "stale_generation_loads": 0,
         "rejected_rollback_loads": 0,
     }
 
@@ -465,6 +500,7 @@ def run() -> dict[str, Any]:
             "repeat_runs": len(repeats),
             "observed": repeats[0],
             "mutations_detected": ["false_acknowledgement"],
+            "negative_cases": ["forged_approval", "changed_candidate_binding", "stale_generation"],
         }
 
 
