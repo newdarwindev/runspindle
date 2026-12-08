@@ -29,6 +29,7 @@ def freeze_inputs(
     tokenizer: Path,
     snapshot: dict[str, Any],
     capability_receipt: Path,
+    prompt_version: str = "v1",
 ) -> dict[str, Any]:
     cap = json.loads((CAPABILITY_WORK / "preregistration.json").read_bytes())
     gate = json.loads(capability_receipt.read_bytes())
@@ -90,6 +91,8 @@ def freeze_inputs(
             "monetary_spend": 0,
         },
     }
+    if prompt_version == "v2":
+        config["prompt_version"] = prompt_version
     profile = {
         "model_sha256": cap["model_sha256"],
         "runtime_sha256": planner.digest(snapshot),
@@ -99,7 +102,7 @@ def freeze_inputs(
         "max_tokens_per_trial": 4096,
         "timeout_seconds_per_trial": 120,
     }
-    plan = planner.freeze(profile, 1)
+    plan = planner.freeze(profile, 1, prompt_version)
     if len(plan["pairs"]) != 10 or plan["scheduled_trials"] != 20:
         raise ValueError("unexpected paired schedule size")
     return {
@@ -115,13 +118,20 @@ def freeze_inputs(
     }
 
 
-def run(mode: str, binaries: Path, model: Path, tokenizer: Path, work: Path) -> None:
+def run(
+    mode: str,
+    binaries: Path,
+    model: Path,
+    tokenizer: Path,
+    work: Path,
+    prompt_version: str = "v1",
+) -> None:
     guard.configure(Path("/srv/builds/cargo/runspindle-invoice-170-20261207"))
     isolation = guard.require_network_namespace()
     runtime_before = guard.runtime_manifest(binaries, model, tokenizer)
     capability_receipt = CAPABILITY_WORK / "actual/receipt.json"
     frozen = freeze_inputs(
-        binaries, model, tokenizer, runtime_before, capability_receipt
+        binaries, model, tokenizer, runtime_before, capability_receipt, prompt_version
     )
     preregistration = work / "preregistration.json"
     if mode == "prepare":
@@ -194,6 +204,7 @@ def run(mode: str, binaries: Path, model: Path, tokenizer: Path, work: Path) -> 
         out / "observations.json",
         {
             "schema": frozen["schema"],
+            "prompt_version": prompt_version,
             "preregistration_sha256": cpu.sha(preregistration),
             "profile": frozen["plan"]["profile"],
             "scorer": frozen["plan"]["scorer"],
@@ -217,6 +228,7 @@ def run(mode: str, binaries: Path, model: Path, tokenizer: Path, work: Path) -> 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("prepare", "run"))
+    parser.add_argument("--prompt-version", choices=("v1", "v2"), default="v1")
     for key in ("binaries", "model", "tokenizer", "work"):
         parser.add_argument(key, type=Path)
     args = parser.parse_args()
@@ -226,4 +238,5 @@ if __name__ == "__main__":
         args.model.resolve(),
         args.tokenizer.resolve(),
         args.work.resolve(),
+        args.prompt_version,
     )

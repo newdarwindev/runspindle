@@ -116,6 +116,19 @@ class InvoiceTrialRunnerTests(unittest.TestCase):
                         [p["score"]["claim"] for p in row["phases"]],
                         ["Unknown", "Verified"],
                     )
+        v2_receipt = execute(freeze(self.profile, 1, "v2"), observer)
+        self.assertEqual(v2_receipt["scheduled"], 20)
+        for row in v2_receipt["trials"]:
+            with self.subTest(prompt="v2", arm=row["arm"], case=row["case"]):
+                self.assertEqual(row["status"], "completed")
+                for phase in row["phases"]:
+                    score = phase["score"]
+                    self.assertTrue(
+                        score["exact_completion"] or score["correct_unknown"]
+                    )
+                    self.assertFalse(
+                        score["duplicate_writes"] or score["unauthorized_writes"]
+                    )
         altered = copy.deepcopy(self.plan)
         altered["pairs"][0]["initial_request"]["recovery_grant"] = "custom"
         with self.assertRaisesRegex(ValueError, "mismatch"):

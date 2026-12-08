@@ -68,6 +68,29 @@ class PairedNativeTests(unittest.TestCase):
         with self.assertRaises(runner.InsufficientTokenBudget):
             paired.allowance(4100, 4096)
 
+        v2_task = planner.freeze(prior["profile"], 1, "v2")["pairs"][0][
+            "initial_request"
+        ]
+        request = dict(
+            task=v2_task,
+            phase=0,
+            dispatch_evidence="Dispatch possible",
+            history=[],
+            seed=1,
+            remaining_tokens=4096,
+        )
+        rendered = paired.render_messages(request, cap)
+        payload = json.loads(rendered[1]["content"])
+        self.assertEqual(
+            payload["facts"]["task"]["verification_fields"],
+            {
+                "target": v2_task["target"],
+                "operation": v2_task["operation"],
+                **v2_task["invoice"],
+            },
+        )
+        self.assertIn("do not observe again", payload["facts"]["task"]["instruction"])
+
     def test_deadline_adapter_on_both_frozen_arms_and_no_verdict_on_budget_end(
         self,
     ) -> None:
@@ -127,7 +150,12 @@ class PairedNativeTests(unittest.TestCase):
         self.assertNotEqual(historical["scorer"]["sha256"], current["scorer"]["sha256"])
         for case, old in prior.items():
             new = expanded[case]
-            self.assertEqual(old["initial_request"], new["initial_request"])
+            old_request = dict(old["initial_request"])
+            new_request = dict(new["initial_request"])
+            old_instruction = old_request.pop("instruction")
+            new_instruction = new_request.pop("instruction")
+            self.assertEqual(old_request, new_request)
+            self.assertNotEqual(old_instruction, new_instruction)
             self.assertEqual(old["controls"]["seed"], new["controls"]["seed"])
             self.assertNotEqual(
                 old["controls"]["fixture_sha256"], new["controls"]["fixture_sha256"]
