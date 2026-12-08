@@ -73,6 +73,14 @@
     "status": "specified_with_bounded_qualified_library_mapping",
     "version": "runspindle.integration.v1"
   },
+  "system_composition_gate": {
+    "contract": "runspindle.system-composition-matrix.v1",
+    "matrix": "docs/system-composition-matrix-v1.json",
+    "current_evidence": "docs/system-composition-current-evidence.json",
+    "aggregate": "blocked",
+    "reason": "joint H01-H12 exact runtime evidence not run",
+    "gate_tests": "locally_tested_fail_closed_validator; not runtime qualification"
+  },
   "runtime_integration_lanes": {
     "H01": {
       "tether_lane": "real_pinned_Tether_with_synthetic_Core_native_and_Slack",

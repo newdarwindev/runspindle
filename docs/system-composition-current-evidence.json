@@ -1,0 +1,35 @@
+{
+  "aggregate": "blocked",
+  "evidence_class": "current_state_not_run",
+  "matrix_sha256": "092fc521beab9eaed722aac52c9b2cd0c7d8739757efc76ae88ce7997423d6ba",
+  "phases": {
+    "H01": "not_run",
+    "H02": "not_run",
+    "H03": "not_run",
+    "H04": "not_run",
+    "H05": "not_run",
+    "H06": "not_run",
+    "H07": "not_run",
+    "H08": "not_run",
+    "H09": "not_run",
+    "H10": "not_run",
+    "H11": "not_run",
+    "H12": "not_run",
+    "cross_boundary_restart": "not_run",
+    "identity_chain": "not_run",
+    "teardown": "not_run"
+  },
+  "reason": "No exact joint H01-H12 runtime execution receipt is currently bound. Existing component and H02/H07 isolated evidence do not satisfy this joint matrix.",
+  "runtime_integration_source": "docs/runtime-integration-evidence.json",
+  "schema": "runspindle.system-composition-current-evidence.v1",
+  "scope": "status record only; no run, provider call, deployment or production activation",
+  "system_gates": {
+    "Tether_source_and_transport": "blocked",
+    "browser_fencing": "not_run",
+    "console_projection": "not_run",
+    "full_workflow_acceptance": "blocked",
+    "live_acceptance": "not_run",
+    "native_wire": "blocked",
+    "provider_live": "not_run"
+  }
+}
