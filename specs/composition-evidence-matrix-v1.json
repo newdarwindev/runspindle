@@ -169,7 +169,7 @@
         },
         {
           "path": "tools/runtime_integration_scenario.py",
-          "sha256": "7b85a8b21aafb54780804e8113dbb13c75620eb75251fc5427b14880def96034"
+          "sha256": "a4bca4df87fc394be5b6a261f92bcfd4e05c81e6ecf5127e9b977b94cf4e77e7"
         }
       ],
       "status": "blocked",
@@ -394,7 +394,7 @@
         },
         {
           "path": "tools/runtime_integration_scenario.py",
-          "sha256": "7b85a8b21aafb54780804e8113dbb13c75620eb75251fc5427b14880def96034"
+          "sha256": "a4bca4df87fc394be5b6a261f92bcfd4e05c81e6ecf5127e9b977b94cf4e77e7"
         }
       ],
       "status": "blocked",

@@ -285,6 +285,7 @@ def validate_evidence_matrix(value, root=ROOT):
                 else None
             )
             report_observations = report.get("independent_observations")
+            report_component_outcomes = report.get("component_outcomes")
             report_repeat_hashes = report.get("repeat_outcome_sha256")
             report_observation_digest = (
                 sha(
@@ -295,6 +296,23 @@ def validate_evidence_matrix(value, root=ROOT):
                     ).encode()
                 )
                 if type(report_observations) in (list, dict)
+                else None
+            )
+            report_outcome_digest = (
+                sha(
+                    json.dumps(
+                        {
+                            "independent_observations": report_observations,
+                            "component_outcomes": report_component_outcomes,
+                        },
+                        sort_keys=True,
+                        separators=(",", ":"),
+                    ).encode()
+                )
+                if type(report_observations) in (list, dict)
+                and report_observations
+                and type(report_component_outcomes) in (list, dict)
+                and report_component_outcomes
                 else None
             )
             if (
@@ -324,6 +342,8 @@ def validate_evidence_matrix(value, root=ROOT):
                 or report.get("evidence_class") != "isolated_integration"
                 or report.get("repeat_runs") != 2
                 or report_repeat_hashes != repeat_hashes
+                or report_outcome_digest is None
+                or repeat_hashes[0] != report_outcome_digest
                 or report.get("aggregate") not in {"blocked", "failed", "passed"}
                 or report_components
                 != {

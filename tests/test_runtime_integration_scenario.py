@@ -335,15 +335,22 @@ class Oracles(unittest.TestCase):
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 destination.write_bytes((ROOT / relative).read_bytes())
 
+            independent_observations = [{"effect_count": 1}]
+            component_outcomes = [{"outcome": "ok"}]
+            repeat_hashes = scenario.repeated_outcome_digests(
+                [independent_observations, independent_observations],
+                [component_outcomes, component_outcomes],
+            )
             report = {
                 "schema_version": "runspindle.integration-scenario-report.v1",
                 "lane": phase_name,
                 "lane_status": "passed",
                 "evidence_class": "isolated_integration",
                 "repeat_runs": 2,
-                "repeat_outcome_sha256": ["a" * 64, "a" * 64],
+                "repeat_outcome_sha256": repeat_hashes,
                 "aggregate": "failed",
-                "independent_observations": [{"effect_count": 1}],
+                "independent_observations": independent_observations,
+                "component_outcomes": component_outcomes,
                 "sources": {
                     "components": {
                         name: {"commit": item["commit"], "path": item["path"]}
@@ -372,7 +379,7 @@ class Oracles(unittest.TestCase):
                     entry["path"]: entry["sha256"] for entry in phase["fixtures"]
                 },
                 "repeat_runs": 2,
-                "repeat_outcome_sha256": ["a" * 64, "a" * 64],
+                "repeat_outcome_sha256": repeat_hashes,
                 "identity_chain_sha256": "b" * 64,
                 "independent_observations_sha256": hashlib.sha256(
                     json.dumps(
@@ -397,6 +404,26 @@ class Oracles(unittest.TestCase):
                 scenario.validate_evidence_matrix(matrix, root)["phases"][0]["status"],
                 "passed",
             )
+
+            report["component_outcomes"][0]["outcome"] = "changed"
+            changed_report_bytes = json.dumps(report, sort_keys=True).encode()
+            report_file.write_bytes(changed_report_bytes)
+            phase_receipt["evidence_report_sha256"] = digest(changed_report_bytes)
+            receipt_bytes = json.dumps(phase_receipt, sort_keys=True).encode()
+            receipt_file.write_bytes(receipt_bytes)
+            phase["current_joint_receipt"]["sha256"] = digest(receipt_bytes)
+            with self.assertRaisesRegex(
+                scenario.Blocked, "joint receipt does not bind"
+            ):
+                scenario.validate_evidence_matrix(matrix, root)
+
+            report["component_outcomes"][0]["outcome"] = "ok"
+            report_bytes = json.dumps(report, sort_keys=True).encode()
+            report_file.write_bytes(report_bytes)
+            phase_receipt["evidence_report_sha256"] = digest(report_bytes)
+            receipt_bytes = json.dumps(phase_receipt, sort_keys=True).encode()
+            receipt_file.write_bytes(receipt_bytes)
+            phase["current_joint_receipt"]["sha256"] = digest(receipt_bytes)
 
             report_file.write_bytes(report_bytes + b" ")
             with self.assertRaisesRegex(scenario.Blocked, "digest mismatch"):
