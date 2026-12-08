@@ -47,6 +47,12 @@ python3 tools/h09_passive_candidates.py --core /path/to/core --browser /path/to/
 python3 -O tools/h09_passive_candidates.py --core /path/to/core --browser /path/to/browser
 ```
 
+Add `--current-pins` to select Core and Browser revisions directly from the
+composition lockfile instead of the reviewed candidate pair in the fixture.
+The report records `source_selection` so these two evidence lanes cannot be
+confused. Pass the populated `components/core` and `components/browser`
+checkouts to exercise the exact pinned pair.
+
 Use `--target-dir` to reuse a prepared local Cargo build directory. The harness
 builds the worker with Cargo's locked offline mode and gives each child a
 deadline. It stages source from Git objects, uses temporary stores, and
@@ -60,6 +66,17 @@ The system aggregate remains blocked. The exact candidate pair provides
 offline evidence for the passive seam. Actual desktop streaming, a real
 Console client, authenticated native adapters, and full integration at the
 composition gitlinks still require separate verification.
+
+## Current composition pins
+
+The [2026-12-08 current-pin run](h09-current-pins-run-20261208.json) uses the
+Core and Browser revisions from the checked-in composition lock. The Browser
+source stages, but the Core worker does not compile: Core pin
+`18b5d65392b176e1ab6c4b65ac27e941f530956c` lacks the `browser_control`,
+`browser_effect_registry`, and `browser_effect_wire` APIs required by the
+scenario. The harness emits a machine-readable blocked receipt and exits 78;
+it does not report a pass or run Browser observations. The reviewed candidate
+pair above remains a separate result.
 
 ## Executed candidate replay
 
