@@ -11,15 +11,38 @@ from tools import system_composition_gate as gate
 class SystemCompositionGateTests(unittest.TestCase):
     def setUp(self) -> None:
         self.matrix = gate.read_matrix()
+        matrix_sha256 = gate.sha(gate.MATRIX)
+        phase_receipts = {}
+        for phase in self.matrix["phases"]:
+            report = {
+                "schema": gate.PHASE_RECEIPT_CONTRACT["schema"],
+                "phase_id": phase["id"],
+                "status": "passed",
+                "matrix_sha256": matrix_sha256,
+                "source_digests": phase["source_digests"],
+                "normalized_observations": [
+                    {"independent": True, "independent_effect_count": 1},
+                    {"independent": True, "independent_effect_count": 1},
+                ],
+                "component_outcomes": [
+                    {"status": "passed", "outcome": "completed"},
+                    {"status": "passed", "outcome": "completed"},
+                ],
+            }
+            phase_receipts[phase["id"]] = {
+                "report": report,
+                "report_sha256": gate.digest_json(report),
+            }
         self.evidence = {
             "evidence_class": "isolated_integration",
-            "matrix_sha256": gate.sha(gate.MATRIX),
+            "matrix_sha256": matrix_sha256,
             "source_digests": {
                 path: digest
                 for phase in self.matrix["phases"]
                 for path, digest in phase["source_digests"].items()
             },
             "phases": {phase: "passed" for phase in gate.REQUIRED_PHASES},
+            "phase_receipts": phase_receipts,
             "identity_chain": [
                 {
                     "task_id": "task-synthetic",
@@ -59,6 +82,56 @@ class SystemCompositionGateTests(unittest.TestCase):
                 self.assertEqual(
                     gate.evaluate(self.matrix, altered)["aggregate"], "blocked"
                 )
+
+    def test_passed_status_without_exact_phase_receipts_is_blocked(self) -> None:
+        altered = dict(self.evidence)
+        altered.pop("phase_receipts")
+        self.assertEqual(gate.evaluate(self.matrix, altered)["aggregate"], "blocked")
+
+    def test_phase_receipt_source_pins_must_match_the_matrix(self) -> None:
+        altered = dict(self.evidence)
+        receipts = {**self.evidence["phase_receipts"]}
+        envelope = dict(receipts["H01"])
+        report = dict(envelope["report"])
+        report["source_digests"] = dict(report["source_digests"], **{"tools/tether_slack_hero.py": "0" * 64})
+        envelope["report"] = report
+        envelope["report_sha256"] = gate.digest_json(report)
+        receipts["H01"] = envelope
+        altered["phase_receipts"] = receipts
+        self.assertEqual(gate.evaluate(self.matrix, altered)["aggregate"], "blocked")
+
+    def test_phase_receipt_repeat_mismatch_and_digest_tampering_fail(self) -> None:
+        altered = dict(self.evidence)
+        receipts = {**self.evidence["phase_receipts"]}
+        envelope = dict(receipts["H01"])
+        report = dict(envelope["report"])
+        report["normalized_observations"] = [
+            {"independent": True, "independent_effect_count": 1},
+            {"independent": True, "independent_effect_count": 2},
+        ]
+        envelope["report"] = report
+        envelope["report_sha256"] = gate.digest_json(report)
+        receipts["H01"] = envelope
+        altered["phase_receipts"] = receipts
+        self.assertEqual(gate.evaluate(self.matrix, altered)["aggregate"], "failed")
+
+        envelope["report_sha256"] = "0" * 64
+        self.assertEqual(gate.evaluate(self.matrix, altered)["aggregate"], "failed")
+
+    def test_phase_receipt_cannot_pass_failed_component_outcomes(self) -> None:
+        altered = dict(self.evidence)
+        receipts = {**self.evidence["phase_receipts"]}
+        envelope = dict(receipts["H01"])
+        report = dict(envelope["report"])
+        report["component_outcomes"] = [
+            {"status": "failed", "outcome": "failed"},
+            {"status": "failed", "outcome": "failed"},
+        ]
+        envelope["report"] = report
+        envelope["report_sha256"] = gate.digest_json(report)
+        receipts["H01"] = envelope
+        altered["phase_receipts"] = receipts
+        self.assertEqual(gate.evaluate(self.matrix, altered)["aggregate"], "failed")
 
     def test_identity_effect_digest_and_teardown_mismatches_never_pass(self) -> None:
         mutations = (

@@ -1,5 +1,5 @@
 {
-  "aggregate_rule": "pass only when every required phase is passed with exact matrix/source digests; blocked, not_run, absent or mismatched evidence never passes",
+  "aggregate_rule": "pass only when every required phase has a matching two-run pin-bound receipt, exact matrix/source digests, independent effect observations, and verified restart/identity/teardown evidence; blocked, not_run, absent or mismatched evidence never passes",
   "composition_lock_sha256": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
   "evidence_class": "requirements_and_source_bindings",
   "joint_run_status": "not_run",
@@ -356,6 +356,17 @@
       "status": "not_run"
     }
   ],
+  "phase_receipt_contract": {
+    "schema": "runspindle.phase-receipt.v1",
+    "digest": "sha256 of canonical JSON report (sorted keys, compact UTF-8)",
+    "repeat_count": 2,
+    "repeated_fields": [
+      "normalized_observations",
+      "component_outcomes"
+    ],
+    "observation_independence_field": "independent=true",
+    "outcome_success_field": "status=passed"
+  },
   "required_independent_observations": [
     "permitted writes",
     "forbidden effects",

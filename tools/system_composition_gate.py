@@ -21,6 +21,14 @@ RESTART_CHECKPOINTS = (
     "after_lost_ack",
     "after_reconciliation",
 )
+PHASE_RECEIPT_CONTRACT = {
+    "schema": "runspindle.phase-receipt.v1",
+    "digest": "sha256 of canonical JSON report (sorted keys, compact UTF-8)",
+    "repeat_count": 2,
+    "repeated_fields": ["normalized_observations", "component_outcomes"],
+    "observation_independence_field": "independent=true",
+    "outcome_success_field": "status=passed",
+}
 
 
 class Blocked(RuntimeError):
@@ -31,10 +39,23 @@ def sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def digest_json(value: Any) -> str:
+    encoded = json.dumps(
+        value,
+        ensure_ascii=False,
+        allow_nan=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
 def read_matrix(path: Path = MATRIX) -> dict[str, Any]:
     matrix = json.loads(path.read_bytes())
     if matrix.get("schema") != "runspindle.system-composition-matrix.v1":
         raise Blocked("unsupported matrix schema")
+    if matrix.get("phase_receipt_contract") != PHASE_RECEIPT_CONTRACT:
+        raise Blocked("unsupported phase receipt contract")
     phases = matrix.get("phases")
     if (
         type(phases) is not list
@@ -103,6 +124,52 @@ def evaluate(matrix: dict[str, Any], evidence: dict[str, Any]) -> dict[str, Any]
     }
     if evidence.get("source_digests") != expected_sources:
         return {"aggregate": "blocked", "reason": "source digest set mismatch"}
+    receipts = evidence.get("phase_receipts")
+    if type(receipts) is not dict or set(receipts) != set(REQUIRED_PHASES):
+        return {"aggregate": "blocked", "reason": "exact phase receipts missing or extra"}
+    phase_sources = {row["id"]: row["source_digests"] for row in matrix["phases"]}
+    matrix_digest = sha(MATRIX)
+    for phase in REQUIRED_PHASES:
+        envelope = receipts[phase]
+        if (
+            type(envelope) is not dict
+            or set(envelope) != {"report", "report_sha256"}
+            or type(envelope.get("report")) is not dict
+        ):
+            return {"aggregate": "blocked", "reason": "phase receipt envelope malformed: " + phase}
+        report = envelope["report"]
+        if (
+            report.get("schema") != PHASE_RECEIPT_CONTRACT["schema"]
+            or report.get("phase_id") != phase
+            or report.get("status") != "passed"
+            or report.get("matrix_sha256") != matrix_digest
+            or report.get("source_digests") != phase_sources[phase]
+            or phases[phase] != report.get("status")
+        ):
+            return {"aggregate": "blocked", "reason": "phase receipt pin or outcome mismatch: " + phase}
+        repeated = (
+            report.get("normalized_observations"),
+            report.get("component_outcomes"),
+        )
+        if any(
+            type(rows) is not list
+            or len(rows) != PHASE_RECEIPT_CONTRACT["repeat_count"]
+            or any(type(item) is not dict for item in rows)
+            or rows[0] != rows[1]
+            or not rows[0]
+            for rows in repeated
+        ):
+            return {"aggregate": "failed", "reason": "phase receipt repeat evidence invalid: " + phase}
+        if any(
+            item.get("independent") is not True
+            for item in report["normalized_observations"]
+        ) or any(
+            item.get("status") != "passed"
+            for item in report["component_outcomes"]
+        ):
+            return {"aggregate": "failed", "reason": "phase receipt observation or outcome failed: " + phase}
+        if envelope["report_sha256"] != digest_json(report):
+            return {"aggregate": "failed", "reason": "phase receipt digest mismatch: " + phase}
     chain = evidence.get("identity_chain")
     identity_fields = {"task_id", "revision", "session_id", "artifact_sha256", "trace_id"}
     if (
