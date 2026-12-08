@@ -55,3 +55,11 @@ binds the synthetic spool and independent receiver observations to the clean
 main composition, lock, scenario, and all seven component pins. Collector,
 Console/Core/Host integration, Langfuse, and live acceptance remain blocked or
 not run.
+
+The [2026-12-08 replay](h08-platform-telemetry-run-20261208.json) repeated
+normal and isolated optimized Python 3.14.8 execution at composition
+`1b7fc68b39de97770f576a4f71cf1437fd28d724`. Both Platform lanes passed with
+two internal repeats, detected the correlation mutation, and the two focused
+tests passed. This refreshes only the pinned synthetic Platform lane; Core,
+Host, Console, Collector, Langfuse, joint integration and live acceptance
+remain blocked or not run.
