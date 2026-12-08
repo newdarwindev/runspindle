@@ -53,3 +53,14 @@ lock and scenario hashes, Python runtime, and observed outcomes. A failed
 Browser check exits nonzero. The aggregate H03 acceptance remains blocked.
 The all-fake model lane, replay across processes with real Core admission,
 and actual website credential injection require separate qualification.
+
+## Current-main Browser pin: 2026-12-08
+
+The H03 source manifest now binds Browser
+`7434d5a0422bb169ea5be17b45657679a82e4791` and includes its `telemetry.py`
+dependency. Normal and optimized runs passed the full credential matrix with
+two campaigns each, and the stale-observation mutation reached and failed the
+independent effect oracle. Two focused tests passed. See
+[the current-pin receipt](h03-browser-credential-current-pins-20261208.json).
+Core-only, Host-only, joint integration, actual browser injection, and live
+acceptance remain blocked or not run.
