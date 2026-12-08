@@ -13,7 +13,15 @@
     "component_revision": "e4479e9d6403ad30326987db2ceaf61c5550500d",
     "receipt": "visual/product-captures/console-e4479e9/accessibility-tree-review.json",
     "sha256": "81ef7b29536a442d0440a29043124e1de79a8d9e7201aca181592ead970b5dc0",
-    "screen_reader": "not_run"
+    "screen_reader": "covered_by_separate_scoped_manual_review"
+  },
+  "manual_screen_reader_review": {
+    "status": "passed_scoped_initial_and_dialog_flow",
+    "component_revision": "e4479e9d6403ad30326987db2ceaf61c5550500d",
+    "receipt": "visual/product-captures/console-e4479e9/screen-reader-review.json",
+    "sha256": "421a8d07753a760707b14809da67e00a94570446393e16dbd7a9e97bb03e12c6",
+    "scope": "Console synthetic read-only capture; initial and dialog states only",
+    "broader_story_accessibility": "not_assessed"
   },
   "generated_reference_review": {
     "status": "approved_synthetic_reference",
