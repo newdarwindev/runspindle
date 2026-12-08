@@ -44,7 +44,9 @@ class StoryboardCoverageTests(unittest.TestCase):
         ax_review = review["computed_accessibility_tree_review"]
         ax_receipt = ROOT / ax_review["receipt"]
         self.assertEqual(ax_review["status"], "passed_spot_check")
-        self.assertEqual(ax_review["screen_reader"], "not_run")
+        self.assertEqual(
+            ax_review["screen_reader"], "covered_by_separate_scoped_manual_review"
+        )
         self.assertEqual(
             hashlib.sha256(ax_receipt.read_bytes()).hexdigest(),
             ax_review["sha256"],
@@ -56,6 +58,22 @@ class StoryboardCoverageTests(unittest.TestCase):
         )
         self.assertEqual(ax_evidence["environment"]["external_requests"], 0)
         self.assertEqual(ax_evidence["result"]["unlabeled_interactive_count"], 0)
+        sr_review = review["manual_screen_reader_review"]
+        sr_receipt = ROOT / sr_review["receipt"]
+        self.assertEqual(
+            sr_review["status"], "passed_scoped_initial_and_dialog_flow"
+        )
+        self.assertEqual(
+            sr_review["component_revision"],
+            review["component_capture_pins"]["console"],
+        )
+        self.assertEqual(
+            hashlib.sha256(sr_receipt.read_bytes()).hexdigest(), sr_review["sha256"]
+        )
+        sr_evidence = json.loads(sr_receipt.read_text())
+        self.assertIn("only", sr_review["scope"])
+        self.assertTrue(sr_evidence["limitations"])
+        self.assertEqual(sr_evidence["result"], "Pass for the sampled initial and dialog screen-reader flow. The dialog labels, description, controls, tab loop, Escape close and focus return were announced or observed through Orca.")
         self.assertEqual(review["generated_reference_review"]["status"], "approved_synthetic_reference")
         self.assertEqual(set(review["stories"]), {"h01", "h06", "h07", "h08", "h09"})
         capture_root = ROOT / "visual/product-captures/console-e4479e9"
