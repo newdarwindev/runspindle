@@ -29,9 +29,13 @@ immutable historical evidence.
 ## Readiness and execution status
 
 Injected-adapter tests for all 20 v2 arms passed, as did the paired-native
-payload test, scaffold check and `git diff --check`. An attempt to prepare the
-new plan was refused by the existing Linux resource guard at
-`require_headroom()` before a preregistration was written or inference began.
-The refusal means no prompt-v2 model outcome exists yet; the plan must be
-prepared again and preregistered before any inference when the host passes the
-resource guard. Provider calls and spend remain zero.
+payload test, scaffold check and `git diff --check`. The first preparation
+attempt was refused by the Linux memory guard and wrote no preregistration. A
+later preparation passed resource admission and froze the 20-arm plan with
+zero model calls. The exact file is
+[invoice-linux-paired-prompt-v2-preregistration.json](invoice-linux-paired-prompt-v2-preregistration.json),
+SHA-256
+`70e94a5d52dcbca1fe25b11c5de5743733b5fa64f80ff3422541e679b6ba9822`.
+Its model, runtime, tokenizer, scorer, fixture, seed and budgets are bound in
+the file. The new preregistration must be published before inference. No v2
+model outcome exists yet. Provider calls and spend remain zero.
