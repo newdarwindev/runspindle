@@ -155,6 +155,25 @@ cell roles in the three documents. A screen-reader user would therefore
 lack those navigation targets in the inspected tree. The inspection exercised
 PDFKit's exposed tree in a private window.
 
+**Independent reviewer disposition (2026-12-08).** After reviewing all three
+retained contact sheets and checking the exact source and disposition hashes
+against their receipts, I mark the paper, argument deck and fleet deck **revise**
+for accessibility. Their visual composition, extracted text, links, and recorded
+font notices are suitable as offline visual references. The compiled PDFs are
+untagged, and the observed PDFKit trees expose no heading or table navigation
+roles; the deck table text is flattened. Those gaps prevent approval as
+accessible reading copies. This is a reviewer finding, not the owner's baseline
+or publication approval. The exact per-artifact decision and receipt hashes are
+in [reviewer-disposition.json](visual-review/reviewer-disposition.json).
+
+The next source change must add a tagged semantic structure to each PDF or
+provide a separately rendered, source-bound accessible reading copy with
+equivalent headings, table relationships, equation descriptions, and link
+labels. Do not change the current reference PDFs until that output can be
+rebuilt and compared against the pinned source receipts. Screen-reader speech
+and navigation remain unverified. The decision does not authorize publication,
+redistribution of the TeX cache, or a private-source fidelity claim.
+
 **Keyboard page and link navigation.** A separate check on macOS 27.2
 (26B123) loaded each exact candidate into a single-page, auto-scaled PDFKit
 view. An inactive application with outbound network access denied delivered
