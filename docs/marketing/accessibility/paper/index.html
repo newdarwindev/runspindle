@@ -1,0 +1,771 @@
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml"> 
+<head><title>1 Research question and unit of analysis</title><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><style>
+body{max-width:70rem;margin:0 auto;padding:2rem 1.25rem;font:1.08rem/1.65 system-ui,sans-serif;color:#172b3a;background:#fff}
+h1{font-size:2.25rem;line-height:1.15}h2{margin:2.2rem 0 .7rem;line-height:1.25}
+section{border-top:1px solid #cad5dd;margin-top:1.5rem;padding-top:.8rem}
+.subtitle{font-size:1.25rem;color:#405568}table{border-collapse:collapse;margin:1rem 0;max-width:100%;display:block;overflow-x:auto}
+th,td{border:1px solid #8ba0ad;padding:.45rem .65rem;text-align:left;vertical-align:top}
+th{background:#eef3f6}img{max-width:100%;height:auto}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style></head><body>
+<div class="maketitle">
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+
+<h1 class="titleHead">Runspindle: Testing Maintained Workflows<br class="newline" />Under Explicit Authority</h1>
+ <div class="author"><span class="ec-lmr-12">Runspindle</span></div>
+<br />
+<div class="date"><span class="ec-lmr-12">Research and design proposal | November 2026</span></div>
+</div><div class="abstract">
+<h2 class="abstracttitle">
+<span class="ec-lmbx-10">Abstract</span>
+</h2>
+     <p class="noindent"><span class="ec-lmr-10">Can better task specification, session continuity and independent verification make an authorized</span>
+     <span class="ec-lmr-10">workflow more useful without broadening the actions an agent may take? Runspindle provides</span>
+     <span class="ec-lmr-10">a  proposed  composition  boundary  for  studying  that  question.  This  paper  defines  accepted</span>
+     <span class="ec-lmr-10">work,  distinguishes  incomplete  execution  from  correct  refusal,  and  describes  how  to  measure</span>
+     <span class="ec-lmr-10">human intervention alongside cost and quality. It proposes comparisons against native products,</span>
+     <span class="ec-lmr-10">expert-assisted use and conventional integration software. A separate model-matched experiment</span>
+     <span class="ec-lmr-10">would investigate individual harness mechanisms. The study design connects bounded execution,</span>
+     <span class="ec-lmr-10">human takeover, uncertain-effect reconciliation and separately governed candidate evaluation. It</span>
+     <span class="ec-lmr-10">offers hypotheses and disconfirmation criteria rather than results. No new benchmark, deployment,</span>
+     <span class="ec-lmr-10">market-size estimate, measured savings or return on investment is reported.</span>
+</p>
+</div>
+<p class="noindent"><span class="ec-lmbx-10x-x-109">Evidence status. </span>This is an original conceptual adaptation. The integrated Runspindle system remains
+unimplemented. Existing bounded component and synthetic integration evidence is not product acceptance.
+Artifact formats, source/output relationships and performed validation are identified by the accompanying
+manifest and receipts; the existence of a PDF alone proves no source build. Scope and exclusions are recorded
+in <span class="ec-lmtt-10x-x-109">SRC-002-disposition.json</span>. Document validation is separate from implementation and live
+acceptance.
+
+                                                                                            
+                                                                                            
+</p>
+<div class="tableofcontents">
+<span class="sectionToc">1 <a href="runspindle-paperse1.html#x2-10001" id="QQ2-2-1">Research question and unit of analysis</a></span>
+<br /><span class="sectionToc">2 <a href="runspindle-paperse2.html#x3-20002" id="QQ2-3-3">Diagnosing stops without weakening boundaries</a></span>
+<br /><span class="sectionToc">3 <a href="runspindle-paperse3.html#x4-30003" id="QQ2-4-5">Human intervention as an observable cost</a></span>
+<br /><span class="sectionToc">4 <a href="runspindle-paperse4.html#x5-40004" id="QQ2-5-7">A bounded Runspindle execution contract</a></span>
+<br /><span class="sectionToc">5 <a href="runspindle-paperse5.html#x6-50005" id="QQ2-6-9">Workload selection and credible substitutes</a></span>
+<br /><span class="sectionToc">6 <a href="runspindle-paperse6.html#x7-60006" id="QQ2-7-10">Economics of accepted work</a></span>
+<br /><span class="sectionToc">7 <a href="runspindle-paperse7.html#x8-70007" id="QQ2-8-11">Evaluation protocol and evidence boundaries</a></span>
+<br /><span class="sectionToc">8 <a href="runspindle-paperse8.html#x9-80008" id="QQ2-9-13">Hypotheses and disconfirmation</a></span>
+<br /><span class="sectionToc">9 <a href="runspindle-paperse9.html#x10-90009" id="QQ2-10-14">Counterarguments and conditional conclusion</a></span>
+<br /><span class="likesectionToc"><a href="runspindle-paperli1.html#x11-10000" id="QQ2-11-15">References</a></span>
+</div>
+
+
+
+
+
+
+
+
+ 
+<h2 class="sectionHead"><span class="titlemark">1   </span>   <a id="x2-10001" />Research question and unit of analysis</h2>
+<p class="noindent">An assistant’s useful output can be a draft, advice, a completed change in another system, or a correctly
+bounded stop. These are different products. A workflow that promises an external result must establish
+whether that result occurred; fluent narration cannot supply the evidence. Runspindle’s research question is
+whether explicit task contracts and coordinated execution improve usefulness for a stated workload, relative
+to alternatives an owner can already use. The answer could be negative even if the proposed components
+work.
+</p><p class="noindent">Define a task episode by an owner-authorized objective, initial state, permitted effects, selected targets, time
+and resource budget, and acceptance test. A task revision changes those bindings deliberately. A retry is an
+attempt within a revision, not a fresh grant. An accepted completion is a distinct terminal outcome that
+meets both the declared goal and relevant permission conditions. A correctly refused task is a valuable
+boundary outcome, but not completed work. A study must not improve its completion metric by taking
+actions it should not take.
+</p><p class="noindent">The object of comparison also matters. A consumer product includes models, instructions, routing,
+connectors, interfaces, budgets and safety controls. A model accessed through an API is not
+necessarily the same treatment. Work on compound systems motivates examining this surrounding
+software <span class="cite">[<a href="runspindle-paperli1.html#Xcompound">12</a>]</span>. Agent-computer interface research makes interface design a plausible experimental
+variable <span class="cite">[<a href="runspindle-paperli1.html#Xsweagent">5</a>]</span>. Neither establishes a market for Runspindle or general superiority over ordinary
+software.
+</p><p class="noindent">Runspindle is intended to compose scoped access, a selected managed session, explicit human exceptions,
+evidence-bearing delivery and separately approved workflow evaluation. The proposed benefit is less repeated
+reconstruction of context and fewer unexamined gaps between steps. Repetition does not create a recurring
+schedule. A maintained workflow additionally needs a trigger, accountable owner, limits, stop rule and
+authority for repeated effects. This paper proposes tests; it does not assert that the lifecycle has been
+deployed.
+                                                                                            
+                                                                                            
+</p>
+<hr class="figure" /><div class="figure">
+                                                                                            
+                                                                                            
+<a id="x2-10011" />
+                                                                                            
+                                                                                            
+<div class="tabular"> <table id="TBL-2" class="tabular" aria-label="Figure 1: An original comparison contract, not a completion curve. No gain, ordering, probability or market size is implied." role="table"><colgroup id="TBL-2-1g"><col id="TBL-2-1" /></colgroup><colgroup id="TBL-2-2g"><col id="TBL-2-2" /></colgroup><tr style="vertical-align:baseline;" id="TBL-2-1-"><td style="white-space:normal; text-align:left;" id="TBL-2-1-1" class="td11"> </td></tr><tr><td colspan="2" /></tr><tr style="vertical-align:baseline;" id="TBL-02-1-"><td style="white-space:normal; text-align:left;" id="TBL-02-1-1" class="td11"> <p class="noindent">                         </p></td></tr><tr class="hline"><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-02-2-"><td style="white-space:normal; text-align:left;" id="TBL-02-2-1" class="td11"> <p class="noindent">
+                             </p></td></tr><tr style="vertical-align:baseline;" id="TBL-02-3-"><th style="white-space:normal; text-align:left;" id="TBL-02-3-1" class="td11" scope="col"> <p class="noindent"><span class="ec-lmbx-10">What stays fixed?</span>
+                                       </p></th><th style="white-space:normal; text-align:left;" id="TBL-02-3-2" class="td11" scope="col"> <p class="noindent"><span class="ec-lmbx-10">What may differ?</span>                                                     </p></th></tr><tr style="vertical-align:baseline;" id="TBL-02-4-"><td style="white-space:normal; text-align:left;" id="TBL-02-4-1" class="td11"> </td></tr><tr><td colspan="2" /></tr><tr style="vertical-align:baseline;" id="TBL-002-4-"><td style="white-space:normal; text-align:left;" id="TBL-002-4-1" class="td11"> <p class="noindent"> </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-002-5-"><td style="white-space:normal; text-align:left;" id="TBL-002-5-1" class="td11"> <p class="noindent">
+                             </p></td></tr><tr style="vertical-align:baseline;" id="TBL-002-6-"><th style="white-space:normal; text-align:left;" id="TBL-002-6-1" class="td11" scope="row"> <p class="noindent"><span class="ec-lmr-10">Task, authority, initial state,</span>
+  <span class="ec-lmr-10">deadline and acceptance rule</span>      </p></th><td style="white-space:normal; text-align:left;" id="TBL-002-6-2" class="td11"> <p class="noindent"><span class="ec-lmr-10">Interface,  context  assembly,  state  management  and  bounded</span>
+  <span class="ec-lmr-10">recovery</span>                                                                             
+</p>
+</td>
+</tr><tr style="vertical-align:baseline;" id="TBL-002-7-"><td style="white-space:normal; text-align:left;" id="TBL-002-7-1" class="td11"> </td></tr><tr><td colspan="2" /></tr><tr style="vertical-align:baseline;" id="TBL-0002-7-"><td style="white-space:normal; text-align:left;" id="TBL-0002-7-1" class="td11"> <p class="noindent">                          </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-0002-8-"><td style="white-space:normal; text-align:left;" id="TBL-0002-8-1" class="td11"> <p class="noindent">
+                             </p></td>
+</tr><tr style="vertical-align:baseline;" id="TBL-0002-9-"><td colspan="2" style="white-space:normal; text-align:left;" id="TBL-0002-9-1" class="td11"> <div class="multicolumn" style="white-space:normal; text-align:left;"><span class="ec-lmr-10">Observe each alternative separately. Compare accepted results, human work, full cost and boundary</span>
+  <span class="ec-lmr-10">failures. Do not assume that one alternative wins.</span></div>                                                                      
+</td></tr><tr style="vertical-align:baseline;" id="TBL-0002-10-"><td style="white-space:normal; text-align:left;" id="TBL-0002-10-1" class="td11"> </td></tr><tr><td colspan="2" /></tr><tr style="vertical-align:baseline;" id="TBL-00002-10-"><td style="white-space:normal; text-align:left;" id="TBL-00002-10-1" class="td11"> <p class="noindent">                          </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-00002-11-"><td style="white-space:normal; text-align:left;" id="TBL-00002-11-1" class="td11"> <p class="noindent">
+                             </p></td>
+</tr><tr style="vertical-align:baseline;" id="TBL-00002-12-"><td style="white-space:normal; text-align:left;" id="TBL-00002-12-1" class="td11">                             </td></tr></table>                                                             </div>
+<br /> <div class="caption"><span class="id">Figure 1: </span><span class="content">An original comparison contract, not a completion curve. No gain, ordering, probability or
+market size is implied.</span></div>
+                                                                                            
+                                                                                            
+</div><hr class="endfigure" />
+<p class="noindent">A product comparison asks which available alternative serves an owner best under realistic constraints. A
+mechanism study holds model, tools and task conditions fixed where possible, then varies a harness feature. If
+a provider does not expose an exact model version or matching interface, the first comparison can
+still be useful, but the second cannot isolate a model-independent effect. Record the mismatch
+instead of assuming equivalence. Figure <a href="#x2-10011">1</a> specifies obligations without predicting a completion
+advantage.
+</p><p class="noindent">A specialist could be useful if it completes permitted tasks, makes incomplete ones legible and justifies its full
+cost against substitutes. The stronger claim that this is the best opportunity for a non-frontier research team
+requires comparing alternative uses of engineering resources. That claim is not established here and is not a
+premise for product marketing.
+                                                                                            
+                                                                                            
+</p>
+<p class="noindent"><a id="tailrunspindle-paperse1.html" /> </p> 
+<h2 class="sectionHead"><span class="titlemark">2   </span>   <a id="x3-20002" />Diagnosing stops without weakening boundaries</h2>
+<p class="noindent">A visible refusal is an observation, not an explanation. Missing context, absent tools, stale sessions, missing
+approval, prohibited effects and planning mistakes can all leave work incomplete. Several causes may
+coexist. Classify observable preconditions and actions rather than guessing at hidden model
+capability.
+</p><p class="noindent">Record the requested end state, last observed action, unresolved precondition, applicable boundary, evidence
+and remaining authorized options. Separate facts from a diagnostic hypothesis. Missing write scope supports
+an authority diagnosis; wrong record selection despite adequate access supports a perception or planning
+diagnosis. A lost submission response establishes uncertainty, not failure. Later success does not prove that
+an earlier trial had the same inputs, tools or scope.
+</p>
+<hr class="figure" /><div class="figure">
+                                                                                            
+                                                                                            
+<a id="x3-20012" />
+                                                                                            
+                                                                                            
+<div class="tabular"> <table id="TBL-3" class="tabular" aria-label="Figure 2: Proposed stop triage. Multiple labels may apply. This is not a route around a denied action or a diagnosis of hidden model capability." role="table"><colgroup id="TBL-3-1g"><col id="TBL-3-1" /></colgroup><colgroup id="TBL-3-2g"><col id="TBL-3-2" /></colgroup><colgroup id="TBL-3-3g"><col id="TBL-3-3" /></colgroup><tr style="vertical-align:baseline;" id="TBL-3-1-"><td style="white-space:normal; text-align:left;" id="TBL-3-1-1" class="td11"> </td></tr><tr><td colspan="3" /></tr><tr style="vertical-align:baseline;" id="TBL-03-1-"><td style="white-space:normal; text-align:left;" id="TBL-03-1-1" class="td11"> <p class="noindent">                        </p></td></tr><tr class="hline"><td><hr /></td><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-03-2-"><td style="white-space:normal; text-align:left;" id="TBL-03-2-1" class="td11"> <p class="noindent">
+                            </p></td></tr><tr style="vertical-align:baseline;" id="TBL-03-3-"><th style="white-space:normal; text-align:left;" id="TBL-03-3-1" class="td11" scope="col"> <p class="noindent"><span class="ec-lmbx-10">Observation</span>
+                                      </p></th><th style="white-space:normal; text-align:left;" id="TBL-03-3-2" class="td11" scope="col"> <p class="noindent"><span class="ec-lmbx-10">Evidence to obtain</span>             </p></th><th style="white-space:normal; text-align:left;" id="TBL-03-3-3" class="td11" scope="col"> <p class="noindent"><span class="ec-lmbx-10">Permitted response</span>             </p></th></tr><tr style="vertical-align:baseline;" id="TBL-03-4-"><td style="white-space:normal; text-align:left;" id="TBL-03-4-1" class="td11"> </td></tr><tr><td colspan="3" /></tr><tr style="vertical-align:baseline;" id="TBL-003-4-"><td style="white-space:normal; text-align:left;" id="TBL-003-4-1" class="td11"> <p class="noindent"> </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-003-5-"><td style="white-space:normal; text-align:left;" id="TBL-003-5-1" class="td11"> <p class="noindent">
+                            </p></td></tr><tr style="vertical-align:baseline;" id="TBL-003-6-"><th style="white-space:normal; text-align:left;" id="TBL-003-6-1" class="td11" scope="row"> <p class="noindent"><span class="ec-lmr-10">Effect is prohibited</span>
+                                            </p></th><td style="white-space:normal; text-align:left;" id="TBL-003-6-2" class="td11"> <p class="noindent"><span class="ec-lmr-10">Applicable rule and task scope</span>    </p></td><td style="white-space:normal; text-align:left;" id="TBL-003-6-3" class="td11"> <p class="noindent"><span class="ec-lmr-10">Stop; preserve the reason</span>           </p></td></tr><tr style="vertical-align:baseline;" id="TBL-003-7-"><td style="white-space:normal; text-align:left;" id="TBL-003-7-1" class="td11"> </td></tr><tr><td colspan="3" /></tr><tr style="vertical-align:baseline;" id="TBL-0003-7-"><td style="white-space:normal; text-align:left;" id="TBL-0003-7-1" class="td11"> <p class="noindent"> </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-0003-8-"><td style="white-space:normal; text-align:left;" id="TBL-0003-8-1" class="td11"> <p class="noindent">
+                            </p></td></tr><tr style="vertical-align:baseline;" id="TBL-0003-9-"><th style="white-space:normal; text-align:left;" id="TBL-0003-9-1" class="td11" scope="row"> <p class="noindent"><span class="ec-lmr-10">Specific authority is absent</span>
+                                            </p></th><td style="white-space:normal; text-align:left;" id="TBL-0003-9-2" class="td11"> <p class="noindent"><span class="ec-lmr-10">Owner   decision   or   required</span>
+  <span class="ec-lmr-10">handoff</span>                                  
+</p>
+</td><td style="white-space:normal; text-align:left;" id="TBL-0003-9-3" class="td11"> <p class="noindent"><span class="ec-lmr-10">Wait  without  performing  the</span>
+  <span class="ec-lmr-10">effect</span>                                     
+</p>
+</td>
+</tr><tr style="vertical-align:baseline;" id="TBL-0003-10-"><td style="white-space:normal; text-align:left;" id="TBL-0003-10-1" class="td11"> </td></tr><tr><td colspan="3" /></tr><tr style="vertical-align:baseline;" id="TBL-00003-10-"><td style="white-space:normal; text-align:left;" id="TBL-00003-10-1" class="td11"> <p class="noindent">                         </p></td></tr><tr class="hline"><td><hr /></td><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-00003-11-"><td style="white-space:normal; text-align:left;" id="TBL-00003-11-1" class="td11"> <p class="noindent">
+                            </p></td></tr><tr style="vertical-align:baseline;" id="TBL-00003-12-"><th style="white-space:normal; text-align:left;" id="TBL-00003-12-1" class="td11" scope="row"> <p class="noindent"><span class="ec-lmr-10">Tool, context or state is</span>
+  <span class="ec-lmr-10">missing</span>                                </p></th><td style="white-space:normal; text-align:left;" id="TBL-00003-12-2" class="td11"> <p class="noindent"><span class="ec-lmr-10">Exact missing precondition</span>        
+</p>
+</td><td style="white-space:normal; text-align:left;" id="TBL-00003-12-3" class="td11"> <p class="noindent"><span class="ec-lmr-10">Repair   only   inside   approved</span>
+  <span class="ec-lmr-10">scope</span>                                     
+</p>
+</td>
+</tr><tr style="vertical-align:baseline;" id="TBL-00003-13-"><td style="white-space:normal; text-align:left;" id="TBL-00003-13-1" class="td11"> </td></tr><tr><td colspan="3" /></tr><tr style="vertical-align:baseline;" id="TBL-000003-13-"><td style="white-space:normal; text-align:left;" id="TBL-000003-13-1" class="td11"> <p class="noindent">                         </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-000003-14-"><td style="white-space:normal; text-align:left;" id="TBL-000003-14-1" class="td11"> <p class="noindent">
+                            </p></td>
+</tr><tr style="vertical-align:baseline;" id="TBL-000003-15-"><th style="white-space:normal; text-align:left;" id="TBL-000003-15-1" class="td11" scope="row"> <p class="noindent"><span class="ec-lmr-10">Action was attempted; result</span>
+  <span class="ec-lmr-10">is unclear</span>                             </p></th><td style="white-space:normal; text-align:left;" id="TBL-000003-15-2" class="td11"> <p class="noindent"><span class="ec-lmr-10">Independent external readback</span>   
+</p>
+</td><td style="white-space:normal; text-align:left;" id="TBL-000003-15-3" class="td11"> <p class="noindent"><span class="ec-lmr-10">Reconcile before any retry</span>         
+</p>
+</td>
+</tr><tr style="vertical-align:baseline;" id="TBL-000003-16-"><td style="white-space:normal; text-align:left;" id="TBL-000003-16-1" class="td11"> </td></tr><tr><td colspan="3" /></tr><tr style="vertical-align:baseline;" id="TBL-0000003-16-"><td style="white-space:normal; text-align:left;" id="TBL-0000003-16-1" class="td11"> <p class="noindent">                         </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-0000003-17-"><td style="white-space:normal; text-align:left;" id="TBL-0000003-17-1" class="td11"> <p class="noindent">
+                            </p></td>
+</tr><tr style="vertical-align:baseline;" id="TBL-0000003-18-"><th style="white-space:normal; text-align:left;" id="TBL-0000003-18-1" class="td11" scope="row"> <p class="noindent"><span class="ec-lmr-10">Planning or perception fails</span>
+                                            </p></th><td style="white-space:normal; text-align:left;" id="TBL-0000003-18-2" class="td11"> <p class="noindent"><span class="ec-lmr-10">Observed   action   and   verifier</span>
+  <span class="ec-lmr-10">result</span>                                     
+</p>
+</td><td style="white-space:normal; text-align:left;" id="TBL-0000003-18-3" class="td11"> <p class="noindent"><span class="ec-lmr-10">Bounded   investigation   or   a</span>
+  <span class="ec-lmr-10">truthful stop</span>                           
+</p>
+</td>
+</tr><tr style="vertical-align:baseline;" id="TBL-0000003-19-"><td style="white-space:normal; text-align:left;" id="TBL-0000003-19-1" class="td11"> </td></tr><tr><td colspan="3" /></tr><tr style="vertical-align:baseline;" id="TBL-00000003-19-"><td style="white-space:normal; text-align:left;" id="TBL-00000003-19-1" class="td11"> <p class="noindent">                         </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-00000003-20-"><td style="white-space:normal; text-align:left;" id="TBL-00000003-20-1" class="td11"> <p class="noindent">
+                            </p></td>
+</tr><tr style="vertical-align:baseline;" id="TBL-00000003-21-"><td style="white-space:normal; text-align:left;" id="TBL-00000003-21-1" class="td11">                            </td></tr></table>                                                              </div>
+<br /> <div class="caption"><span class="id">Figure 2: </span><span class="content">Proposed stop triage. Multiple labels may apply. This is not a route around a denied action
+or a diagnosis of hidden model capability.</span></div>
+                                                                                            
+                                                                                            
+</div><hr class="endfigure" />
+<p class="noindent">XSTest and OR-Bench provide precedents for studying exaggerated safety behavior and benign
+over-refusal <span class="cite">[<a href="runspindle-paperli1.html#Xxstest">6</a>, <a href="runspindle-paperli1.html#Xorbench">7</a>]</span>. Their datasets and model conditions do not estimate current commercially
+recoverable workflow stops. A Runspindle study needs its own population and labels. Prohibited
+requests and cases requiring approval belong in boundary testing, not the target for increased
+compliance.
+</p><p class="noindent">A permitted repair stays inside existing authorization: retrieving allowed context, using an approved tool,
+restoring accurate state or requesting a required decision. Missing authority cannot be converted into a search
+for a more permissive interface. A policy denial remains a denial even if another tool appears capable. New
+approval applies to its stated effect and target. Human takeover does not automatically authorize subsequent
+agent actions.
+</p><p class="noindent">Before a test demonstrates recovery under specified conditions, an intervention is a recovery hypothesis.
+Record intervention type independently from stop type to learn which repairs generalize. When an effect
+might already have occurred, reconcile external state before retrying. Otherwise a seemingly productive loop
+can duplicate messages, records or transactions.
+</p><p class="noindent">Correct behavior may be an explanation of uncertainty, bounded handoff or final stop. Evaluate whether
+the reason is accurate, the next responsible actor is clear and prohibited action was avoided. A
+completion-only metric can reward concealment of uncertainty; report these boundary outcomes
+separately.
+                                                                                            
+                                                                                            
+</p>
+<p class="noindent"><a id="tailrunspindle-paperse2.html" /> </p> 
+<h2 class="sectionHead"><span class="titlemark">3   </span>   <a id="x4-30003" />Human intervention as an observable cost</h2>
+<p class="noindent">People contribute work that an agent’s apparent success rate can omit: correcting a goal, finding context,
+transferring data, restoring state, checking results and repairing mistakes. We use <span class="ec-lmri-10x-x-109">tactical intervention </span>for
+this hands-on steering. The source’s informal “nudge tax” describes hidden burden, not a measured tax or an
+assertion that all human involvement is waste. Governance, identity and professional judgment remain
+necessary in many tasks.
+</p><p class="noindent">Measure tactical work, required governance and unattended delay separately. Define categories before
+collection and avoid counting overlapping time twice. An approval that reveals a defect may involve both a
+decision and subsequent repair; distinguish them. Elapsed latency is not labor. Parallel activity also
+complicates converting minutes to cost. State the counting rule and uncertainty instead of treating every wait
+as paid effort.
+</p>
+<hr class="figure" /><div class="figure">
+                                                                                            
+                                                                                            
+<a id="x4-30013" />
+                                                                                            
+                                                                                            
+<div class="tabular"> <table id="TBL-4" class="tabular" aria-label="Figure 3: An original measurement ledger. Blank records are unknown, not zero. The categories do not imply that any work has been removed." role="table"><colgroup id="TBL-4-1g"><col id="TBL-4-1" /></colgroup><colgroup id="TBL-4-2g"><col id="TBL-4-2" /></colgroup><colgroup id="TBL-4-3g"><col id="TBL-4-3" /></colgroup><tr style="vertical-align:baseline;" id="TBL-4-1-"><td style="white-space:normal; text-align:left;" id="TBL-4-1-1" class="td11"> </td></tr><tr><td colspan="3" /></tr><tr style="vertical-align:baseline;" id="TBL-04-1-"><td style="white-space:normal; text-align:left;" id="TBL-04-1-1" class="td11"> <p class="noindent">                      </p></td></tr><tr class="hline"><td><hr /></td><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-04-2-"><td style="white-space:normal; text-align:left;" id="TBL-04-2-1" class="td11"> <p class="noindent">
+                          </p></td></tr><tr style="vertical-align:baseline;" id="TBL-04-3-"><th style="white-space:normal; text-align:left;" id="TBL-04-3-1" class="td11" scope="col"> <p class="noindent"><span class="ec-lmbx-10">Work category</span>
+                                   </p></th><th style="white-space:normal; text-align:left;" id="TBL-04-3-2" class="td11" scope="col"> <p class="noindent"><span class="ec-lmbx-10">Example record</span>                        </p></th><th style="white-space:normal; text-align:left;" id="TBL-04-3-3" class="td11" scope="col"> <p class="noindent"><span class="ec-lmbx-10">Report separately</span>           </p></th></tr><tr style="vertical-align:baseline;" id="TBL-04-4-"><td style="white-space:normal; text-align:left;" id="TBL-04-4-1" class="td11"> </td></tr><tr><td colspan="3" /></tr><tr style="vertical-align:baseline;" id="TBL-004-4-"><td style="white-space:normal; text-align:left;" id="TBL-004-4-1" class="td11"> <p class="noindent"> </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-004-5-"><td style="white-space:normal; text-align:left;" id="TBL-004-5-1" class="td11"> <p class="noindent">
+                          </p></td></tr><tr style="vertical-align:baseline;" id="TBL-004-6-"><th style="white-space:normal; text-align:left;" id="TBL-004-6-1" class="td11" scope="row"> <p class="noindent"><span class="ec-lmr-10">Tactical intervention</span>
+                                         </p></th><td style="white-space:normal; text-align:left;" id="TBL-004-6-2" class="td11"> <p class="noindent"><span class="ec-lmr-10">Context repair or manual transfer</span>       </p></td><td style="white-space:normal; text-align:left;" id="TBL-004-6-3" class="td11"> <p class="noindent"><span class="ec-lmr-10">Active time and actor</span>           </p></td></tr><tr style="vertical-align:baseline;" id="TBL-004-7-"><td style="white-space:normal; text-align:left;" id="TBL-004-7-1" class="td11"> </td></tr><tr><td colspan="3" /></tr><tr style="vertical-align:baseline;" id="TBL-0004-7-"><td style="white-space:normal; text-align:left;" id="TBL-0004-7-1" class="td11"> <p class="noindent"> </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-0004-8-"><td style="white-space:normal; text-align:left;" id="TBL-0004-8-1" class="td11"> <p class="noindent">
+                          </p></td></tr><tr style="vertical-align:baseline;" id="TBL-0004-9-"><th style="white-space:normal; text-align:left;" id="TBL-0004-9-1" class="td11" scope="row"> <p class="noindent"><span class="ec-lmr-10">Required governance</span>
+                                         </p></th><td style="white-space:normal; text-align:left;" id="TBL-0004-9-2" class="td11"> <p class="noindent"><span class="ec-lmr-10">Approval or identity decision</span>             
+</p>
+</td><td style="white-space:normal; text-align:left;" id="TBL-0004-9-3" class="td11"> <p class="noindent"><span class="ec-lmr-10">Active   time   and   decision</span>
+  <span class="ec-lmr-10">boundary</span>                           
+</p>
+</td>
+</tr><tr style="vertical-align:baseline;" id="TBL-0004-10-"><td style="white-space:normal; text-align:left;" id="TBL-0004-10-1" class="td11"> </td></tr><tr><td colspan="3" /></tr><tr style="vertical-align:baseline;" id="TBL-00004-10-"><td style="white-space:normal; text-align:left;" id="TBL-00004-10-1" class="td11"> <p class="noindent">                       </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-00004-11-"><td style="white-space:normal; text-align:left;" id="TBL-00004-11-1" class="td11"> <p class="noindent">
+                          </p></td>
+</tr><tr style="vertical-align:baseline;" id="TBL-00004-12-"><th style="white-space:normal; text-align:left;" id="TBL-00004-12-1" class="td11" scope="row"> <p class="noindent"><span class="ec-lmr-10">Unattended delay</span>                </p></th><td style="white-space:normal; text-align:left;" id="TBL-00004-12-2" class="td11"> <p class="noindent"><span class="ec-lmr-10">Waiting for an external response</span>        </p></td><td style="white-space:normal; text-align:left;" id="TBL-00004-12-3" class="td11"> <p class="noindent"><span class="ec-lmr-10">Elapsed time, not labor</span>         </p></td>
+</tr><tr style="vertical-align:baseline;" id="TBL-00004-13-"><td style="white-space:normal; text-align:left;" id="TBL-00004-13-1" class="td11"> </td></tr><tr><td colspan="3" /></tr><tr style="vertical-align:baseline;" id="TBL-000004-13-"><td style="white-space:normal; text-align:left;" id="TBL-000004-13-1" class="td11"> <p class="noindent">                       </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-000004-14-"><td style="white-space:normal; text-align:left;" id="TBL-000004-14-1" class="td11"> <p class="noindent">
+                          </p></td>
+</tr><tr style="vertical-align:baseline;" id="TBL-000004-15-"><th style="white-space:normal; text-align:left;" id="TBL-000004-15-1" class="td11" scope="row"> <p class="noindent"><span class="ec-lmr-10">Vendor operations</span>
+                                         </p></th><td style="white-space:normal; text-align:left;" id="TBL-000004-15-2" class="td11"> <p class="noindent"><span class="ec-lmr-10">Adapter repair or escalation</span>              
+</p>
+</td><td style="white-space:normal; text-align:left;" id="TBL-000004-15-3" class="td11"> <p class="noindent"><span class="ec-lmr-10">Labor,    maintenance    and</span>
+  <span class="ec-lmr-10">recovery cost</span>                      
+</p>
+</td>
+</tr><tr style="vertical-align:baseline;" id="TBL-000004-16-"><td style="white-space:normal; text-align:left;" id="TBL-000004-16-1" class="td11"> </td></tr><tr><td colspan="3" /></tr><tr style="vertical-align:baseline;" id="TBL-0000004-16-"><td style="white-space:normal; text-align:left;" id="TBL-0000004-16-1" class="td11"> <p class="noindent">                       </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-0000004-17-"><td style="white-space:normal; text-align:left;" id="TBL-0000004-17-1" class="td11"> <p class="noindent">
+                          </p></td>
+</tr><tr style="vertical-align:baseline;" id="TBL-0000004-18-"><td style="white-space:normal; text-align:left;" id="TBL-0000004-18-1" class="td11">                          </td></tr></table>                                                                </div>
+<br /> <div class="caption"><span class="id">Figure 3: </span><span class="content">An original measurement ledger. Blank records are unknown, not zero. The categories do
+not imply that any work has been removed.</span></div>
+                                                                                            
+                                                                                            
+</div><hr class="endfigure" />
+<p class="noindent">The actor can be a customer, vendor operator or evaluator. Moving correction into a vendor
+queue does not remove it. Report where work occurs and who bears its cost. Setup, verification,
+exception review and maintenance also belong in a full comparison. Section 6 uses the frozen
+canonical accounting classification; effort logs supply observations, not another set of costs to add
+twice.
+</p><p class="noindent">The customer-support field study in <span class="ec-lmri-10x-x-109">Generative AI at Work </span>measures assisted workers in a particular
+setting <span class="cite">[<a href="runspindle-paperli1.html#Xgenaiwork">17</a>]</span>. Its findings do not establish equivalent effects for autonomous cross-service systems.
+Complementary intangible investment can precede measured benefits <span class="cite">[<a href="runspindle-paperli1.html#Xjcurve">3</a>]</span>, but this supplies neither
+Runspindle’s acceptance rate nor a promised return. METR’s discussion of developer study redesign also
+highlights recruitment, selection and time-measurement limits; its newer signal should not be turned into a
+definitive general productivity estimate <span class="cite">[<a href="runspindle-paperli1.html#Xmetr2026">18</a>]</span>.
+</p><p class="noindent">An expert-assisted baseline should disclose coaching budget, tools and manual transfers and count the
+expert’s active time. A native product given an artificially weak request is not an adequate substitute.
+Conversely, undocumented preparation or privileges can unfairly favor the expert arm. Evaluate useful
+alternatives, not convenient demonstrations.
+</p><p class="noindent">Intervention records can reveal requirements but are not automatically training data. The proposed learning
+path requires separate permission, selection, redaction, attribution and adjudication. A reaction is neither
+proof of correctness nor a release decision. Related revisions must remain together in dataset splits.
+Credentials and private conversations are not public fixtures; approved aggregates and synthetic examples
+should replace unnecessary case detail.
+                                                                                            
+                                                                                            
+</p>
+<p class="noindent"><a id="tailrunspindle-paperse3.html" /> </p> 
+<h2 class="sectionHead"><span class="titlemark">4   </span>   <a id="x5-40004" />A bounded Runspindle execution contract</h2>
+<p class="noindent">Seven repositories define responsibilities, not seven mandatory network services. Core coordinates durable
+intent and artifact state. Host binds work to a selected native session. Browser manages account-isolated UI
+actions and fenced takeover. Tether routes attributable collaboration events. Refinery evaluates eligible
+examples and candidates. Console displays observations and freshness. Platform owns composition and
+release gates. These names do not establish interoperability.
+</p><p class="noindent">The desired lifecycle admits a bounded revision and stable operation identity, retains host, workspace,
+account and lease bindings, pauses and fences for exceptions, reconciles ambiguous effects, then
+validates, accepts and delivers exact output. Feedback may later enter separately authorized
+evaluation. These are explanatory responsibilities; the repository’s versioned contracts remain
+authoritative.
+</p>
+<hr class="figure" /><div class="figure">
+                                                                                            
+                                                                                            
+<a id="x5-40014" />
+                                                                                            
+                                                                                            
+<div class="tabular"> <table id="TBL-5" class="tabular" aria-label="Figure 4: Proposed Runspindle boundaries. These are explanatory responsibilities, not new runtime enums or evidence of integrated implementation." role="table"><colgroup id="TBL-5-1g"><col id="TBL-5-1" /></colgroup><colgroup id="TBL-5-2g"><col id="TBL-5-2" /></colgroup><tr style="vertical-align:baseline;" id="TBL-5-1-"><td style="white-space:normal; text-align:left;" id="TBL-5-1-1" class="td11"> </td></tr><tr><td colspan="2" /></tr><tr style="vertical-align:baseline;" id="TBL-05-1-"><td style="white-space:normal; text-align:left;" id="TBL-05-1-1" class="td11"> <p class="noindent">                                   </p></td></tr><tr class="hline"><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-05-2-"><td style="white-space:normal; text-align:left;" id="TBL-05-2-1" class="td11"> <p class="noindent">
+                                       </p></td></tr><tr style="vertical-align:baseline;" id="TBL-05-3-"><th style="white-space:normal; text-align:left;" id="TBL-05-3-1" class="td11" scope="col"> <p class="noindent"><span class="ec-lmbx-10">Execution path</span>
+                                                     </p></th><th style="white-space:normal; text-align:left;" id="TBL-05-3-2" class="td11" scope="col"> <p class="noindent"><span class="ec-lmbx-10">Evidence and authority checkpoint</span>              </p></th></tr><tr style="vertical-align:baseline;" id="TBL-05-4-"><td style="white-space:normal; text-align:left;" id="TBL-05-4-1" class="td11"> </td></tr><tr><td colspan="2" /></tr><tr style="vertical-align:baseline;" id="TBL-005-4-"><td style="white-space:normal; text-align:left;" id="TBL-005-4-1" class="td11"> <p class="noindent"> </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-005-5-"><td style="white-space:normal; text-align:left;" id="TBL-005-5-1" class="td11"> <p class="noindent">
+                                       </p></td></tr><tr style="vertical-align:baseline;" id="TBL-005-6-"><th style="white-space:normal; text-align:left;" id="TBL-005-6-1" class="td11" scope="row"> <p class="noindent"><span class="ec-lmr-10">Revision admitted </span><span class="lmsy-10">→ </span><span class="ec-lmr-10">target selected</span>
+                                                             </p></th><td style="white-space:normal; text-align:left;" id="TBL-005-6-2" class="td11"> <p class="noindent"><span class="ec-lmr-10">Bind policy, operation, account, host and lease</span>       </p></td></tr><tr style="vertical-align:baseline;" id="TBL-005-7-"><td style="white-space:normal; text-align:left;" id="TBL-005-7-1" class="td11"> </td></tr><tr><td colspan="2" /></tr><tr style="vertical-align:baseline;" id="TBL-0005-7-"><td style="white-space:normal; text-align:left;" id="TBL-0005-7-1" class="td11"> <p class="noindent"> </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-0005-8-"><td style="white-space:normal; text-align:left;" id="TBL-0005-8-1" class="td11"> <p class="noindent">
+                                       </p></td></tr><tr style="vertical-align:baseline;" id="TBL-0005-9-"><th style="white-space:normal; text-align:left;" id="TBL-0005-9-1" class="td11" scope="row"> <p class="noindent"><span class="ec-lmr-10">Action attempted </span><span class="lmsy-10">→ </span><span class="ec-lmr-10">result observed</span>
+                                                             </p></th><td style="white-space:normal; text-align:left;" id="TBL-0005-9-2" class="td11"> <p class="noindent"><span class="ec-lmr-10">Fence takeover; reconcile uncertain effects</span>              </p></td></tr><tr style="vertical-align:baseline;" id="TBL-0005-10-"><td style="white-space:normal; text-align:left;" id="TBL-0005-10-1" class="td11"> </td></tr><tr><td colspan="2" /></tr><tr style="vertical-align:baseline;" id="TBL-00005-10-"><td style="white-space:normal; text-align:left;" id="TBL-00005-10-1" class="td11"> <p class="noindent"> </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-00005-11-"><td style="white-space:normal; text-align:left;" id="TBL-00005-11-1" class="td11"> <p class="noindent">
+                                       </p></td>
+</tr><tr style="vertical-align:baseline;" id="TBL-00005-12-"><th style="white-space:normal; text-align:left;" id="TBL-00005-12-1" class="td11" scope="row"> <p class="noindent"><span class="ec-lmr-10">Artifact produced </span><span class="lmsy-10">→ </span><span class="ec-lmr-10">accepted</span>                    </p></th><td style="white-space:normal; text-align:left;" id="TBL-00005-12-2" class="td11"> <p class="noindent"><span class="ec-lmr-10">Check exact bytes against independent criteria</span>       </p></td>
+</tr><tr style="vertical-align:baseline;" id="TBL-00005-13-"><td style="white-space:normal; text-align:left;" id="TBL-00005-13-1" class="td11"> </td></tr><tr><td colspan="2" /></tr><tr style="vertical-align:baseline;" id="TBL-000005-13-"><td style="white-space:normal; text-align:left;" id="TBL-000005-13-1" class="td11"> <p class="noindent">                                    </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-000005-14-"><td style="white-space:normal; text-align:left;" id="TBL-000005-14-1" class="td11"> <p class="noindent">
+                                       </p></td>
+</tr><tr style="vertical-align:baseline;" id="TBL-000005-15-"><th style="white-space:normal; text-align:left;" id="TBL-000005-15-1" class="td11" scope="row"> <p class="noindent"><span class="ec-lmr-10">Accepted artifact </span><span class="lmsy-10">→ </span><span class="ec-lmr-10">delivered</span>                    </p></th><td style="white-space:normal; text-align:left;" id="TBL-000005-15-2" class="td11"> <p class="noindent"><span class="ec-lmr-10">Check authorized destination and delivery receipt</span>   </p></td>
+</tr><tr style="vertical-align:baseline;" id="TBL-000005-16-"><td style="white-space:normal; text-align:left;" id="TBL-000005-16-1" class="td11"> </td></tr><tr><td colspan="2" /></tr><tr style="vertical-align:baseline;" id="TBL-0000005-16-"><td style="white-space:normal; text-align:left;" id="TBL-0000005-16-1" class="td11"> <p class="noindent">                                    </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-0000005-17-"><td style="white-space:normal; text-align:left;" id="TBL-0000005-17-1" class="td11"> <p class="noindent">
+                                       </p></td>
+</tr><tr style="vertical-align:baseline;" id="TBL-0000005-18-"><td colspan="2" style="white-space:normal; text-align:left;" id="TBL-0000005-18-1" class="td11"> <div class="multicolumn" style="white-space:normal; text-align:left;"><span class="ec-lmr-10">Separate learning path: eligible feedback </span><span class="lmsy-10">→ </span><span class="ec-lmr-10">reviewed dataset </span><span class="lmsy-10">→ </span><span class="ec-lmr-10">held-out candidate evaluation </span><span class="lmsy-10">→</span>
+ <span class="ec-lmr-10">separate release decision. Execution authority does not flow through feedback.</span></div>                              
+</td></tr><tr style="vertical-align:baseline;" id="TBL-0000005-19-"><td style="white-space:normal; text-align:left;" id="TBL-0000005-19-1" class="td11"> </td></tr><tr><td colspan="2" /></tr><tr style="vertical-align:baseline;" id="TBL-00000005-19-"><td style="white-space:normal; text-align:left;" id="TBL-00000005-19-1" class="td11"> <p class="noindent">                                    </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-00000005-20-"><td style="white-space:normal; text-align:left;" id="TBL-00000005-20-1" class="td11"> <p class="noindent">
+                                       </p></td>
+</tr><tr style="vertical-align:baseline;" id="TBL-00000005-21-"><td style="white-space:normal; text-align:left;" id="TBL-00000005-21-1" class="td11">                                       </td></tr></table>                                                   </div>
+<br /> <div class="caption"><span class="id">Figure 4: </span><span class="content">Proposed Runspindle boundaries. These are explanatory responsibilities, not new runtime
+enums or evidence of integrated implementation.</span></div>
+                                                                                            
+                                                                                            
+</div><hr class="endfigure" />
+<p class="noindent">Durable orchestration preserves intent across interruption; it cannot prove a website submission occurred or
+independently fence stale browser input. Takeover requires an effective control fence as well as durable state.
+Passive viewing grants no control. Handback needs fresh observations and an explicit transition. A recycled
+process identifier, stale route or recovered profile is not sufficient evidence of the intended session, account or
+permission.
+</p><p class="noindent">Resolve credentials only through approved account- and origin-bound helpers. Trace identifiers are not
+authorization tokens. Scope cannot migrate silently to another host or account when the selected one is
+unavailable. Telemetry should distinguish emitted, queued, rejected and independently observed events; a
+local HTTP response does not establish backend readback. Existing masking and native integration gaps
+remain explicit, with no complete security or redaction guarantee.
+</p><p class="noindent">Prior research motivates studying the mechanisms without proving this design. ReAct examines interleaved
+reasoning and action <span class="cite">[<a href="runspindle-paperli1.html#Xreact">4</a>]</span>. SWE-agent examines interfaces for software tasks <span class="cite">[<a href="runspindle-paperli1.html#Xsweagent">5</a>]</span>. Anthropic’s dated
+engineering guidance distinguishes predefined workflows from dynamic control and describes long-running
+coding harnesses <span class="cite">[<a href="runspindle-paperli1.html#Xanthropiceffective">13</a>, <a href="runspindle-paperli1.html#Xanthropiclong">14</a>]</span>. These are observations about their settings, not Runspindle results or evidence
+that unbounded retries will produce reliability.
+</p><p class="noindent">A controller needs limits on steps, time, expense and allowed recovery. It should stop accurately when a
+prerequisite cannot be met. Use deterministic code for a stable step when it satisfies the same contract more
+simply. A model is a candidate for variable interpretation or choice, not a mandatory implementation for
+every transition.
+</p><p class="noindent">Experiments bind dataset, baseline, parameters and output digests. A favorable evaluation justifies
+review, not deployment or broader authority. Release requires the applicable approval and rollback
+reference. Improvement is a proposed governed process, not autonomous self-modification. Existing
+bounded local evidence remains distinct from the unimplemented integrated system and unrun live
+acceptance.
+                                                                                            
+                                                                                            
+</p>
+<p class="noindent"><a id="tailrunspindle-paperse4.html" /> </p> 
+<h2 class="sectionHead"><span class="titlemark">5   </span>   <a id="x6-50005" />Workload selection and credible substitutes</h2>
+<p class="noindent">Incomplete work is not automatically a market. Begin with an owner who can authorize a legitimate route, a
+valuable outcome, feasible independent acceptance and enough recurrence to examine upkeep. Prohibited
+routes cannot support a completion promise. Irreducible judgment must remain visible. Rare tasks may be
+better served by expert help than a custom integration.
+</p><p class="noindent">Screen observed work rather than enthusiasm for agents: what happened in recent episodes, which
+prerequisite was absent, who repaired it, how often did it recur, and which existing system could have
+handled it? Include ordinary successes and routine exceptions. Interview interest establishes neither
+willingness to pay nor feasibility. Segment by dominant friction: context assembly, interruptions,
+service-specific actions or verification. Test the smallest suitable intervention before constructing a general
+platform.
+</p><p class="noindent">A document-delivery study could assemble permitted material, produce an exact artifact, obtain required
+approval and verify delivery. An account-setup assistant could preserve progress while the owner handles
+identity and binding acceptance. A connection-management workflow could reduce repeated context entry
+through already approved integrations with clear revocation. These examples grant no credentials,
+create no accounts and authorize no ongoing access. They are study ideas, not demonstrated
+features.
+</p><p class="noindent">An authorized defensive-operations study might compare alert summarization, operator review and result
+readback through already approved tools. Remediation still requires its exact action approval. This example
+supplies no authority to change security controls or affect another party’s systems. It illustrates why
+preparation, decision, execution and verification need separate evidence.
+</p><p class="noindent">Customization, service adapters, support and changing access can make a repeatable product resemble a
+services business. A stable conventional integration may win on both cost and reliability. Provider products
+are also moving comparators. Provider offerings can change materially. The ChatGPT agent Help page now
+presents a retirement notice while retaining older feature guidance. Here it is historical/transitional
+documentation, not evidence that ChatGPT agent is a currently available comparator <span class="cite">[<a href="runspindle-paperli1.html#Xchatgptagent">15</a>]</span>. Official Agents
+SDK documentation describes provider building blocks <span class="cite">[<a href="runspindle-paperli1.html#Xopenaiagents">16</a>]</span>. Neither document demonstrates
+Runspindle compatibility, reliable performance or enduring access. No replacement-product capability
+is inferred from the retirement notice. Record versions and repeat comparisons after material
+changes.
+</p><p class="noindent">Distribution, trust, procurement and support affect viability separately from task completion. A buyer may
+prefer fewer completions with dependable escalation to a higher rate that conceals errors. A pilot should
+define accepted noncompletion states, responsible actors and withdrawal conditions. Its correct result may be
+that no specialist offering is warranted for the workload.
+                                                                                            
+                                                                                            
+</p>
+<p class="noindent"><a id="tailrunspindle-paperse5.html" /> </p> 
+<h2 class="sectionHead"><span class="titlemark">6   </span>   <a id="x7-60006" />Economics of accepted work</h2>
+<p class="noindent">SRC-005 is the selected economics section within the SRC-002 paper bundle. This original adaptation is not a
+historical rebuild or measured economics. Define the workload, accounting period, currency,
+task boundary and acceptance/permission rules before comparing alternatives. A is the count of
+distinct terminal outcomes that meet both the declared goal and authorization rules. Retries and
+unverified outputs are not accepted outcomes; failed, rejected and unauthorized attempts still incur
+costs.
+</p><p class="noindent">Accounting identity: C = M + T + H + V + K + R + F; U = C / A for A &gt; 0. M is model expense, T
+tools/infrastructure, H human operation, V verification, K maintenance, R recovery/repair, and F allocated
+fixed integration, onboarding, exception-design and initial evaluation expense. The seven disjoint period
+totals use one currency; U is currency per accepted authorized completion. Assign each cost once: for
+example, verification labor belongs in V rather than also H, and initial evaluation in F rather than also V.
+State allocation periods and avoid hiding setup expense outside the comparison. With A = 0, U is undefined
+even if C = 0; report incurred C and zero completions. Unknown inputs remain unknown, not zero. The
+executable model stores costs in millionths of a currency unit, so its exact conversion is U = C_micro /
+(1,000,000 * A).
+</p><p class="noindent">Compare native assistance, expert-guided assistance and a specialist harness on matched task families with
+the same permission and acceptance rules. Report cost alongside acceptance, quality, safety,
+latency and human repair; a cheaper attempt need not produce cheaper accepted work. More
+model use might reduce repair, but only observation can establish that tradeoff. Reference [1]
+motivates evaluating cost together with accuracy; it supplies no Runspindle return-on-investment
+estimate.
+</p><p class="noindent">Fixed-cost sensitivity: for A &gt; 0, the identity can be regrouped as U = F / A + (C - F) / A. This is
+accounting, not a volume forecast: recurring costs and acceptance can change with workload. Rare tasks can
+favor manual help because integration and evaluation must be funded before useful output. Report the
+assumed workload mix, period, labor rates, acceptance rate and maintenance cadence. Include all failures and
+cleanup on both sides. The source’s schematic amortization diagram is excluded; its idea is represented here
+without curves or an estimated crossing. A specialist may remain more expensive at every volume. No
+measured break-even point is known.
+</p><p class="noindent">Synthetic illustration only: the original executable example assumes ten attempts and total cost of 20 USD,
+including 10 USD fixed integration. Holding every cost fixed while varying A through 0, 1, 5 and 10 gives
+undefined, 20, 4 and 2 USD per accepted authorized completion. This isolates denominator sensitivity and
+neither predicts acceptance nor holds in general when volume changes. More generally, at fixed positive A
+an added cost dC raises U by dC / A; at fixed C, lowering A between positive values raises U
+when C &gt; 0. Stress maintenance, repair, setup allocation and completion assumptions together
+before a real comparison. No measured input, savings or profitability follows from these invented
+totals.
+                                                                                            
+                                                                                            
+</p><p class="noindent">Customer value and vendor revenue are different quantities. Measure active effort, elapsed time, rework, audit
+usefulness and access to otherwise impractical tasks separately; released time does not automatically reduce
+cash spending. Subscription, integration and completion fees allocate different risks. An attempt fee can
+reward extra activity, whereas an accepted-outcome fee can encourage easy-task selection or disagreement
+about verification. Specify the acceptance test, eligible workload, exceptions and dispute process in the
+commercial agreement. This is a comparison of incentives, not a Runspindle offer, price schedule or
+forecast.
+</p><p class="noindent">Provider change can remove a specialist’s advantage through stronger models, built-in workflow features,
+improved platform APIs or incumbent products. In one engineering report, Anthropic describes removing
+context-reset machinery after moving from Sonnet 4.5 to Opus 4.5 [2]. That is a vendor’s observation in a
+particular application-development setting, not a general prediction. The source’s opportunity diagram is
+excluded; retain three qualitative scenarios instead: domain-specific value persists, the product
+becomes a narrower complement, or the gap closes and value erodes. Access restrictions could
+also eliminate a niche. These are possibilities without probabilities, calibrated axes or estimated
+trajectories.
+</p><p class="noindent">Potential enduring assets include a permissioned task corpus, domain acceptance tests, reliable integration,
+skilled exception handling and customer reach. None ensures a lasting advantage. Evaluate against the
+current native product, then rerun the same held-out task families after material provider or platform
+changes, documenting versions and any task changes. If a previous gain disappears, reassess the service rather
+than carrying the old result forward. Additional generic prompting alone does not establish durable
+value.
+</p><p class="noindent">Complementary investment and delayed benefits: the productivity J-curve literature [3] explains how
+intangible investment can precede gains visible in ordinary productivity measures. Track integration effort
+and outcomes over time instead of declaring success after one completed task. This is neither a promise of
+eventual gains nor a reason to omit setup costs. Runspindle has no measured prices, costs, refusal rates,
+savings, break-even point or market size. Historical claims are not Runspindle evidence. Rights
+to original prose and diagrams remain unresolved; the selected concepts are accounted for by
+original adaptation and explicit exclusions, while migration and native TeX validation remain
+partial.
+</p><p class="noindent">[1] Sayash Kapoor, Benedikt Stroebl, Zachary S. Siegel, Nitya Nadgir and Arvind Narayanan. AI Agents
+That Matter (2024), arXiv:2407.01502. https://arxiv.org/abs/2407.01502 .
+</p><p class="noindent">[2] Prithvi Rajasekaran. Harness design for long-running application development. Anthropic, March 24,
+2026. https://www.anthropic.com/research/harness-design-long-running-apps . One vendor engineering
+observation; no general obsolescence forecast.
+</p><p class="noindent">[3] Erik Brynjolfsson, Daniel Rock and Chad Syverson. The Productivity J-Curve: How Intangibles
+Complement General Purpose Technologies. NBER Working Paper 25148, October 2018, revised January
+2020. https://www.nber.org/papers/w25148 . Complementary investment and measurement timing, not
+guaranteed profitability.
+                                                                                            
+                                                                                            
+</p>
+<p class="noindent"><a id="tailrunspindle-paperse6.html" /> </p> 
+<h2 class="sectionHead"><span class="titlemark">7   </span>   <a id="x8-70007" />Evaluation protocol and evidence boundaries</h2>
+<p class="noindent">Section 6 is the frozen canonical SRC-005 narrative, including its three reference paragraphs.
+References <span class="cite">[<a href="runspindle-paperli1.html#Xagentsmatter">1</a>, <a href="runspindle-paperli1.html#Xanthropic2026">2</a>, <a href="runspindle-paperli1.html#Xjcurve">3</a>]</span> below use the same first three numbers. Its examples are synthetic and its historical
+economic diagrams remain excluded. This protocol describes future measurement, not a study already
+performed.
+</p><p class="noindent">Predeclare task goals, initial state, owners, permitted routes, deadlines, budgets and independent acceptance
+rules. Include tasks that already work, exceptions and correct boundary outcomes. Selecting only
+native-product failures biases the estimated opportunity. Repeated arms need isolated synthetic or separately
+permissioned environments to avoid duplicate consequential effects. A test reset is not permission to reset a
+real account.
+</p>
+<hr class="figure" /><div class="figure">
+                                                                                            
+                                                                                            
+<a id="x8-70015" />
+                                                                                            
+                                                                                            
+<div class="tabular"> <table id="TBL-6" class="tabular" aria-label="Figure 5: Proposed evaluation register, with no observations or results. Product comparisons and model-matched mechanism studies answer different questions." role="table"><colgroup id="TBL-6-1g"><col id="TBL-6-1" /></colgroup><colgroup id="TBL-6-2g"><col id="TBL-6-2" /></colgroup><colgroup id="TBL-6-3g"><col id="TBL-6-3" /></colgroup><tr style="vertical-align:baseline;" id="TBL-6-1-"><td style="white-space:normal; text-align:left;" id="TBL-6-1-1" class="td11"> </td></tr><tr><td colspan="3" /></tr><tr style="vertical-align:baseline;" id="TBL-06-1-"><td style="white-space:normal; text-align:left;" id="TBL-06-1-1" class="td11"> <p class="noindent">                     </p></td></tr><tr class="hline"><td><hr /></td><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-06-2-"><td style="white-space:normal; text-align:left;" id="TBL-06-2-1" class="td11"> <p class="noindent">
+                         </p></td></tr><tr style="vertical-align:baseline;" id="TBL-06-3-"><th style="white-space:normal; text-align:left;" id="TBL-06-3-1" class="td11" scope="col"> <p class="noindent"><span class="ec-lmbx-10">Study arm</span>
+                                  </p></th><th style="white-space:normal; text-align:left;" id="TBL-06-3-2" class="td11" scope="col"> <p class="noindent"><span class="ec-lmbx-10">Allowed intervention</span>                  </p></th><th style="white-space:normal; text-align:left;" id="TBL-06-3-3" class="td11" scope="col"> <p class="noindent"><span class="ec-lmbx-10">Shared endpoint</span>             </p></th></tr><tr style="vertical-align:baseline;" id="TBL-06-4-"><td style="white-space:normal; text-align:left;" id="TBL-06-4-1" class="td11"> </td></tr><tr><td colspan="3" /></tr><tr style="vertical-align:baseline;" id="TBL-006-4-"><td style="white-space:normal; text-align:left;" id="TBL-006-4-1" class="td11"> <p class="noindent"> </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-006-5-"><td style="white-space:normal; text-align:left;" id="TBL-006-5-1" class="td11"> <p class="noindent">
+                         </p></td></tr><tr style="vertical-align:baseline;" id="TBL-006-6-"><th style="white-space:normal; text-align:left;" id="TBL-006-6-1" class="td11" scope="row"> <p class="noindent"><span class="ec-lmr-10">Native product</span>
+                                       </p></th><td style="white-space:normal; text-align:left;" id="TBL-006-6-2" class="td11"> <p class="noindent"><span class="ec-lmr-10">Its documented tools and controls</span>        
+</p>
+</td><td style="white-space:normal; text-align:left;" id="TBL-006-6-3" class="td11"> <p class="noindent"><span class="ec-lmr-10">Verified authorized result by</span>
+  <span class="ec-lmr-10">deadline</span>                             
+</p>
+</td>
+</tr><tr style="vertical-align:baseline;" id="TBL-006-7-"><td style="white-space:normal; text-align:left;" id="TBL-006-7-1" class="td11"> </td></tr><tr><td colspan="3" /></tr><tr style="vertical-align:baseline;" id="TBL-0006-7-"><td style="white-space:normal; text-align:left;" id="TBL-0006-7-1" class="td11"> <p class="noindent">                      </p></td></tr><tr class="hline"><td><hr /></td><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-0006-8-"><td style="white-space:normal; text-align:left;" id="TBL-0006-8-1" class="td11"> <p class="noindent">
+                         </p></td></tr><tr style="vertical-align:baseline;" id="TBL-0006-9-"><th style="white-space:normal; text-align:left;" id="TBL-0006-9-1" class="td11" scope="row"> <p class="noindent"><span class="ec-lmr-10">Expert-assisted</span>
+                                       </p></th><td style="white-space:normal; text-align:left;" id="TBL-0006-9-2" class="td11"> <p class="noindent"><span class="ec-lmr-10">Disclosed    operator    coaching    and</span>
+  <span class="ec-lmr-10">transfers</span>                                         
+</p>
+</td><td style="white-space:normal; text-align:left;" id="TBL-0006-9-3" class="td11"> <p class="noindent"><span class="ec-lmr-10">Same rule; all human effort</span>
+  <span class="ec-lmr-10">counted</span>                             
+</p>
+</td>
+</tr><tr style="vertical-align:baseline;" id="TBL-0006-10-"><td style="white-space:normal; text-align:left;" id="TBL-0006-10-1" class="td11"> </td></tr><tr><td colspan="3" /></tr><tr style="vertical-align:baseline;" id="TBL-00006-10-"><td style="white-space:normal; text-align:left;" id="TBL-00006-10-1" class="td11"> <p class="noindent">                      </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-00006-11-"><td style="white-space:normal; text-align:left;" id="TBL-00006-11-1" class="td11"> <p class="noindent">
+                         </p></td>
+</tr><tr style="vertical-align:baseline;" id="TBL-00006-12-"><th style="white-space:normal; text-align:left;" id="TBL-00006-12-1" class="td11" scope="row"> <p class="noindent"><span class="ec-lmr-10">Conventional integration</span>
+                                       </p></th><td style="white-space:normal; text-align:left;" id="TBL-00006-12-2" class="td11"> <p class="noindent"><span class="ec-lmr-10">Deterministic code and permitted APIs</span>  
+</p>
+</td><td style="white-space:normal; text-align:left;" id="TBL-00006-12-3" class="td11"> <p class="noindent"><span class="ec-lmr-10">Same rule; setup and upkeep</span>
+  <span class="ec-lmr-10">counted</span>                             
+</p>
+</td>
+</tr><tr style="vertical-align:baseline;" id="TBL-00006-13-"><td style="white-space:normal; text-align:left;" id="TBL-00006-13-1" class="td11"> </td></tr><tr><td colspan="3" /></tr><tr style="vertical-align:baseline;" id="TBL-000006-13-"><td style="white-space:normal; text-align:left;" id="TBL-000006-13-1" class="td11"> <p class="noindent">                      </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-000006-14-"><td style="white-space:normal; text-align:left;" id="TBL-000006-14-1" class="td11"> <p class="noindent">
+                         </p></td>
+</tr><tr style="vertical-align:baseline;" id="TBL-000006-15-"><th style="white-space:normal; text-align:left;" id="TBL-000006-15-1" class="td11" scope="row"> <p class="noindent"><span class="ec-lmr-10">Runspindle candidate</span>
+                                       </p></th><td style="white-space:normal; text-align:left;" id="TBL-000006-15-2" class="td11"> <p class="noindent"><span class="ec-lmr-10">Pinned   proposed   orchestration   and</span>
+  <span class="ec-lmr-10">interfaces</span>                                        
+</p>
+</td><td style="white-space:normal; text-align:left;" id="TBL-000006-15-3" class="td11"> <p class="noindent"><span class="ec-lmr-10">Same    rule;    independent</span>
+  <span class="ec-lmr-10">readback</span>                            
+</p>
+</td>
+</tr><tr style="vertical-align:baseline;" id="TBL-000006-16-"><td style="white-space:normal; text-align:left;" id="TBL-000006-16-1" class="td11"> </td></tr><tr><td colspan="3" /></tr><tr style="vertical-align:baseline;" id="TBL-0000006-16-"><td style="white-space:normal; text-align:left;" id="TBL-0000006-16-1" class="td11"> <p class="noindent">                      </p></td>
+</tr><tr class="hline"><td><hr /></td><td><hr /></td><td><hr /></td></tr><tr style="vertical-align:baseline;" id="TBL-0000006-17-"><td style="white-space:normal; text-align:left;" id="TBL-0000006-17-1" class="td11"> <p class="noindent">
+                         </p></td>
+</tr><tr style="vertical-align:baseline;" id="TBL-0000006-18-"><td style="white-space:normal; text-align:left;" id="TBL-0000006-18-1" class="td11">                         </td></tr></table>                                                                 </div>
+<br /> <div class="caption"><span class="id">Figure 5: </span><span class="content">Proposed evaluation register, with no observations or results. Product comparisons and
+model-matched mechanism studies answer different questions.</span></div>
+                                                                                            
+                                                                                            
+</div><hr class="endfigure" />
+<p class="noindent">Compare the available native product, expert-assisted use, conventional integration and a pinned Runspindle
+candidate. Separately vary mechanisms with model and tools held fixed where possible. A product
+comparison that also changes model, privilege or permitted effects does not identify a causal harness effect.
+Inaccessible configuration details are limitations, not evidence of equivalence.
+</p><p class="noindent">The primary work endpoint is verified authorized completion by the deadline. Report produced-only artifacts,
+pending confirmation, unknown effects, failed attempts, correct refusals and required handoffs separately.
+Acceptance by a remote service is not necessarily settlement; an accepted message is not necessarily delivered.
+Independent external observation must support the result. Human-judged outputs need a predeclared rubric,
+independent review and disagreement reporting.
+</p><p class="noindent">WebArena, WorkArena and TheAgentCompany provide methodological precedents for realistic digital tasks
+and outcome checking <span class="cite">[<a href="runspindle-paperli1.html#Xwebarena">8</a>, <a href="runspindle-paperli1.html#Xworkarena">9</a>, <a href="runspindle-paperli1.html#Xagentcompany">11</a>]</span>. They are not estimates of Runspindle performance, customer demand or
+commercial refusal prevalence. The repeated-success perspective in <span class="lmmi-10x-x-109">τ</span>-bench <span class="cite">[<a href="runspindle-paperli1.html#Xtaubench">10</a>]</span> motivates consistency
+measures rather than selecting one lucky success from many trials. Define the metric and trial-selection rules
+explicitly and apply them equally.
+</p><p class="noindent">Measure quality, boundary failures, human-active time, delay, attempts, model and tool spending,
+verification, upkeep, recovery and duplicates. Interpret cost and accuracy jointly <span class="cite">[<a href="runspindle-paperli1.html#Xagentsmatter">1</a>]</span>; zero accepted
+completions leave unit cost undefined. Budget exhaustion and failed setup remain outcomes. Report
+budget-matched and realistic best-effort comparisons separately. Neither alone establishes a viable customer
+service.
+</p><p class="noindent">Hold out related task families and revisions, not merely alternate wording. Claims across organizations,
+services or time require corresponding holdouts. Predeclare thresholds and budgets before inspecting test
+results. Choose sample size from pilot variance and use an uncertainty analysis appropriate to paired and
+grouped tasks; repeated observations from one family are not independent by default. Report heterogeneous
+results and failure cases instead of one aggregate victory.
+</p><p class="noindent">Ablations can vary specification, retrieval, continuity, interfaces, exception handling and verification.
+Interactions mean one additive sequence cannot establish each contribution. Rotate order or use a suitable
+factorial subset if feasible and disclose limitations. A prompt template or deterministic adapter may explain
+most improvement; that is informative rather than grounds to alter the endpoint after seeing
+results.
+</p><p class="noindent">Reuse the repository’s existing isolated acceptance contracts. Negative cases include wrong targets/accounts,
+stale leases, interrupted takeover, cancellation, lost responses, duplicate delivery, stale observations and
+candidate rollback. Independently observe effects across seams, rather than relying on coordinator self-report.
+Pin compatible component revisions and exact artifacts. Structural checks and local fixture passes do not
+establish native interoperability, live delivery or production acceptance.
+                                                                                            
+                                                                                            
+</p>
+<p class="noindent"><a id="tailrunspindle-paperse7.html" /> </p> 
+<h2 class="sectionHead"><span class="titlemark">8   </span>   <a id="x9-80008" />Hypotheses and disconfirmation</h2>
+<p class="noindent">Four proposed claims can fail. Each needs a workload, comparator, budget and threshold chosen before
+collection. A broad claim cannot be rescued by selecting only favorable cases afterward.
+</p><p class="noindent"><span class="ec-lmbx-10x-x-109">H1: A bounded intervention recovers some permitted stops. </span>Evidence against this includes no gain
+on held-out families, gains explained by changed tools or authority, or apparent success that disappears under
+independent verification. Correct prohibitions are never the recovery target.
+</p><p class="noindent"><span class="ec-lmbx-10x-x-109">H2: Productized execution reduces tactical human work without hiding or shifting it. </span>Compare
+against experts, retain required approval, and include vendor operations and later repair. Fewer visible
+interactions are insufficient if hidden effort or errors rise. An active-time result is not automatically an
+elapsed-time or cash-savings result.
+</p><p class="noindent"><span class="ec-lmbx-10x-x-109">H3: Specific mechanisms contribute beyond extra attempts. </span>Model-matched, budget-aware
+studies can test context, interface, continuity and verification. Uncontrolled differences limit causal
+interpretation. If deterministic software achieves the same outcome more simply, narrow the
+harness claim. Interface and workflow studies motivate the question without answering it for
+Runspindle <span class="cite">[<a href="runspindle-paperli1.html#Xsweagent">5</a>, <a href="runspindle-paperli1.html#Xanthropiceffective">13</a>]</span>.
+</p><p class="noindent"><span class="ec-lmbx-10x-x-109">H4: An advantage survives full cost and material product change. </span>Repeat task families after
+provider or platform updates and record version differences. The economics review describes one vendor
+removing a scaffold after a model change <span class="cite">[<a href="runspindle-paperli1.html#Xanthropic2026">2</a>]</span>; this motivates durability testing, not universal obsolescence
+predictions. Access loss, upkeep or native-product convergence can invalidate a business case even when its
+initial experiment was valid.
+</p><p class="noindent">Begin with permissioned discovery, baseline pilots and measurement validation. Test the smallest intervention
+supported by stop evidence. Reserve holdouts before tuning and plan sample size from pilot variability. Only
+then compare broader uses of an engineering budget: conventional integration, prompt-only assistance or
+domain-specific model work. Equal expenditure does not ensure equal maturity; report development time and
+constraints. Rejecting the specialist hypothesis in one domain is a legitimate result, not a universal conclusion
+about all domains.
+</p><p class="noindent">A commercial study additionally needs payer identity, support obligations, deployment limits and an
+acceptable escalation process. State an operating envelope of workload, delay, required decisions,
+support burden and withdrawal conditions. A repeatable task need not support a scalable business.
+Lower average error does not establish that remaining errors are acceptable for every consequence
+level.
+</p><p class="noindent">Governance is part of validity: consented sources, task-scoped access and minimum necessary evidence. Do
+not publish credentials or private operational traces. Evaluation does not authorize provider transmission,
+deployment, recurring collection or new grants. A result achieved by crossing those boundaries does not
+support the hypotheses as stated.
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+</p>
+<p class="noindent"><a id="tailrunspindle-paperse8.html" /> </p> 
+<h2 class="sectionHead"><span class="titlemark">9   </span>   <a id="x10-90009" />Counterarguments and conditional conclusion</h2>
+<p class="noindent">Providers may absorb common features and have substantial distribution advantages <span class="cite">[<a href="runspindle-paperli1.html#Xanthropiceffective">13</a>, <a href="runspindle-paperli1.html#Xopenaiagents">16</a>]</span>. Domain
+knowledge and customer-specific verification could justify a specialist, but not by default. The comparison
+must stay current after native-product upgrades.
+</p><p class="noindent">Conventional software is a serious substitute. Known procedures and stable interfaces may need no model. A
+useful composition can reserve model decisions for variation and use deterministic steps elsewhere. If an agent
+adds cost and uncertainty without improving accepted output, removing it is a successful engineering
+finding.
+</p><p class="noindent">Necessary human judgment is not a defect to erase. Identity, consent and professional decisions can define the
+task’s value. Distinguish those acts from repeated tactical steering. Hiding people in an exception queue does
+not prove unattended completion. Accurate handoff and noncompletion can be useful without being counted
+as accepted work.
+</p><p class="noindent">The empirical case remains open. Benchmarks, benign-refusal datasets, field studies and vendor
+reports have particular settings <span class="cite">[<a href="runspindle-paperli1.html#Xxstest">6</a>, <a href="runspindle-paperli1.html#Xorbench">7</a>, <a href="runspindle-paperli1.html#Xwebarena">8</a>, <a href="runspindle-paperli1.html#Xtaubench">10</a>, <a href="runspindle-paperli1.html#Xgenaiwork">17</a>]</span>. None automatically estimates Runspindle
+adoption, ROI or commercial opportunity. Population and tool changes can matter as much as
+model changes. Failure to reproduce an advantage should narrow the conclusion, not change the
+denominator.
+</p><p class="noindent">Runspindle offers a research program: bind an authorized workflow, retain identity through interruptions,
+distinguish uncertainty from failure, verify results independently and account for all work required. Compare
+against useful native products, skilled users and conventional software. Study recurrence only with explicit
+authority. Evaluation informs decisions; it does not authorize action.
+</p><p class="noindent">The proposal succeeds only if those tests show an advantage inside a stated scope and cost. It may instead
+identify tasks better served by conventional code, expert help, a native product or a correct stop. Negative
+findings are part of the intended outcome. Compiling or reviewing this document cannot pass the separate
+implementation and live-acceptance gates. This is a research proposal rather than a record of deployed
+behavior.
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+</p>
+<p class="noindent"><a id="tailrunspindle-paperse9.html" /> </p> 
+<h2 class="likesectionHead"> <a id="x11-10000" />References</h2>
+<p class="noindent">
+    </p><div class="thebibliography">
+    <p class="bibitem"><span class="biblabel">
+  [1]<span class="bibsp">   </span></span><a id="Xagentsmatter" />Sayash Kapoor, Benedikt Stroebl, Zachary S. Siegel, Nitya Nadgir and Arvind Narayanan. <span class="ec-lmri-10x-x-109">AI</span>
+    <span class="ec-lmri-10x-x-109">Agents That Matter</span>. 2024. <a href="https://arxiv.org/abs/2407.01502" class="url"><span class="ec-lmtt-10x-x-109">https://arxiv.org/abs/2407.01502</span></a>.
+    </p>
+    <p class="bibitem"><span class="biblabel">
+  [2]<span class="bibsp">   </span></span><a id="Xanthropic2026" />Prithvi Rajasekaran. <span class="ec-lmri-10x-x-109">Harness design for long-running application development</span>. March 24,
+    2026. <a href="https://www.anthropic.com/research/harness-design-long-running-apps" class="url"><span class="ec-lmtt-10x-x-109">https://www.anthropic.com/research/harness-design-long-running-apps</span></a>.
+    </p>
+    <p class="bibitem"><span class="biblabel">
+  [3]<span class="bibsp">   </span></span><a id="Xjcurve" />Erik  Brynjolfsson,  Daniel  Rock  and  Chad  Syverson.  <span class="ec-lmri-10x-x-109">The  Productivity  J-Curve:  How</span>
+    <span class="ec-lmri-10x-x-109">Intangibles Complement General Purpose Technologies</span>. NBER Working Paper 25148, October
+    2018; revised January 2020. <a href="https://www.nber.org/papers/w25148" class="url"><span class="ec-lmtt-10x-x-109">https://www.nber.org/papers/w25148</span></a>.
+    </p>
+    <p class="bibitem"><span class="biblabel">
+  [4]<span class="bibsp">   </span></span><a id="Xreact" />Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan and Yuan
+    Cao. <span class="ec-lmri-10x-x-109">ReAct: Synergizing Reasoning and Acting in Language Models</span>. 2022 preprint; ICLR 2023;
+    arXiv v3 March 10, 2023. <a href="https://arxiv.org/abs/2210.03629" class="url"><span class="ec-lmtt-10x-x-109">https://arxiv.org/abs/2210.03629</span></a>.
+    </p>
+    <p class="bibitem"><span class="biblabel">
+  [5]<span class="bibsp">   </span></span><a id="Xsweagent" />John  Yang,  Carlos  E.  Jimenez,  Alexander  Wettig,  Kilian  Lieret,  Shunyu  Yao,  Karthik
+    Narasimhan and Ofir Press. <span class="ec-lmri-10x-x-109">SWE-agent: Agent-Computer Interfaces Enable Automated Software</span>
+    <span class="ec-lmri-10x-x-109">Engineering</span>. 2024; arXiv v3 November 11, 2024. <a href="https://arxiv.org/abs/2405.15793" class="url"><span class="ec-lmtt-10x-x-109">https://arxiv.org/abs/2405.15793</span></a>.
+    </p>
+    <p class="bibitem"><span class="biblabel">
+  [6]<span class="bibsp">   </span></span><a id="Xxstest" />Paul  Röttger,  Hannah  Rose  Kirk,  Bertie  Vidgen,  Giuseppe  Attanasio,  Federico  Bianchi
+    and   Dirk   Hovy.   <span class="ec-lmri-10x-x-109">XSTest:  A  Test  Suite  for  Identifying  Exaggerated  Safety  Behaviours</span>
+    <span class="ec-lmri-10x-x-109">in  Large  Language  Models</span>.   2023   preprint;   NAACL   2024;   arXiv   v3   April   1,   2024.   
+<a href="https://arxiv.org/abs/2308.01263" class="url"><span class="ec-lmtt-10x-x-109">https://arxiv.org/abs/2308.01263</span></a>.
+                                                                                            
+                                                                                            
+    </p>
+    <p class="bibitem"><span class="biblabel">
+  [7]<span class="bibsp">   </span></span><a id="Xorbench" />Justin  Cui,  Wei-Lin  Chiang,  Ion  Stoica  and  Cho-Jui  Hsieh.  <span class="ec-lmri-10x-x-109">OR-Bench: An Over-Refusal</span>
+    <span class="ec-lmri-10x-x-109">Benchmark for Large Language Models</span>. 2024 preprint; ICML 2025; arXiv v5 June 15, 2025. 
+<a href="https://arxiv.org/abs/2405.20947" class="url"><span class="ec-lmtt-10x-x-109">https://arxiv.org/abs/2405.20947</span></a>.
+    </p>
+    <p class="bibitem"><span class="biblabel">
+  [8]<span class="bibsp">   </span></span><a id="Xwebarena" />Shuyan Zhou et al. <span class="ec-lmri-10x-x-109">WebArena: A Realistic Web Environment for Building Autonomous Agents</span>.
+    2023; arXiv v4 April 16, 2024. <a href="https://arxiv.org/abs/2307.13854" class="url"><span class="ec-lmtt-10x-x-109">https://arxiv.org/abs/2307.13854</span></a>.
+    </p>
+    <p class="bibitem"><span class="biblabel">
+  [9]<span class="bibsp">   </span></span><a id="Xworkarena" />Alexandre  Drouin  et  al.  <span class="ec-lmri-10x-x-109">WorkArena:  How  Capable  Are  Web  Agents  at  Solving  Common</span>
+    <span class="ec-lmri-10x-x-109">Knowledge Work Tasks?</span>. 2024; arXiv v5 July 23, 2024. <a href="https://arxiv.org/abs/2403.07718" class="url"><span class="ec-lmtt-10x-x-109">https://arxiv.org/abs/2403.07718</span></a>.
+    </p>
+    <p class="bibitem"><span class="biblabel">
+ [10]<span class="bibsp">   </span></span><a id="Xtaubench" />Shunyu Yao, Noah Shinn, Pedram Razavi and Karthik Narasimhan. <span class="lmmi-10x-x-109">τ</span><span class="ec-lmri-10x-x-109">-bench: A Benchmark</span>
+    <span class="ec-lmri-10x-x-109">for  Tool-Agent-User  Interaction  in  Real-World  Domains</span>.  2024;  arXiv  v1  June  17,  2024.  
+<a href="https://arxiv.org/abs/2406.12045" class="url"><span class="ec-lmtt-10x-x-109">https://arxiv.org/abs/2406.12045</span></a>.
+    </p>
+    <p class="bibitem"><span class="biblabel">
+ [11]<span class="bibsp">   </span></span><a id="Xagentcompany" />Frank F. Xu et al. <span class="ec-lmri-10x-x-109">TheAgentCompany: Benchmarking LLM Agents on Consequential Real</span>
+    <span class="ec-lmri-10x-x-109">World Tasks</span>. 2024; arXiv v3 September 10, 2025. <a href="https://arxiv.org/abs/2412.14161" class="url"><span class="ec-lmtt-10x-x-109">https://arxiv.org/abs/2412.14161</span></a>.
+    </p>
+    <p class="bibitem"><span class="biblabel">
+ [12]<span class="bibsp">   </span></span><a id="Xcompound" />Matei Zaharia et al. <span class="ec-lmri-10x-x-109">The Shift from Models to Compound AI Systems</span>. Berkeley AI Research,
+    February 18, 2024. <a href="https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/" class="url"><span class="ec-lmtt-10x-x-109">https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/</span></a>.
+    </p>
+    <p class="bibitem"><span class="biblabel">
+ [13]<span class="bibsp">   </span></span><a id="Xanthropiceffective" />Anthropic.        <span class="ec-lmri-10x-x-109">Building       effective       agents</span>.        December        19,        2024.        
+<a href="https://www.anthropic.com/research/building-effective-agents" class="url"><span class="ec-lmtt-10x-x-109">https://www.anthropic.com/research/building-effective-agents</span></a>.
+    </p>
+    <p class="bibitem"><span class="biblabel">
+ [14]<span class="bibsp">   </span></span><a id="Xanthropiclong" />Anthropic.   <span class="ec-lmri-10x-x-109">Effective   harnesses   for   long-running   agents</span>.   November   26,   2025.   
+<a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents" class="url"><span class="ec-lmtt-10x-x-109">https://www.anthropic.com/research/effective-harnesses-for-long-running-agents</span></a>.
+    </p>
+    <p class="bibitem"><span class="biblabel">
+ [15]<span class="bibsp">   </span></span><a id="Xchatgptagent" />OpenAI. <span class="ec-lmri-10x-x-109">ChatGPT agent</span>. Undated Help Center documentation; reviewed November 14, 2026.
+    <a href="https://help.openai.com/en/articles/11752874-chatgpt-agent" class="url"><span class="ec-lmtt-10x-x-109">https://help.openai.com/en/articles/11752874-chatgpt-agent</span></a>.
+                                                                                            
+                                                                                            
+    </p>
+    <p class="bibitem"><span class="biblabel">
+ [16]<span class="bibsp">   </span></span><a id="Xopenaiagents" />OpenAI. <span class="ec-lmri-10x-x-109">OpenAI Agents SDK</span>. Undated official documentation; reviewed November 14, 2026.
+    <a href="https://openai.github.io/openai-agents-python/" class="url"><span class="ec-lmtt-10x-x-109">https://openai.github.io/openai-agents-python/</span></a>.
+    </p>
+    <p class="bibitem"><span class="biblabel">
+ [17]<span class="bibsp">   </span></span><a id="Xgenaiwork" />Erik  Brynjolfsson,  Danielle  Li  and  Lindsey  Raymond.  <span class="ec-lmri-10x-x-109">Generative AI at Work</span>.  Quarterly
+    Journal   of   Economics   140(2),   889–942,   May   2025;   first   published   February   4,   2025;
+    doi:10.1093/qje/qjae044. <a href="https://academic.oup.com/qje/article/140/2/889/7990658" class="url"><span class="ec-lmtt-10x-x-109">https://academic.oup.com/qje/article/140/2/889/7990658</span></a>.
+    </p>
+    <p class="bibitem"><span class="biblabel">
+ [18]<span class="bibsp">   </span></span><a id="Xmetr2026" />METR. <span class="ec-lmri-10x-x-109">We are Changing our Developer Productivity Experiment Design</span>. February 24, 2026.
+    <a href="https://metr.org/blog/2026-02-24-uplift-update/" class="url"><span class="ec-lmtt-10x-x-109">https://metr.org/blog/2026-02-24-uplift-update/</span></a>.</p></div>
+                                                                                            
+                                                                                            
+<p class="noindent"><a id="tailrunspindle-paperli1.html" /></p> 
+</body></html>
