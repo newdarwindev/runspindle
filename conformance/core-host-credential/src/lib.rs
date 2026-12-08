@@ -19,6 +19,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{
+    cell::Cell,
     path::PathBuf,
     sync::atomic::{AtomicU64, Ordering},
 };
@@ -87,6 +88,13 @@ pub struct BrowserScopeHostVerifier {
     pub target: BrowserTarget,
 }
 
+/// Simulate a trusted revocation arriving between Host's preflight check and
+/// its second authorization check immediately before entering the peer.
+pub struct RevokeAfterFirstCheck {
+    pub inner: CoreHostVerifier,
+    checks: Cell<usize>,
+}
+
 fn core_binding_from_host(binding: &HostBinding) -> CoreBinding {
     CoreBinding {
         task_id: binding.task_id.clone(),
@@ -119,6 +127,22 @@ impl Verifier for CoreHostVerifier {
             && ScopedAdmission::decode(&self.wire)
                 .and_then(|admission| admission.admission())
                 .is_ok_and(|admission| admission.binding == supplied)
+    }
+}
+
+impl Verifier for RevokeAfterFirstCheck {
+    fn verify(&self, binding: &HostBinding, action: HostAction) -> bool {
+        let allowed = self.inner.verify(binding, action);
+        let checks = self.checks.get() + 1;
+        self.checks.set(checks);
+        if allowed && checks == 1 {
+            return Connection::open(&self.inner.helper.database)
+                .and_then(|connection| {
+                    connection.execute("INSERT INTO revocations VALUES('grant-7')", [])
+                })
+                .is_ok();
+        }
+        allowed
     }
 }
 
@@ -488,6 +512,21 @@ mod tests {
                 1_000,
                 &mut peer,
             ),
+            Err(lifecycle::Error::Denied)
+        );
+        assert_eq!(peer.launches, 0);
+    }
+
+    #[test]
+    fn core_revocation_between_host_preflight_and_peer_check_denies_launch() {
+        let fixture = Fixture::new();
+        let verifier = RevokeAfterFirstCheck {
+            inner: fixture.verifier(fixture.target.clone()),
+            checks: Cell::new(0),
+        };
+        let mut peer = CountingPeer { launches: 0 };
+        assert_eq!(
+            submit_with_verifier(&fixture, verifier, "revocation.sqlite", &mut peer),
             Err(lifecycle::Error::Denied)
         );
         assert_eq!(peer.launches, 0);
