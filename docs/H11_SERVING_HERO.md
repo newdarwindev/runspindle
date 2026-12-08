@@ -23,3 +23,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 -B -m pytest -q tests/test_serving_hero.py
 ```
 
 Exact source and outcome hashes are in [the H11 evidence record](H11-serving-hero-evidence.json).
+
+The [2026-12-08 replay](H11-serving-hero-run-20261208.json) again passed the
+two-repeat Refinery-only recovery lane on Python 3.14.8, detected the false
+loader acknowledgement, and passed both focused tests. Core approval remains
+not implemented at the pinned Core revision, so joint and full-system
+acceptance stay blocked.
