@@ -21,6 +21,11 @@ session, artifact and trace identity chain. The report from each H02/H07 lane
 includes the matrix digest and aggregate. A component pass alone cannot satisfy
 the other phases.
 
+Each passing phase receipt also binds a hash-matched run report for the same
+phase, with two repeats and the exact composition component pins. Invalid
+observation digests, missing reports, stale report bytes or mismatched pins keep
+the aggregate blocked.
+
 The reviewed `runspindle.integration.v1` extension leaves Runtime v1 and the
 synthetic fixture format unchanged. Component gitlinks/lock entries and core's
 host library Cargo revision must agree. Preparation pins exact dependencies,

@@ -117,10 +117,7 @@
       "title": "Original-thread task progress"
     },
     {
-      "current_joint_receipt": {
-        "path": "docs/composition-h02-phase-receipt-20261207.json",
-        "sha256": "40a08b82a8f75ea7524145c20c4c30df0561b30c136d4c866a92c9eeba0aeb48"
-      },
+      "current_joint_receipt": null,
       "dependency_component_pins": {
         "core": "d2755b2c8c24a75bc7b2830526e63b7081c0b3e3",
         "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
@@ -162,11 +159,12 @@
         },
         {
           "path": "tools/runtime_integration_scenario.py",
-          "sha256": "9ed2193c0d3853cfd947c7d4f58dade49d8f8c6c9889cd18dd17fbcfa605a209"
+          "sha256": "5506ddbb9608db5dce0b6a29b34ea8590933e05a18c36fd854fa8c4e72cff5f0"
         }
       ],
-      "status": "passed",
-      "title": "Pinned native-session recovery"
+      "status": "blocked",
+      "title": "Pinned native-session recovery",
+      "blocker": "Re-run required after phase receipts began requiring a hash-matched repeated lane report."
     },
     {
       "blocker": "Browser-only scope exists; Core/Host and joint identity/redirect/restart checks remain unqualified.",
@@ -376,7 +374,7 @@
         },
         {
           "path": "tools/runtime_integration_scenario.py",
-          "sha256": "9ed2193c0d3853cfd947c7d4f58dade49d8f8c6c9889cd18dd17fbcfa605a209"
+          "sha256": "5506ddbb9608db5dce0b6a29b34ea8590933e05a18c36fd854fa8c4e72cff5f0"
         }
       ],
       "status": "blocked",

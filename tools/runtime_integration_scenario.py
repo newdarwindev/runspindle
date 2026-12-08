@@ -262,10 +262,28 @@ def validate_evidence_matrix(value, root=ROOT):
                 "joint receipt",
             )
             evidence = json.loads((root / relative).read_bytes())
+            if type(evidence) is not dict:
+                raise Blocked("joint receipt is not an object")
             expected_source = {name: entry["sha256"] for name, entry in sources.items()}
             expected_fixture = {name: entry["sha256"] for name, entry in fixtures.items()}
             repeat_hashes = evidence.get("repeat_outcome_sha256")
             identity_digest = evidence.get("identity_chain_sha256")
+            observation_digest = evidence.get("independent_observations_sha256")
+            report_path = evidence.get("evidence_report")
+            report_digest = evidence.get("evidence_report_sha256")
+            report_files = bound_files(
+                [{"path": report_path, "sha256": report_digest}],
+                "phase evidence report",
+            )
+            report = json.loads((root / next(iter(report_files))).read_bytes())
+            if type(report) is not dict:
+                raise Blocked("phase evidence report is not an object")
+            report_sources = report.get("sources")
+            report_components = (
+                report_sources.get("components")
+                if type(report_sources) is dict
+                else None
+            )
             if (
                 evidence.get("schema") != "runspindle.composition-phase-receipt.v1"
                 or evidence.get("phase") != phase
@@ -279,7 +297,19 @@ def validate_evidence_matrix(value, root=ROOT):
                 or repeat_hashes[0] != repeat_hashes[1]
                 or type(identity_digest) is not str
                 or re.fullmatch(r"[0-9a-f]{64}", identity_digest) is None
-                or not evidence.get("independent_observations_sha256")
+                or type(observation_digest) is not str
+                or re.fullmatch(r"[0-9a-f]{64}", observation_digest) is None
+                or report.get("schema_version") != "runspindle.integration-scenario-report.v1"
+                or report.get("lane") != phase
+                or report.get("lane_status") != "passed"
+                or report.get("evidence_class") != "isolated_integration"
+                or report.get("repeat_runs") != 2
+                or report.get("aggregate") not in {"blocked", "passed"}
+                or report_components
+                != {
+                    name: {"commit": item["commit"], "path": item["path"]}
+                    for name, item in expected_components.items()
+                }
             ):
                 raise Blocked("joint receipt does not bind the exact phase evidence")
         elif receipt is not None:
@@ -299,6 +329,8 @@ def validate_evidence_matrix(value, root=ROOT):
         joint_path = joint_receipt["path"]
         bound_files([{"path": joint_path, "sha256": joint_receipt["sha256"]}], "joint receipt")
         evidence = json.loads((root / joint_path).read_bytes())
+        if type(evidence) is not dict:
+            raise Blocked("joint composition receipt is not an object")
         phase_receipt_hashes = {
             row["phase"]: row["current_joint_receipt"]["sha256"]
             for row in value["phases"]
