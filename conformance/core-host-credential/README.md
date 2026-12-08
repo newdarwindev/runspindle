@@ -18,7 +18,9 @@ lifecycle store, and an independently counted peer. The allowed joint path
 launches once. Changes to principal, account, browser, tab, intent, revision,
 operation, epoch, either origin, native session or frame deny before a peer
 effect. A changed scoped wire also denies. These tests use Core's generic
-`Dispatch` authority. They do not define or grant browser credential use.
+`Dispatch` authority. A revocation between Host preflight and its pre-effect
+recheck also denies the launch. They do not define or grant browser credential
+use.
 
 This is a signed-scope binding test, not a production Core/Host credential
 adapter and not H03 completion. `BrowserTarget` mirrors the exact Browser pin's
