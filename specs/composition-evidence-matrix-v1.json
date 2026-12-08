@@ -147,6 +147,11 @@
           "evidence_role": "historical_or_component_only",
           "path": "docs/H02-current-integration-run-20261208.json",
           "sha256": "a01b0899d51aa76e7ac95d787bd4ad238924ca2150689f04d04e3f0da07c78a8"
+        },
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/H02-current-integration-retained-run-20261208.json",
+          "sha256": "b40e1eac22a92d031cb7e105fe61273034ffecbfad28ff88c69386779915c6a3"
         }
       ],
       "required_real_pinned_components": [
@@ -169,7 +174,7 @@
       ],
       "status": "blocked",
       "title": "Pinned native-session recovery",
-      "blocker": "Isolated H02 passed twice at the current locked component pins with report-bound repeat hashes. The full phase remains blocked pending a shared joint identity-chain receipt."
+      "blocker": "H02 passed twice at the current locked component pins with report-bound repeat hashes and verified retained Temporal diagnostics. The full phase remains blocked pending a shared joint identity-chain receipt."
     },
     {
       "blocker": "Browser-only scope exists; Core/Host and joint identity/redirect/restart checks remain unqualified.",
