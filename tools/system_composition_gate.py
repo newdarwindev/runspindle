@@ -42,7 +42,7 @@ def read_matrix(path: Path = MATRIX) -> dict[str, Any]:
         or tuple(row.get("id") for row in phases) != REQUIRED_PHASES
     ):
         raise Blocked("matrix phase set or order differs from required H01-H12 lifecycle")
-    seen: set[str] = set()
+    seen: dict[str, str] = {}
     for row in phases:
         if type(row.get("source_digests")) is not dict:
             raise Blocked("phase source manifest missing")
@@ -61,15 +61,24 @@ def read_matrix(path: Path = MATRIX) -> dict[str, Any]:
         ):
             raise Blocked("phase adapter, fixture or dependency mapping missing")
         for relative, expected in row["source_digests"].items():
-            if relative in seen:
+            if (
+                type(relative) is not str
+                or not relative
+                or type(expected) is not str
+                or len(expected) != 64
+                or any(char not in "0123456789abcdef" for char in expected)
+            ):
+                raise Blocked("phase source digest entry is malformed")
+            previous = seen.get(relative)
+            if previous is not None:
+                if previous != expected:
+                    raise Blocked("phase source digest conflicts: " + relative)
                 continue
-            seen.add(relative)
+            seen[relative] = expected
             source = ROOT / relative
             if (
                 not source.resolve().is_relative_to(ROOT.resolve())
                 or not source.is_file()
-                or type(expected) is not str
-                or len(expected) != 64
                 or sha(source) != expected
             ):
                 raise Blocked("phase source digest mismatch: " + relative)

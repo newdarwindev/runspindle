@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
+import tempfile
 import unittest
+from pathlib import Path
 
 from tools import system_composition_gate as gate
 
@@ -96,6 +98,26 @@ class SystemCompositionGateTests(unittest.TestCase):
                         for row in phase["adapters"]
                     )
                 )
+
+    def test_conflicting_duplicate_source_digest_is_rejected(self) -> None:
+        altered = json.loads(gate.MATRIX.read_bytes())
+        source = next(iter(altered["phases"][0]["source_digests"]))
+        altered["phases"][1]["source_digests"][source] = "0" * 64
+        with tempfile.TemporaryDirectory() as temp:
+            matrix_path = Path(temp) / "matrix.json"
+            matrix_path.write_text(json.dumps(altered), encoding="utf-8")
+            with self.assertRaisesRegex(gate.Blocked, "source digest conflicts"):
+                gate.read_matrix(matrix_path)
+
+    def test_source_digests_must_be_lowercase_sha256(self) -> None:
+        altered = json.loads(gate.MATRIX.read_bytes())
+        source = next(iter(altered["phases"][0]["source_digests"]))
+        altered["phases"][0]["source_digests"][source] = "A" * 64
+        with tempfile.TemporaryDirectory() as temp:
+            matrix_path = Path(temp) / "matrix.json"
+            matrix_path.write_text(json.dumps(altered), encoding="utf-8")
+            with self.assertRaisesRegex(gate.Blocked, "source digest entry is malformed"):
+                gate.read_matrix(matrix_path)
 
 
 if __name__ == "__main__":
