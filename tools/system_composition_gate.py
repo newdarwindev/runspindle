@@ -25,9 +25,21 @@ PHASE_RECEIPT_CONTRACT = {
     "schema": "runspindle.phase-receipt.v1",
     "digest": "sha256 of canonical JSON report (sorted keys, compact UTF-8)",
     "repeat_count": 2,
+    "run_identity_field": "run_id",
     "repeated_fields": ["normalized_observations", "component_outcomes"],
     "observation_independence_field": "independent=true",
     "outcome_success_field": "status=passed",
+    "normalized_observation_fields": ["name", "value", "independent"],
+    "required_observations": [
+        "permitted_writes",
+        "forbidden_effects",
+        "unknown_count",
+        "completed_count",
+        "restart_checkpoints",
+        "identity_chain",
+        "teardown",
+    ],
+    "component_outcome_binding_field": "adapter boundary matches matrix",
     "joint_run_fields": [
         "joint_run_id",
         "identity_chain",
@@ -135,7 +147,13 @@ def evaluate(matrix: dict[str, Any], evidence: dict[str, Any]) -> dict[str, Any]
     if type(receipts) is not dict or set(receipts) != set(REQUIRED_PHASES):
         return {"aggregate": "blocked", "reason": "exact phase receipts missing or extra"}
     phase_sources = {row["id"]: row["source_digests"] for row in matrix["phases"]}
+    phase_adapters = {
+        row["id"]: [adapter["boundary"] for adapter in row["adapters"]]
+        for row in matrix["phases"]
+    }
     matrix_digest = sha(MATRIX)
+    if type(evidence.get("joint_run_id")) is not str or not evidence["joint_run_id"]:
+        return {"aggregate": "blocked", "reason": "joint run id missing"}
     for phase in REQUIRED_PHASES:
         envelope = receipts[phase]
         if (
@@ -163,11 +181,30 @@ def evaluate(matrix: dict[str, Any], evidence: dict[str, Any]) -> dict[str, Any]
             report.get("normalized_observations"),
             report.get("component_outcomes"),
         )
+        run_ids = report.get("run_ids")
+        if (
+            type(run_ids) is not list
+            or len(run_ids) != PHASE_RECEIPT_CONTRACT["repeat_count"]
+            or any(type(run_id) is not str or not run_id for run_id in run_ids)
+            or len(set(run_ids)) != len(run_ids)
+        ):
+            return {"aggregate": "failed", "reason": "phase receipt run identities invalid: " + phase}
         if any(
             type(rows) is not list
             or len(rows) != PHASE_RECEIPT_CONTRACT["repeat_count"]
             or any(type(item) is not dict for item in rows)
-            or rows[0] != rows[1]
+            or [item.get(PHASE_RECEIPT_CONTRACT["run_identity_field"]) for item in rows]
+            != run_ids
+            or {
+                key: value
+                for key, value in rows[0].items()
+                if key != PHASE_RECEIPT_CONTRACT["run_identity_field"]
+            }
+            != {
+                key: value
+                for key, value in rows[1].items()
+                if key != PHASE_RECEIPT_CONTRACT["run_identity_field"]
+            }
             or not rows[0]
             for rows in repeated
         ):
@@ -180,6 +217,58 @@ def evaluate(matrix: dict[str, Any], evidence: dict[str, Any]) -> dict[str, Any]
             for item in report["component_outcomes"]
         ):
             return {"aggregate": "failed", "reason": "phase receipt observation or outcome failed: " + phase}
+        observation_runs = report["normalized_observations"]
+        component_runs = report["component_outcomes"]
+        if any(
+            set(item) != {"run_id", "independent", "observations"}
+            or item.get("independent") is not True
+            or type(item.get("observations")) is not list
+            for item in observation_runs
+        ) or any(
+            set(item) != {"run_id", "status", "adapters"}
+            or item.get("status") != "passed"
+            or type(item.get("adapters")) is not list
+            for item in component_runs
+        ):
+            return {"aggregate": "failed", "reason": "phase receipt run record invalid: " + phase}
+        observations = observation_runs[0]["observations"]
+        if (
+            any(
+                set(item) != set(PHASE_RECEIPT_CONTRACT["normalized_observation_fields"])
+                for item in observations
+            )
+            or [item.get("name") for item in observations]
+            != PHASE_RECEIPT_CONTRACT["required_observations"]
+        ):
+            return {"aggregate": "failed", "reason": "phase receipt observation set invalid: " + phase}
+        expected_values = {
+            "permitted_writes": evidence["effects"]["permitted_writes"],
+            "forbidden_effects": evidence["effects"]["forbidden_effects"],
+            "unknown_count": evidence["effects"]["unknown_count"],
+            "completed_count": evidence["effects"]["completed_count"],
+            "restart_checkpoints": evidence["restart_checkpoints"],
+            "identity_chain": evidence["identity_chain"],
+            "teardown": evidence["teardown"],
+        }
+        if any(
+            item["value"] != expected_values[item["name"]]
+            for item in observations
+        ):
+            return {"aggregate": "failed", "reason": "phase receipt observation value mismatch: " + phase}
+        if (
+            any(
+                any(set(adapter) != {"boundary", "status"} for adapter in item["adapters"])
+                for item in component_runs
+            )
+            or [adapter["boundary"] for adapter in component_runs[0]["adapters"]]
+            != phase_adapters[phase]
+            or any(
+                adapter.get("status") != "passed"
+                for item in component_runs
+                for adapter in item["adapters"]
+            )
+        ):
+            return {"aggregate": "failed", "reason": "phase receipt component boundary set invalid: " + phase}
         if envelope["report_sha256"] != digest_json(report):
             return {"aggregate": "failed", "reason": "phase receipt digest mismatch: " + phase}
     chain = evidence.get("identity_chain")

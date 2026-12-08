@@ -30,6 +30,16 @@ class SystemCompositionGateTests(unittest.TestCase):
             "completed_count": 1,
             "independent_observation": True,
         }
+        run_ids = ["run-synthetic-1", "run-synthetic-2"]
+        observations = [
+            {"name": "permitted_writes", "value": 1, "independent": True},
+            {"name": "forbidden_effects", "value": 0, "independent": True},
+            {"name": "unknown_count", "value": 0, "independent": True},
+            {"name": "completed_count", "value": 1, "independent": True},
+            {"name": "restart_checkpoints", "value": restart_checkpoints, "independent": True},
+            {"name": "identity_chain", "value": identity_chain, "independent": True},
+            {"name": "teardown", "value": True, "independent": True},
+        ]
         phase_receipts = {}
         for phase in self.matrix["phases"]:
             report = {
@@ -39,17 +49,25 @@ class SystemCompositionGateTests(unittest.TestCase):
                 "matrix_sha256": matrix_sha256,
                 "source_digests": phase["source_digests"],
                 "joint_run_id": "joint-synthetic",
+                "run_ids": run_ids,
                 "identity_chain": identity_chain,
                 "restart_checkpoints": restart_checkpoints,
                 "effects": effects,
                 "teardown": True,
                 "normalized_observations": [
-                    {"independent": True, "independent_effect_count": 1},
-                    {"independent": True, "independent_effect_count": 1},
+                    {"run_id": run_id, "independent": True, "observations": observations}
+                    for run_id in run_ids
                 ],
                 "component_outcomes": [
-                    {"status": "passed", "outcome": "completed"},
-                    {"status": "passed", "outcome": "completed"},
+                    {
+                        "run_id": run_id,
+                        "status": "passed",
+                        "adapters": [
+                            {"boundary": adapter["boundary"], "status": "passed"}
+                            for adapter in phase["adapters"]
+                        ],
+                    }
+                    for run_id in run_ids
                 ],
             }
             phase_receipts[phase["id"]] = {
@@ -114,10 +132,10 @@ class SystemCompositionGateTests(unittest.TestCase):
         receipts = {**self.evidence["phase_receipts"]}
         envelope = dict(receipts["H01"])
         report = dict(envelope["report"])
-        report["normalized_observations"] = [
-            {"independent": True, "independent_effect_count": 1},
-            {"independent": True, "independent_effect_count": 2},
-        ]
+        report["normalized_observations"] = json.loads(
+            json.dumps(report["normalized_observations"])
+        )
+        report["normalized_observations"][1]["observations"][0]["value"] = 2
         envelope["report"] = report
         envelope["report_sha256"] = gate.digest_json(report)
         receipts["H01"] = envelope
@@ -133,14 +151,71 @@ class SystemCompositionGateTests(unittest.TestCase):
         envelope = dict(receipts["H01"])
         report = dict(envelope["report"])
         report["component_outcomes"] = [
-            {"status": "failed", "outcome": "failed"},
-            {"status": "failed", "outcome": "failed"},
+            {
+                "run_id": run_id,
+                "status": "failed",
+                "adapters": [
+                    {"boundary": adapter["boundary"], "status": "failed"}
+                    for adapter in self.matrix["phases"][0]["adapters"]
+                ],
+            }
+            for run_id in envelope["report"]["run_ids"]
         ]
         envelope["report"] = report
         envelope["report_sha256"] = gate.digest_json(report)
         receipts["H01"] = envelope
         altered["phase_receipts"] = receipts
         self.assertEqual(gate.evaluate(self.matrix, altered)["aggregate"], "failed")
+
+    def test_phase_receipt_must_cover_named_observations_and_exact_boundaries(self) -> None:
+        for field, replacement in (
+            (
+                "normalized_observations",
+                [
+                    {
+                        "run_id": "run-synthetic-1",
+                        "independent": True,
+                        "observations": [
+                            {"name": "permitted_writes", "value": 1, "independent": True}
+                        ],
+                    },
+                    {
+                        "run_id": "run-synthetic-2",
+                        "independent": True,
+                        "observations": [
+                            {"name": "permitted_writes", "value": 1, "independent": True}
+                        ],
+                    },
+                ],
+            ),
+            (
+                "component_outcomes",
+                [
+                    {
+                        "run_id": "run-synthetic-1",
+                        "status": "passed",
+                        "adapters": [{"boundary": "invented adapter", "status": "passed"}],
+                    },
+                    {
+                        "run_id": "run-synthetic-2",
+                        "status": "passed",
+                        "adapters": [{"boundary": "invented adapter", "status": "passed"}],
+                    },
+                ],
+            ),
+        ):
+            with self.subTest(field=field):
+                altered = dict(self.evidence)
+                receipts = {**self.evidence["phase_receipts"]}
+                envelope = dict(receipts["H01"])
+                report = dict(envelope["report"], **{field: replacement})
+                envelope["report"] = report
+                envelope["report_sha256"] = gate.digest_json(report)
+                receipts["H01"] = envelope
+                altered["phase_receipts"] = receipts
+                self.assertEqual(
+                    gate.evaluate(self.matrix, altered)["aggregate"], "failed"
+                )
 
     def test_phase_receipts_bind_the_shared_identity_effect_and_teardown(self) -> None:
         for field, value in (

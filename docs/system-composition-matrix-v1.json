@@ -360,12 +360,28 @@
     "schema": "runspindle.phase-receipt.v1",
     "digest": "sha256 of canonical JSON report (sorted keys, compact UTF-8)",
     "repeat_count": 2,
+    "run_identity_field": "run_id",
     "repeated_fields": [
       "normalized_observations",
       "component_outcomes"
     ],
     "observation_independence_field": "independent=true",
     "outcome_success_field": "status=passed",
+    "normalized_observation_fields": [
+      "name",
+      "value",
+      "independent"
+    ],
+    "required_observations": [
+      "permitted_writes",
+      "forbidden_effects",
+      "unknown_count",
+      "completed_count",
+      "restart_checkpoints",
+      "identity_chain",
+      "teardown"
+    ],
+    "component_outcome_binding_field": "adapter boundary matches matrix",
     "joint_run_fields": [
       "joint_run_id",
       "identity_chain",
