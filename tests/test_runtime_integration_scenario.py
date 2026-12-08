@@ -318,6 +318,7 @@ class Oracles(unittest.TestCase):
                 "evidence_class": "isolated_integration",
                 "repeat_runs": 2,
                 "aggregate": "failed",
+                "independent_observations": [{"effect_count": 1}],
                 "sources": {
                     "components": {
                         name: {"commit": item["commit"], "path": item["path"]}
@@ -348,7 +349,13 @@ class Oracles(unittest.TestCase):
                 "repeat_runs": 2,
                 "repeat_outcome_sha256": ["a" * 64, "a" * 64],
                 "identity_chain_sha256": "b" * 64,
-                "independent_observations_sha256": "c" * 64,
+                "independent_observations_sha256": hashlib.sha256(
+                    json.dumps(
+                        report["independent_observations"],
+                        sort_keys=True,
+                        separators=(",", ":"),
+                    ).encode()
+                ).hexdigest(),
                 "evidence_report": report_path,
                 "evidence_report_sha256": digest(report_bytes),
             }
@@ -380,7 +387,22 @@ class Oracles(unittest.TestCase):
             ):
                 scenario.validate_evidence_matrix(matrix, root)
 
-            phase_receipt["independent_observations_sha256"] = "c" * 64
+            phase_receipt["independent_observations_sha256"] = "d" * 64
+            receipt_bytes = json.dumps(phase_receipt, sort_keys=True).encode()
+            receipt_file.write_bytes(receipt_bytes)
+            phase["current_joint_receipt"]["sha256"] = digest(receipt_bytes)
+            with self.assertRaisesRegex(
+                scenario.Blocked, "joint receipt does not bind"
+            ):
+                scenario.validate_evidence_matrix(matrix, root)
+
+            phase_receipt["independent_observations_sha256"] = hashlib.sha256(
+                json.dumps(
+                    report["independent_observations"],
+                    sort_keys=True,
+                    separators=(",", ":"),
+                ).encode()
+            ).hexdigest()
             phase_receipt["repeat_outcome_sha256"] = ["bad", "bad"]
             receipt_bytes = json.dumps(phase_receipt, sort_keys=True).encode()
             receipt_file.write_bytes(receipt_bytes)

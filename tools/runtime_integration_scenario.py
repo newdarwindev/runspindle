@@ -284,6 +284,18 @@ def validate_evidence_matrix(value, root=ROOT):
                 if type(report_sources) is dict
                 else None
             )
+            report_observations = report.get("independent_observations")
+            report_observation_digest = (
+                sha(
+                    json.dumps(
+                        report_observations,
+                        sort_keys=True,
+                        separators=(",", ":"),
+                    ).encode()
+                )
+                if type(report_observations) in (list, dict)
+                else None
+            )
             if (
                 evidence.get("schema") != "runspindle.composition-phase-receipt.v1"
                 or evidence.get("phase") != phase
@@ -304,6 +316,7 @@ def validate_evidence_matrix(value, root=ROOT):
                 or re.fullmatch(r"[0-9a-f]{64}", identity_digest) is None
                 or type(observation_digest) is not str
                 or re.fullmatch(r"[0-9a-f]{64}", observation_digest) is None
+                or observation_digest != report_observation_digest
                 or report.get("schema_version") != "runspindle.integration-scenario-report.v1"
                 or report.get("lane") != phase
                 or report.get("lane_status") != "passed"
