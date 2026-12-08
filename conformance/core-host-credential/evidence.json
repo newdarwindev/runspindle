@@ -1,0 +1,80 @@
+{
+  "browser_scope_source": {
+    "commit": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+    "files_sha256": {
+      "browser_runtime/credentials.py": "d237655dce633788c5d2c0d1c6417164fc5715a2e9f399ab5295219fcd2e7161",
+      "browser_runtime/effects.py": "9e6c3e06b4f5b8cc66b985f4e43a2d7dd01871ab9c332fca117ea795bfe86ea9"
+    },
+    "mapping": "Browser Binding nested in Browser Target with native_session, frame, frame_origin"
+  },
+  "cases": [
+    "core_only_verifier_accepts_the_signed_scope_and_rejects_wire_mutation",
+    "host_only_adapter_rechecks_target_digest_before_peer_effect",
+    "signed_browser_scope_reaches_the_pinned_host_adapter_once",
+    "account_origin_frame_and_epoch_changes_deny_before_host_effect",
+    "altered_signed_wire_is_denied_before_host_effect"
+  ],
+  "composition_pins": {
+    "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+    "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+    "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+    "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+    "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
+    "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b",
+    "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
+  },
+  "evidence_class": "synthetic_pinned_component_conformance",
+  "interpretation": "Core policy_revision signs a digest commitment and the Host lifecycle adapter rechecks it. This uses generic Dispatch authority and demonstrates no credential-use permission.",
+  "not_run": [
+    "Browser Resolver",
+    "credential-specific issuer or capability",
+    "authenticated host/browser observation stream",
+    "physical browser injection helper",
+    "OpenBao service",
+    "joint H03 runtime",
+    "live or production execution"
+  ],
+  "repeat_runs": 3,
+  "result": {
+    "authorized_host_launches": 1,
+    "failed": 0,
+    "launches_after_scope_mutations": 0,
+    "passed": 5,
+    "scope_mutations": [
+      "principal",
+      "account",
+      "browser",
+      "tab",
+      "intent",
+      "revision",
+      "operation",
+      "epoch",
+      "origin",
+      "native_session",
+      "frame",
+      "frame_origin"
+    ],
+    "status": "passed"
+  },
+  "root_base_commit": "776e9f1051a9982dc5d9a238d14c9e283e9b850d",
+  "schema": "runspindle.core-host-browser-scope-conformance.v1",
+  "source_files_sha256": {
+    "components/core/src/authority.rs": "1743074ff355bcf2018119d1682f16b05d8973227c1e763e4659589be6002f78",
+    "components/core/src/scoped_authority.rs": "45606eee88b45d937c75cb746929b0546b4a3d1a8fe1b3663e4a5c611f6e1e97",
+    "components/host/src/lifecycle.rs": "1edfa93b1f8c01b45d894b35b65bdb5610a3b37e803f34e6f365548ecdd4693d",
+    "components/host/src/storage.rs": "3aae5bf8489c4d431b6b69fce09bb9d968d854f176ca42c8f37d0214c16b822e",
+    "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+    "conformance/core-host-credential/Cargo.lock": "5f54554f0a9a2b92316a642ef1f376f39dbf2dc6690a9186bc2ce869c329f8e1",
+    "conformance/core-host-credential/Cargo.toml": "ad608a068908a68f3f8b8444cf076206bda3ae144a2278da24e9ccb47437a044",
+    "conformance/core-host-credential/README.md": "f7afb1c4318a04673cfa540cbe5284194cfd53bb95041733850899caa20416d5",
+    "conformance/core-host-credential/src/lib.rs": "d8d8799115d2954f1e48d84767e917bac427eb84279f7eff29110d3b86ca3e1b",
+    "docs/BROWSER_CREDENTIAL_HERO.md": "770ce07658bbdb398f7797edb255de820d2dfb112ec48687e152651bf77bf2f8"
+  },
+  "system_acceptance": "blocked",
+  "test_command": "cargo test --manifest-path conformance/core-host-credential/Cargo.toml --offline --locked --jobs 4",
+  "toolchain": {
+    "cargo": "cargo 1.94.1 (29ea6fb6a 2026-03-24)",
+    "python3": "Python 3.14.8",
+    "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)"
+  }
+}
