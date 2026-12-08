@@ -14,7 +14,7 @@ import tempfile
 from types import FrameType
 from typing import Any
 
-from tools.runtime_integration_scenario import ROOT, Blocked, git, inventory, sha
+from tools.runtime_integration_scenario import ROOT, Blocked, git, sha
 
 CASES = (
     "actual_tether_concurrent_same_resolution_retains_one_decision",
@@ -34,12 +34,75 @@ CORE_INPUTS = (
     "tests/fixtures/tether_wire_peer.py",
     "tests/test_tether_wire_fixture.py",
 )
+BUILD_VOLUME = pathlib.Path("/srv/builds")
 
 
 def source_inventory(root: pathlib.Path, core: pathlib.Path) -> dict[str, Any]:
     if git(root, "status", "--porcelain", "--untracked-files=all"):
         raise Blocked("composition checkout must match its committed tree")
-    sources: dict[str, Any] = inventory(root)
+    lock = json.loads((root / "composition.lock.json").read_bytes())
+    components: dict[str, dict[str, str]] = {}
+    for item in lock["components"]:
+        name = item["component"]
+        relative = item["path"]
+        commit = item["commit"]
+        if (
+            name in components
+            or type(relative) is not str
+            or type(commit) is not str
+            or not re.fullmatch(r"[0-9a-f]{40}", commit)
+        ):
+            raise Blocked("composition lock has an invalid component pin")
+        gitlink = git(root, "ls-files", "--stage", "--", relative)
+        if gitlink != f"160000 {commit} 0\t{relative}":
+            raise Blocked("component gitlink/lock mismatch: " + name)
+        components[name] = {"commit": commit, "path": relative}
+        if name not in {"core", "tether"}:
+            continue
+        checkout = root / relative
+        if not (checkout / "component.json").is_file():
+            raise Blocked("missing required component source: " + name)
+        if git(checkout, "rev-parse", "HEAD") != commit or git(
+            checkout, "status", "--porcelain", "--untracked-files=all"
+        ):
+            raise Blocked("required component source differs from pin: " + name)
+        extras = git(
+            checkout,
+            "ls-files",
+            "--others",
+            "--",
+            "src",
+            "tests",
+            "tools",
+            "build.rs",
+            ".cargo",
+        ).splitlines()
+        if any(p.endswith((".rs", ".py")) or p.startswith(".cargo/") for p in extras):
+            raise Blocked("untracked executable source in component: " + name)
+    if set(components) != {
+        "core",
+        "host",
+        "browser",
+        "tether",
+        "refinery",
+        "console",
+        "platform",
+    }:
+        raise Blocked("composition lock component set is incomplete")
+    core_component = root / components["core"]["path"]
+    host_commit = components["host"]["commit"]
+    cargo_manifest = (core_component / "Cargo.toml").read_text(encoding="utf-8")
+    cargo_lock = (core_component / "Cargo.lock").read_text(encoding="utf-8")
+    if not re.search(
+        r'runspindle-host\s*=\s*\{[^\n]*rev\s*=\s*"' + host_commit + r'"',
+        cargo_manifest,
+    ) or "?rev=" + host_commit + "#" + host_commit not in cargo_lock:
+        raise Blocked("pinned Core host dependency differs from composition pin")
+    sources: dict[str, Any] = {
+        "components": components,
+        "composition_head": git(root, "rev-parse", "HEAD"),
+        "contract": "runspindle.integration.v1",
+    }
     manifest = json.loads((root / MANIFEST).read_bytes())
     candidate = manifest["core_candidate"]
     tether = sources["components"]["tether"]
@@ -135,7 +198,11 @@ def qualify(
     headers = sorted(protoc_include.rglob("*.proto"))
     if not headers:
         raise Blocked("protobuf includes unavailable")
-    with tempfile.TemporaryDirectory(prefix="runspindle-h07-tether-") as directory:
+    if not BUILD_VOLUME.is_mount():
+        raise Blocked("Cargo build volume /srv/builds is not mounted")
+    with tempfile.TemporaryDirectory(
+        prefix="runspindle-h07-tether-", dir=BUILD_VOLUME
+    ) as directory:
         scratch = pathlib.Path(directory)
         (scratch / "python3").symlink_to(sys.executable)
         env = {
