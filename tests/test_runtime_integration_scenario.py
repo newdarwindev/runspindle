@@ -49,10 +49,13 @@ def execute(
             db.execute(statement, values)
 
 
-def delivery_fixture(root: pathlib.Path, before: bool = False) -> dict[str, Any]:
+def delivery_fixture(
+    root: pathlib.Path, before: bool = False, *, binding: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    binding = dict(B) if binding is None else binding
     data = b"original synthetic bytes\x00\xff"
     ref = {
-        "binding": B,
+        "binding": binding,
         "artifact_id": "artifact",
         "artifact_revision": 1,
         "sha256": hashlib.sha256(data).hexdigest(),
@@ -60,7 +63,7 @@ def delivery_fixture(root: pathlib.Path, before: bool = False) -> dict[str, Any]
     validation = {
         "artifact": ref,
         "validator_revision": "validator",
-        "policy_revision": "policy",
+        "policy_revision": binding["policy_revision"],
         "passed": True,
     }
     accepted = {"validation": validation}
@@ -77,10 +80,14 @@ def delivery_fixture(root: pathlib.Path, before: bool = False) -> dict[str, Any]
         "receipt_id": "receipt-" + hashlib.sha256(operation.encode()).hexdigest(),
     }
     identity = json.dumps(
-        [B, ref["artifact_id"], ref["artifact_revision"]], separators=(",", ":")
+        [binding, ref["artifact_id"], ref["artifact_revision"]], separators=(",", ":")
     )
-    validation_key = json.dumps([ref, "validator", "policy"], separators=(",", ":"))
-    acceptance_key = json.dumps([B["task_id"], B["revision"]], separators=(",", ":"))
+    validation_key = json.dumps(
+        [ref, "validator", binding["policy_revision"]], separators=(",", ":")
+    )
+    acceptance_key = json.dumps(
+        [binding["task_id"], binding["revision"]], separators=(",", ":")
+    )
     rows = [
         ("INSERT INTO artifacts VALUES(?,?,?)", (identity, json.dumps(ref), data)),
         (
@@ -239,6 +246,76 @@ def host_fixture(root: pathlib.Path, before: bool = False) -> dict[str, Any]:
             "completed_events": [12],
         },
     }
+
+
+def joined_digest(
+    root: pathlib.Path, host: dict[str, Any], delivery: dict[str, Any]
+) -> str:
+    """Test contract for one completed operation and its delivered artifact."""
+    execution = scenario.observe_host(root, host)
+    outcome = scenario.observe_delivery(root, delivery)
+    scenario.check(execution["boundary"] == "after_peer_effect", "unknown execution")
+    scenario.check(outcome["boundary"] == "lost_ack_after_send", "unknown delivery")
+
+    # Select the admitted operation, never the other completed cancellation race.
+    sessions = dict(
+        scenario.records(
+            root, "native-peer.sqlite", "SELECT operation,observation FROM sessions"
+        )
+    )
+    operation = host["request"]["admission"]["operation_id"]
+    completed = json.loads(sessions[operation])["binding"]
+    ((record,),) = scenario.records(
+        root, "core.sqlite", "SELECT record FROM acceptances"
+    )
+    artifact = json.loads(record)["validation"]["artifact"]
+    scenario.check(
+        json.dumps(completed, sort_keys=True)
+        == json.dumps(artifact["binding"], sort_keys=True),
+        "accepted artifact belongs to a different execution",
+    )
+    return str(outcome["accepted_sha256"])
+
+
+class JointBinding(unittest.TestCase):
+    def test_completed_operation_matches_delivered_artifact(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            digest = joined_digest(root, host_fixture(root), delivery_fixture(root))
+            self.assertEqual(
+                digest, hashlib.sha256(b"original synthetic bytes\x00\xff").hexdigest()
+            )
+
+    def test_individually_valid_ledgers_cannot_be_spliced(self) -> None:
+        replacements = {
+            "task_id": "other-task",
+            "revision": 2,
+            "operation_id": "race-operation",
+            "policy_revision": "other-policy",
+            "host_id": "other-host",
+            "workspace_id": "other-workspace",
+            "lease_epoch": 2,
+        }
+        self.assertEqual(replacements.keys(), B.keys())
+        for field, value in replacements.items():
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as directory:
+                root = pathlib.Path(directory)
+                host = host_fixture(root)
+                other = dict(B)
+                other[field] = value
+                # Rebuild every key, validation and receipt for the other execution.
+                delivery = delivery_fixture(root, binding=other)
+                with self.assertRaisesRegex(AssertionError, "different execution"):
+                    joined_digest(root, host, delivery)
+
+    def test_unknown_on_either_side_prevents_join(self) -> None:
+        for side in ("execution", "delivery"):
+            with self.subTest(side=side), tempfile.TemporaryDirectory() as directory:
+                root = pathlib.Path(directory)
+                host = host_fixture(root, before=side == "execution")
+                delivery = delivery_fixture(root, before=side == "delivery")
+                with self.assertRaisesRegex(AssertionError, f"unknown {side}"):
+                    joined_digest(root, host, delivery)
 
 
 class Oracles(unittest.TestCase):

@@ -62,6 +62,27 @@ external posting or production activation. Browser/console/refinery/source-right
 work outside this tranche remains queued or blocked. The full-system and live
 acceptance aggregate remains non-success.
 
+## H02 to H07 binding contract (#163)
+
+Run `python3 tests/test_runtime_integration_scenario.py JointBinding` offline.
+This test builds synthetic SQLite ledgers and runs both composition observers.
+It compares the admitted operation’s native completion receipt with the artifact
+in Core’s acceptance record. The delivery observer independently checks the
+accepted bytes against the destination receipt. Changing any one of task,
+revision, operation, policy revision, host, workspace or lease epoch breaks the
+join even when both histories pass separately. This includes substituting the
+other completed operation in the cancellation race. Unknown execution or
+delivery also prevents a match.
+
+Matching bindings alone cannot prove the session produced those bytes.
+The next isolated run needs the pinned components and verified Core and
+Platform preparations above, plus a shared scenario that captures output from
+one H02 execution and feeds it into H07. Independently compare the producer’s
+session, binding and byte digest with acceptance and delivery before cleanup.
+The separate lane reports cannot establish that chain. Native wire and live
+destination evidence still require authorized targets. This test exercises no
+runtime adapters and leaves system acceptance blocked.
+
 ## H07 Core–Tether delivery candidate
 
 `H07.tether_delivery_and_resolution` exercises the actual Core outbox and
