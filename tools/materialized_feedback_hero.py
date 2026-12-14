@@ -14,7 +14,7 @@ import tempfile
 from contextlib import ExitStack
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, TypedDict
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -40,7 +40,19 @@ FAMILIES = (
     "family-3",
     "family-4",
 )
-SAMPLES = tuple(
+
+
+class _Sample(TypedDict):
+    index: int
+    family: str
+    source_id: str
+    output_id: str
+    message_ts: str
+    task: str
+    answer: bytes
+
+
+SAMPLES: tuple[_Sample, ...] = tuple(
     {
         "index": index,
         "family": family,
@@ -262,7 +274,8 @@ def selection(
     event = app.store.evidence(app.namespace, key)["revisions"][0]
     return SelectedFeedback(app.namespace, key, 1, event["event_sha256"], "automatic")
 
-def material_for(sample: dict[str, Any], lineage: Any, material_type: Any) -> Any:
+
+def material_for(sample: _Sample, lineage: Any, material_type: Any) -> Any:
     source_bytes = sample["task"].encode()
     answer = sample["answer"]
     source = lineage.SourceRevision(
@@ -295,7 +308,7 @@ def open_refinery(
     from refinery.feedback_collection import Material, collect
     from refinery.feedback_projection import RetainedSource
     from refinery.feedback_use import RetainedFeedbackUse
-    from refinery.lineage import THUMBS_UP_GOLD_RULE, Feedback, OutputRevision, SourceRevision
+    from refinery.lineage import THUMBS_UP_GOLD_RULE, Feedback
     from refinery.tether_dependency import TetherDependency
 
     dep = TetherDependency(tether)
@@ -303,7 +316,7 @@ def open_refinery(
     feedback_path = root / "feedback.sqlite"
     apps: list[Any] = []
     selections: list[Any] = []
-    materials: dict[str, Any] = {}
+    materials: dict[str | None, tuple[dict[str, Any], Material]] = {}
     sources = []
     outputs = []
     feedback = []
@@ -313,7 +326,11 @@ def open_refinery(
         answer = sample["answer"]
         payload = tether_modules.Payload(
             answer.decode(),
-            (tether_modules.Attachment(sample["output_id"], f"answer-{sample['index']}.txt", answer),),
+            (
+                tether_modules.Attachment(
+                    sample["output_id"], f"answer-{sample['index']}.txt", answer
+                ),
+            ),
         )
         app, target, admission = open_tether(
             item_root,
@@ -341,14 +358,24 @@ def open_refinery(
         outputs.append(material.output)
         evidence = app.store.evidence(pick.namespace, pick.feedback_id)
         selected = next(
-            row for row in evidence["revisions"]
+            row
+            for row in evidence["revisions"]
             if row["event"]["revision"] == pick.revision
             and row["event_sha256"] == pick.event_sha256
         )
         event = selected["event"]
         feedback.append(
             Feedback(
-                sha(storage.pack((pick.namespace, pick.feedback_id, pick.revision, pick.event_sha256))),
+                sha(
+                    storage.pack(
+                        (
+                            pick.namespace,
+                            pick.feedback_id,
+                            pick.revision,
+                            pick.event_sha256,
+                        )
+                    )
+                ),
                 event["actor_id"],
                 material.output.output_id,
                 material.output.revision,
@@ -366,11 +393,11 @@ def open_refinery(
             storage.pack((tuple(sources), tuple(outputs), tuple(feedback), (), SEED))
         )
 
-        def resolve_material(received: dict[str, Any]) -> Any:
+        def resolve_material(received: dict[str, Any]) -> Material | None:
             found = materials.get(received.get("artifact_id"))
             return found[1] if found is not None and received == found[0] else None
 
-        def verify_material(received: dict[str, Any], material: Any) -> bool:
+        def verify_material(received: dict[str, Any], material: Material) -> bool:
             found = materials.get(received.get("artifact_id"))
             return found is not None and received == found[0] and material == found[1]
 
@@ -385,8 +412,10 @@ def open_refinery(
             training_ref="training",
             resolve_material=resolve_material,
             verify_material=verify_material,
-            approve_collection=lambda digest, ref: digest == permitted_batch and ref == "collection",
-            approve_training=lambda digest, ref: digest == permitted_batch and ref == "training",
+            approve_collection=lambda digest, ref: digest == permitted_batch
+            and ref == "collection",
+            approve_training=lambda digest, ref: digest == permitted_batch
+            and ref == "training",
         )
         (root / "snapshot").write_text(snapshot, encoding="ascii")
     snapshot = (root / "snapshot").read_text(encoding="ascii")
@@ -396,14 +425,16 @@ def open_refinery(
     collection_sha = lineage["collection_evidence"]
     batch_sha = lineage["batch_sha256"]
 
-    def verify_all_materials(received: dict[str, Any], verified: Any) -> bool:
+    def verify_all_materials(received: dict[str, Any], verified: Material) -> bool:
         found = materials.get(received.get("artifact_id"))
         return found is not None and received == found[0] and verified == found[1]
 
     registry = DatasetRegistry(root / "datasets.sqlite")
     stack.callback(registry.close)
     source_refs = []
-    for pick, material in zip(selections, [materials[x["output_id"]][1] for x in SAMPLES]):
+    for pick, material in zip(
+        selections, [materials[x["output_id"]][1] for x in SAMPLES]
+    ):
         use = RetainedFeedbackUse(
             dep,
             tether_store,
@@ -411,7 +442,13 @@ def open_refinery(
             approve_use=lambda request: request.snapshot_sha256 == snapshot
             and request.batch_sha256 == batch_sha
             and request.collection_receipt_sha256 == collection_sha
-            and request.purpose in {"feedback_projection", "dataset_materialization", "optimization", "evaluation"},
+            and request.purpose
+            in {
+                "feedback_projection",
+                "dataset_materialization",
+                "optimization",
+                "evaluation",
+            },
         )
         source_refs.append(
             RetainedSource(
@@ -504,7 +541,9 @@ def make_batches(
         manifests[purpose] = manifest
         contents.extend(batch_contents)
     (root / "batches.json").write_bytes(
-        canonical({purpose: manifest.decode() for purpose, manifest in manifests.items()})
+        canonical(
+            {purpose: manifest.decode() for purpose, manifest in manifests.items()}
+        )
     )
     return manifests, tuple(contents)
 
@@ -525,12 +564,16 @@ def read_batches(
         manifest = manifests[purpose]
         body = json.loads(manifest)
         selected = tuple(
-            dataset_batch.Selection(row["item"]["item_id"], source_by_item[row["item"]["item_id"]])
+            dataset_batch.Selection(
+                row["item"]["item_id"], source_by_item[row["item"]["item_id"]]
+            )
             for row in body["items"]
         )
         selected_purpose = (
-            "evaluation" if purpose == "optimization" else "optimization"
-        ) if wrong_purpose else purpose
+            ("evaluation" if purpose == "optimization" else "optimization")
+            if wrong_purpose
+            else purpose
+        )
         try:
             contents.extend(
                 dataset_batch.read(
@@ -592,9 +635,7 @@ def worker(root: Path, tether: Path, refinery: Path, phase: str) -> None:
                 registry.materialize(
                     source, DATASET, approve=approve, permission_ref=REF
                 )
-            _, contents = make_batches(
-                root, registry, sources, batch, approve
-            )
+            _, contents = make_batches(root, registry, sources, batch, approve)
             write_read_receipt(root, phase, contents)
         elif phase == "duplicate_add":
             for index, (app, sample) in enumerate(zip(apps, SAMPLES)):
@@ -603,7 +644,9 @@ def worker(root: Path, tether: Path, refinery: Path, phase: str) -> None:
         elif phase in {"remove", "duplicate_remove"}:
             expected = "invalidated" if phase == "remove" else "duplicate"
             for index, (app, sample) in enumerate(zip(apps, SAMPLES)):
-                raw = reaction(True, f"Ev{index}Remove", message_ts=sample["message_ts"])
+                raw = reaction(
+                    True, f"Ev{index}Remove", message_ts=sample["message_ts"]
+                )
                 require(app.react(raw, signature(raw)) == expected)
         elif phase == "delayed_add":
             for index, (app, sample) in enumerate(zip(apps, SAMPLES)):
@@ -622,7 +665,7 @@ def worker(root: Path, tether: Path, refinery: Path, phase: str) -> None:
                         row["item"]["item_id"], approve=approve, permission_ref=REF
                     )
         elif phase != "prepare":
-            manifests = batch_state(root)
+            _manifests = batch_state(root)
             if phase == "mutant":
                 stack.enter_context(
                     patch.object(registry, "available", return_value=None)
@@ -707,13 +750,23 @@ def observe(root: Path, refinery: Path) -> dict[str, Any]:
         sys.path.remove(str(refinery))
 
     materialized: dict[str, tuple[dict[str, Any], bytes, bytes, bytes]] = {}
-    for item_id, descriptor_bytes, input_bytes, output_bytes, receipt_bytes in dataset_rows:
+    for (
+        item_id,
+        descriptor_bytes,
+        input_bytes,
+        output_bytes,
+        receipt_bytes,
+    ) in dataset_rows:
         descriptor = json.loads(descriptor_bytes)
         require(canonical(descriptor) == descriptor_bytes)
         require(
             item_id
             == descriptor["item_id"]
-            == sha(canonical({key: val for key, val in descriptor.items() if key != "item_id"}))
+            == sha(
+                canonical(
+                    {key: val for key, val in descriptor.items() if key != "item_id"}
+                )
+            )
         )
         materialized[item_id] = (
             descriptor,
@@ -744,7 +797,8 @@ def observe(root: Path, refinery: Path) -> dict[str, Any]:
             )
         )
         matches = [
-            row for row in materialized.values()
+            row
+            for row in materialized.values()
             if row[0]["source_identity_sha256"] == identity
         ]
         require(len(matches) == 1)
@@ -756,7 +810,9 @@ def observe(root: Path, refinery: Path) -> dict[str, Any]:
             else "train"
         )
         require(assignments[sample["family"]] == expected_split)
-        require(item["family_sha256"] == expected_family and item["split"] == expected_split)
+        require(
+            item["family_sha256"] == expected_family and item["split"] == expected_split
+        )
         require(item["dataset"] == DATASET)
         require(input_bytes == canonical(sample["task"]))
         require(output_bytes == sample["answer"])
@@ -766,7 +822,9 @@ def observe(root: Path, refinery: Path) -> dict[str, Any]:
 
     require(len(family_splits) == len(FAMILIES))
     require(set(family_splits.values()) == {"train", "heldout"})
-    require(len({row[0]["input_sha256"] for row in materialized.values()}) == len(SAMPLES))
+    require(
+        len({row[0]["input_sha256"] for row in materialized.values()}) == len(SAMPLES)
+    )
 
     manifests = batch_state(root)
     union: set[str] = set()
@@ -795,7 +853,9 @@ def observe(root: Path, refinery: Path) -> dict[str, Any]:
     if replay_path.exists():
         require(replay_path.read_bytes() == expected_receipt)
     for table in ("budgets", "experiments", "attempts", "activations"):
-        require(rows(root / "refinery.sqlite", "SELECT count(*) FROM " + table) == [(0,)])
+        require(
+            rows(root / "refinery.sqlite", "SELECT count(*) FROM " + table) == [(0,)]
+        )
     return {
         "materialized_items": len(materialized),
         "family_count": len(family_splits),
@@ -823,9 +883,11 @@ def reaction_rows(root: Path) -> dict[str, list[Any]]:
 
 
 def verify_tether_source(tether: Path) -> dict[str, Any]:
-    manifest = json.loads((ROOT / "scenarios/feedback-collection-current-v1.json").read_bytes())
+    manifest = json.loads(
+        (ROOT / "scenarios/feedback-collection-current-v1.json").read_bytes()
+    )
     require(manifest["version"] == "runspindle.feedback-hero.v1")
-    item = manifest["sources"]["tether"]
+    item: dict[str, Any] = manifest["sources"]["tether"]
     require(
         subprocess.run(
             [
@@ -844,7 +906,9 @@ def verify_tether_source(tether: Path) -> dict[str, Any]:
     )
     lock = {
         component["component"]: component
-        for component in json.loads((ROOT / "composition.lock.json").read_bytes())["components"]
+        for component in json.loads((ROOT / "composition.lock.json").read_bytes())[
+            "components"
+        ]
     }
     source = tether.absolute()
     require(source.is_dir() and not source.is_symlink())
@@ -871,7 +935,11 @@ def verify_tether_source(tether: Path) -> dict[str, Any]:
         )
     for path, digest in item["files"].items():
         file = source / path
-        require(file.is_file() and not file.is_symlink() and sha(file.read_bytes()) == digest)
+        require(
+            file.is_file()
+            and not file.is_symlink()
+            and sha(file.read_bytes()) == digest
+        )
     return item
 
 
@@ -943,9 +1011,7 @@ def run_tether_only(tether: Path) -> dict[str, Any]:
                         "SELECT revision,deleted,conflict FROM feedback_heads_v2 "
                         "WHERE identity='" + identity + "'"
                     )
-                    require(
-                        rows(case / "feedback.sqlite", head_query) == [("1", 0, 0)]
-                    )
+                    require(rows(case / "feedback.sqlite", head_query) == [("1", 0, 0)])
                     evidence = app.store.evidence(app.namespace, feedback_id)
                     require(
                         not evidence["collection_allowed"]
@@ -954,7 +1020,9 @@ def run_tether_only(tether: Path) -> dict[str, Any]:
                     raw = reaction(False)
                     require(app.react(raw, signature(raw)) == "duplicate")
                     conflicting = reaction(False, "EvConflict")
-                    require(app.react(conflicting, signature(conflicting)) == "conflict")
+                    require(
+                        app.react(conflicting, signature(conflicting)) == "conflict"
+                    )
                     require(
                         rows(
                             case / "feedback.sqlite",
@@ -962,9 +1030,7 @@ def run_tether_only(tether: Path) -> dict[str, Any]:
                         )
                         == observed
                     )
-                    require(
-                        rows(case / "feedback.sqlite", head_query) == [("1", 0, 1)]
-                    )
+                    require(rows(case / "feedback.sqlite", head_query) == [("1", 0, 1)])
                     evidence = app.store.evidence(app.namespace, feedback_id)
                     require(evidence["state"] == "conflicted")
                     require(
@@ -1096,7 +1162,9 @@ def verify_family_split(refinery: Path) -> dict[str, Any]:
         )
         first_family = split.assignments[0][0]
         mutated = dict(split.assignments)
-        mutated[first_family] = "heldout" if mutated[first_family] == "train" else "train"
+        mutated[first_family] = (
+            "heldout" if mutated[first_family] == "train" else "train"
+        )
         forged = type(split)(
             split.dataset_sha256,
             split.seed,
@@ -1115,7 +1183,9 @@ def verify_family_split(refinery: Path) -> dict[str, Any]:
             "evidence_scope": "pinned_lineage_split_contract_before_materialization",
             "family_count": len(assignments),
             "train_families": sum(value == "train" for value in assignments.values()),
-            "heldout_families": sum(value == "heldout" for value in assignments.values()),
+            "heldout_families": sum(
+                value == "heldout" for value in assignments.values()
+            ),
             "split_sha256": split.sha256,
             "dataset_sha256": split.dataset_sha256,
             "input_order_stable": True,
@@ -1203,9 +1273,7 @@ def run_joint(tether: Path, refinery: Path) -> dict[str, Any]:
             if repeat == 0:
                 invoke(case, "remove")
                 retained_removal = reaction_rows(case)
-                require(
-                    len(retained_removal["feedback_invalidations"]) == len(SAMPLES)
-                )
+                require(len(retained_removal["feedback_invalidations"]) == len(SAMPLES))
                 require(
                     len(retained_removal["feedback_invalidation_events"])
                     == len(SAMPLES)
@@ -1281,7 +1349,9 @@ def main() -> int:
     parser.add_argument("--tether", type=Path, default=ROOT / "components/tether")
     parser.add_argument("--refinery", type=Path, default=ROOT / "components/refinery")
     parser.add_argument("--worker", choices=PHASES)
-    parser.add_argument("--mode", choices=("tether-only", "joint", "all"), default="all")
+    parser.add_argument(
+        "--mode", choices=("tether-only", "joint", "all"), default="all"
+    )
     parser.add_argument("--directory", type=Path)
     args = parser.parse_args()
     try:
