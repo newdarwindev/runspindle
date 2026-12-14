@@ -29,10 +29,10 @@ class StoryboardCoverageTests(unittest.TestCase):
             self.assertTrue(item["disposition"].strip())
             self.assertTrue(set(item["families"]) <= set(families) | {"composition"})
 
-    def test_product_capture_review_keeps_reference_and_product_evidence_separate(self) -> None:
-        review = json.loads(
-            (ROOT / "visual/product-capture-review.json").read_text()
-        )
+    def test_product_capture_review_keeps_reference_and_product_evidence_separate(
+        self,
+    ) -> None:
+        review = json.loads((ROOT / "visual/product-capture-review.json").read_text())
         lock = json.loads((ROOT / "composition.lock.json").read_text())
         pins = {row["component"]: row["commit"] for row in lock["components"]}
         self.assertEqual(review["composition_pins"]["tether"], pins["tether"])
@@ -60,9 +60,7 @@ class StoryboardCoverageTests(unittest.TestCase):
         self.assertEqual(ax_evidence["result"]["unlabeled_interactive_count"], 0)
         sr_review = review["manual_screen_reader_review"]
         sr_receipt = ROOT / sr_review["receipt"]
-        self.assertEqual(
-            sr_review["status"], "passed_scoped_initial_and_dialog_flow"
-        )
+        self.assertEqual(sr_review["status"], "passed_scoped_initial_and_dialog_flow")
         self.assertEqual(
             sr_review["component_revision"],
             review["component_capture_pins"]["console"],
@@ -73,8 +71,14 @@ class StoryboardCoverageTests(unittest.TestCase):
         sr_evidence = json.loads(sr_receipt.read_text())
         self.assertIn("only", sr_review["scope"])
         self.assertTrue(sr_evidence["limitations"])
-        self.assertEqual(sr_evidence["result"], "Pass for the sampled initial and dialog screen-reader flow. The dialog labels, description, controls, tab loop, Escape close and focus return were announced or observed through Orca.")
-        self.assertEqual(review["generated_reference_review"]["status"], "approved_synthetic_reference")
+        self.assertEqual(
+            sr_evidence["result"],
+            "Pass for the sampled initial and dialog screen-reader flow. The dialog labels, description, controls, tab loop, Escape close and focus return were announced or observed through Orca.",
+        )
+        self.assertEqual(
+            review["generated_reference_review"]["status"],
+            "approved_synthetic_reference",
+        )
         self.assertEqual(set(review["stories"]), {"h01", "h06", "h07", "h08", "h09"})
         capture_root = ROOT / "visual/product-captures/console-e4479e9"
         capture_receipt = capture_root / "evidence.json"
@@ -99,7 +103,9 @@ class StoryboardCoverageTests(unittest.TestCase):
                     },
                 )
                 if story["component_capture_status"] == "partial_component_capture":
-                    self.assertEqual(story["component_revision"], pins[story["component"]])
+                    self.assertEqual(
+                        story["component_revision"], pins[story["component"]]
+                    )
                     self.assertEqual(
                         story["component_capture_review"],
                         "unapproved_local_render_approximation",
@@ -109,8 +115,13 @@ class StoryboardCoverageTests(unittest.TestCase):
                     for capture in story["captures"].values():
                         self.assertEqual(len(capture["sha256"]), 64)
                         self.assertIn(story["component_revision"], capture["url"])
-                elif story["component_capture_status"] == "partial_synthetic_component_capture":
-                    self.assertEqual(story["component_revision"], pins[story["component"]])
+                elif (
+                    story["component_capture_status"]
+                    == "partial_synthetic_component_capture"
+                ):
+                    self.assertEqual(
+                        story["component_revision"], pins[story["component"]]
+                    )
                     self.assertEqual(
                         story["component_capture_revision"],
                         review["component_capture_pins"][story["component"]],
@@ -119,7 +130,9 @@ class StoryboardCoverageTests(unittest.TestCase):
                         story["component_evidence"]["sha256"],
                         hashlib.sha256(capture_receipt.read_bytes()).hexdigest(),
                     )
-                    self.assertIn("synthetic_read_only", story["component_capture_review"])
+                    self.assertIn(
+                        "synthetic_read_only", story["component_capture_review"]
+                    )
                     self.assertIn("screen_reader", story["responsive_accessibility"])
                     self.assertEqual(
                         story["responsive_accessibility"]["screen_reader"], "not_run"
@@ -135,7 +148,10 @@ class StoryboardCoverageTests(unittest.TestCase):
                     self.assertIsNone(story["capture_evidence"])
                     self.assertEqual(len(story["component_status_sha256"]), 64)
                     self.assertEqual(len(story["component_manifest_sha256"]), 64)
-                    self.assertEqual(story["responsive_accessibility"], "not_assessed_on_implemented_surface")
+                    self.assertEqual(
+                        story["responsive_accessibility"],
+                        "not_assessed_on_implemented_surface",
+                    )
 
     def test_review_binds_the_render_receipt_and_all_later_slots(self) -> None:
         evidence_path = ROOT / COVERAGE["composition_evidence"]
