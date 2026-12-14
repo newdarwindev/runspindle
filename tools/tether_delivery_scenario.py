@@ -93,10 +93,13 @@ def source_inventory(root: pathlib.Path, core: pathlib.Path) -> dict[str, Any]:
     host_commit = components["host"]["commit"]
     cargo_manifest = (core_component / "Cargo.toml").read_text(encoding="utf-8")
     cargo_lock = (core_component / "Cargo.lock").read_text(encoding="utf-8")
-    if not re.search(
-        r'runspindle-host\s*=\s*\{[^\n]*rev\s*=\s*"' + host_commit + r'"',
-        cargo_manifest,
-    ) or "?rev=" + host_commit + "#" + host_commit not in cargo_lock:
+    if (
+        not re.search(
+            r'runspindle-host\s*=\s*\{[^\n]*rev\s*=\s*"' + host_commit + r'"',
+            cargo_manifest,
+        )
+        or "?rev=" + host_commit + "#" + host_commit not in cargo_lock
+    ):
         raise Blocked("pinned Core host dependency differs from composition pin")
     sources: dict[str, Any] = {
         "components": components,

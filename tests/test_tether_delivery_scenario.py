@@ -42,7 +42,9 @@ class DeliveryQualification(unittest.TestCase):
 
     def test_dirty_composition_is_blocked_before_component_load(self) -> None:
         with (
-            patch.object(scenario, "git", return_value=" M composition.lock.json") as repository_git,
+            patch.object(
+                scenario, "git", return_value=" M composition.lock.json"
+            ) as repository_git,
             self.assertRaisesRegex(Blocked, "committed tree"),
         ):
             scenario.source_inventory(pathlib.Path("."), pathlib.Path("../core"))
@@ -58,10 +60,7 @@ class DeliveryQualification(unittest.TestCase):
             tether = root / "components/tether"
             root_commit = "b" * 40
             candidate_commit = "a" * 40
-            pins = {
-                name: f"{index:040x}"
-                for index, name in enumerate(names, start=1)
-            }
+            pins = {name: f"{index:040x}" for index, name in enumerate(names, start=1)}
             host = pins["host"]
             for path in (root, candidate, core, tether):
                 path.mkdir(parents=True, exist_ok=True)
@@ -77,7 +76,9 @@ class DeliveryQualification(unittest.TestCase):
                 encoding="utf-8",
             )
             (tether / "tests").mkdir()
-            (tether / "tests/test_slack_upload.py").write_text("# fixture\n", encoding="utf-8")
+            (tether / "tests/test_slack_upload.py").write_text(
+                "# fixture\n", encoding="utf-8"
+            )
             (root / "specs").mkdir()
             (root / "specs/tether-delivery-scenario-v1.json").write_text(
                 json.dumps(
@@ -108,8 +109,12 @@ class DeliveryQualification(unittest.TestCase):
                 encoding="utf-8",
             )
             (root / "tools").mkdir()
-            (root / "tools/tether_delivery_scenario.py").write_text("# runner\n", encoding="utf-8")
-            (root / "tools/runtime_integration_scenario.py").write_text("# shared\n", encoding="utf-8")
+            (root / "tools/tether_delivery_scenario.py").write_text(
+                "# runner\n", encoding="utf-8"
+            )
+            (root / "tools/runtime_integration_scenario.py").write_text(
+                "# shared\n", encoding="utf-8"
+            )
             for relative in scenario.CORE_INPUTS:
                 path = candidate / relative
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -117,7 +122,11 @@ class DeliveryQualification(unittest.TestCase):
 
             def fake_git(directory: pathlib.Path, *args: str) -> str:
                 directory = pathlib.Path(directory)
-                if directory == root and args == ("status", "--porcelain", "--untracked-files=all"):
+                if directory == root and args == (
+                    "status",
+                    "--porcelain",
+                    "--untracked-files=all",
+                ):
                     return ""
                 if directory == root and args == ("rev-parse", "HEAD"):
                     return root_commit
