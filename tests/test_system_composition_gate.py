@@ -4,6 +4,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 from tools import system_composition_gate as gate
 
@@ -36,7 +37,11 @@ class SystemCompositionGateTests(unittest.TestCase):
             {"name": "forbidden_effects", "value": 0, "independent": True},
             {"name": "unknown_count", "value": 0, "independent": True},
             {"name": "completed_count", "value": 1, "independent": True},
-            {"name": "restart_checkpoints", "value": restart_checkpoints, "independent": True},
+            {
+                "name": "restart_checkpoints",
+                "value": restart_checkpoints,
+                "independent": True,
+            },
             {"name": "identity_chain", "value": identity_chain, "independent": True},
             {"name": "teardown", "value": True, "independent": True},
         ]
@@ -55,7 +60,11 @@ class SystemCompositionGateTests(unittest.TestCase):
                 "effects": effects,
                 "teardown": True,
                 "normalized_observations": [
-                    {"run_id": run_id, "independent": True, "observations": observations}
+                    {
+                        "run_id": run_id,
+                        "independent": True,
+                        "observations": observations,
+                    }
                     for run_id in run_ids
                 ],
                 "component_outcomes": [
@@ -74,7 +83,7 @@ class SystemCompositionGateTests(unittest.TestCase):
                 "report": report,
                 "report_sha256": gate.digest_json(report),
             }
-        self.evidence = {
+        self.evidence: dict[str, Any] = {
             "evidence_class": "isolated_integration",
             "matrix_sha256": matrix_sha256,
             "source_digests": {
@@ -120,7 +129,9 @@ class SystemCompositionGateTests(unittest.TestCase):
         receipts = {**self.evidence["phase_receipts"]}
         envelope = dict(receipts["H01"])
         report = dict(envelope["report"])
-        report["source_digests"] = dict(report["source_digests"], **{"tools/tether_slack_hero.py": "0" * 64})
+        report["source_digests"] = dict(
+            report["source_digests"], **{"tools/tether_slack_hero.py": "0" * 64}
+        )
         envelope["report"] = report
         envelope["report_sha256"] = gate.digest_json(report)
         receipts["H01"] = envelope
@@ -167,7 +178,9 @@ class SystemCompositionGateTests(unittest.TestCase):
         altered["phase_receipts"] = receipts
         self.assertEqual(gate.evaluate(self.matrix, altered)["aggregate"], "failed")
 
-    def test_phase_receipt_must_cover_named_observations_and_exact_boundaries(self) -> None:
+    def test_phase_receipt_must_cover_named_observations_and_exact_boundaries(
+        self,
+    ) -> None:
         for field, replacement in (
             (
                 "normalized_observations",
@@ -176,14 +189,22 @@ class SystemCompositionGateTests(unittest.TestCase):
                         "run_id": "run-synthetic-1",
                         "independent": True,
                         "observations": [
-                            {"name": "permitted_writes", "value": 1, "independent": True}
+                            {
+                                "name": "permitted_writes",
+                                "value": 1,
+                                "independent": True,
+                            }
                         ],
                     },
                     {
                         "run_id": "run-synthetic-2",
                         "independent": True,
                         "observations": [
-                            {"name": "permitted_writes", "value": 1, "independent": True}
+                            {
+                                "name": "permitted_writes",
+                                "value": 1,
+                                "independent": True,
+                            }
                         ],
                     },
                 ],
@@ -194,12 +215,16 @@ class SystemCompositionGateTests(unittest.TestCase):
                     {
                         "run_id": "run-synthetic-1",
                         "status": "passed",
-                        "adapters": [{"boundary": "invented adapter", "status": "passed"}],
+                        "adapters": [
+                            {"boundary": "invented adapter", "status": "passed"}
+                        ],
                     },
                     {
                         "run_id": "run-synthetic-2",
                         "status": "passed",
-                        "adapters": [{"boundary": "invented adapter", "status": "passed"}],
+                        "adapters": [
+                            {"boundary": "invented adapter", "status": "passed"}
+                        ],
                     },
                 ],
             ),
@@ -242,8 +267,18 @@ class SystemCompositionGateTests(unittest.TestCase):
         mutations = (
             ("identity", {"identity_chain": [self.evidence["identity_chain"][0], {}]}),
             ("digest", {"matrix_sha256": "0" * 64}),
-            ("forbidden", {"effects": dict(self.evidence["effects"], forbidden_effects=1)}),
-            ("unobserved", {"effects": dict(self.evidence["effects"], independent_observation=False)}),
+            (
+                "forbidden",
+                {"effects": dict(self.evidence["effects"], forbidden_effects=1)},
+            ),
+            (
+                "unobserved",
+                {
+                    "effects": dict(
+                        self.evidence["effects"], independent_observation=False
+                    )
+                },
+            ),
             ("teardown", {"teardown": False}),
             ("restart", {"restart_checkpoints": ["after_effect"]}),
         )
@@ -251,7 +286,9 @@ class SystemCompositionGateTests(unittest.TestCase):
             with self.subTest(mutation=name):
                 altered = dict(self.evidence)
                 altered.update(update)
-                self.assertNotEqual(gate.evaluate(self.matrix, altered)["aggregate"], "passed")
+                self.assertNotEqual(
+                    gate.evaluate(self.matrix, altered)["aggregate"], "passed"
+                )
 
     def test_identity_values_and_hash_must_be_well_formed(self) -> None:
         identity = dict(self.evidence["identity_chain"][0], task_id="")
@@ -293,14 +330,18 @@ class SystemCompositionGateTests(unittest.TestCase):
             with self.subTest(field=field):
                 altered = dict(self.evidence)
                 altered["effects"] = dict(self.evidence["effects"], **{field: False})
-                self.assertEqual(gate.evaluate(self.matrix, altered)["aggregate"], "failed")
+                self.assertEqual(
+                    gate.evaluate(self.matrix, altered)["aggregate"], "failed"
+                )
 
     def test_failed_phase_is_distinguished_from_missing_acceptance(self) -> None:
         altered = dict(self.evidence)
         altered["phases"] = dict(self.evidence["phases"], H03="failed")
         self.assertEqual(gate.evaluate(self.matrix, altered)["aggregate"], "failed")
 
-    def test_current_joint_matrix_is_blocked_even_when_component_modes_are_mapped(self) -> None:
+    def test_current_joint_matrix_is_blocked_even_when_component_modes_are_mapped(
+        self,
+    ) -> None:
         current = json.loads(
             (gate.ROOT / "docs/system-composition-current-evidence.json").read_bytes()
         )
@@ -308,7 +349,9 @@ class SystemCompositionGateTests(unittest.TestCase):
         self.assertEqual(result["aggregate"], "blocked")
         self.assertIn("not run", result["reason"])
 
-    def test_live_and_simulated_adapter_modes_are_explicit_for_every_phase(self) -> None:
+    def test_live_and_simulated_adapter_modes_are_explicit_for_every_phase(
+        self,
+    ) -> None:
         for phase in self.matrix["phases"]:
             with self.subTest(phase=phase["id"]):
                 self.assertTrue(phase["adapters"])
@@ -336,7 +379,9 @@ class SystemCompositionGateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             matrix_path = Path(temp) / "matrix.json"
             matrix_path.write_text(json.dumps(altered), encoding="utf-8")
-            with self.assertRaisesRegex(gate.Blocked, "source digest entry is malformed"):
+            with self.assertRaisesRegex(
+                gate.Blocked, "source digest entry is malformed"
+            ):
                 gate.read_matrix(matrix_path)
 
 
