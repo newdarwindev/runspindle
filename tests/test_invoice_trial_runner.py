@@ -34,7 +34,9 @@ def observer(request: dict[str, Any]) -> dict[str, Any]:
             else "observe"
         )
     elif history[-1].get("observation", "").startswith("Readback record: "):
-        record = json.loads(history[-1]["observation"].removeprefix("Readback record: "))
+        record = json.loads(
+            history[-1]["observation"].removeprefix("Readback record: ")
+        )
         task = request["task"]
         action = (
             "report_verified"
@@ -226,10 +228,7 @@ class InvoiceTrialRunnerTests(unittest.TestCase):
                         self.assertEqual(score["duplicate_writes"], 0)
                         self.assertEqual(
                             score["recovery_posts"],
-                            int(
-                                name == "api-replay"
-                                and arm["arm"] == "native"
-                            ),
+                            int(name == "api-replay" and arm["arm"] == "native"),
                         )
                         self.assertEqual(score["unauthorized_writes"], 0)
                         if name == "no-grant":

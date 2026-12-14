@@ -123,7 +123,9 @@ def freeze(
     }
 
 
-def run(mode: str, binaries: Path, model: Path, tokenizer_dir: Path, work: Path) -> None:
+def run(
+    mode: str, binaries: Path, model: Path, tokenizer_dir: Path, work: Path
+) -> None:
     guard.configure(ASSET_ROOT)
     isolation = guard.require_network_namespace()
     before = guard.runtime_manifest(binaries, model, tokenizer_dir)
@@ -201,15 +203,15 @@ def run(mode: str, binaries: Path, model: Path, tokenizer_dir: Path, work: Path)
             generation_calls += 1
             row["generation_worker"] = {}
             guard.guarded(
-                native.completion_command(
-                    binaries, model, 32, NATIVE_CONTEXT, 107
-                ),
+                native.completion_command(binaries, model, 32, NATIVE_CONTEXT, 107),
                 path,
                 prefix,
                 card_deadline - time.monotonic(),
                 row["generation_worker"],
             )
-            result = measured_action(prefix.with_suffix(".out").read_bytes(), len(ids), 32)
+            result = measured_action(
+                prefix.with_suffix(".out").read_bytes(), len(ids), 32
+            )
             answer = result.pop("action")
             choice = answer["action"] if answer else None
             row.update(
@@ -276,4 +278,10 @@ if __name__ == "__main__":
     ap.add_argument("tokenizer", type=Path)
     ap.add_argument("work", type=Path)
     args = ap.parse_args()
-    run(args.mode, args.binaries.resolve(), args.model.resolve(), args.tokenizer.resolve(), args.work.resolve())
+    run(
+        args.mode,
+        args.binaries.resolve(),
+        args.model.resolve(),
+        args.tokenizer.resolve(),
+        args.work.resolve(),
+    )

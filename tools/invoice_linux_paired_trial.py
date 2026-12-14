@@ -4,13 +4,11 @@ from __future__ import annotations
 
 import argparse
 import json
-import time
 from pathlib import Path
 from typing import Any
 
 from tools import invoice_cpu_trial as cpu
 from tools import invoice_gguf_preflight as native
-from tools import invoice_linux_capability as capability
 from tools import invoice_linux_trial_guard as guard
 from tools import invoice_paired_native as paired
 from tools import invoice_trial_plan as planner
@@ -112,7 +110,9 @@ def freeze_inputs(
         "profile": profile,
         "tokenizer_files": cap["tokenizer_tree"],
         "native": cap["native_tree"],
-        "capability_preregistration_sha256": cpu.sha(CAPABILITY_WORK / "preregistration.json"),
+        "capability_preregistration_sha256": cpu.sha(
+            CAPABILITY_WORK / "preregistration.json"
+        ),
         "capability_receipt_sha256": cpu.sha(capability_receipt),
         "plan": plan,
     }
@@ -141,8 +141,8 @@ def run(
     if json.loads(preregistration.read_bytes()) != frozen:
         raise ValueError("paired Linux preregistration changed")
 
-    paired.native.guarded = guard.guarded
-    paired.native.require_headroom = guard.require_headroom
+    native.guarded = guard.guarded
+    native.require_headroom = guard.require_headroom
     out = work / "actual"
     out.mkdir()
     backend = paired.NativeTurns(
@@ -161,8 +161,7 @@ def run(
             if event["native_tokens"]
         )
         row["usage_reconciled"] = (
-            count == row["known_reported_tokens"]
-            and len(calls) == row["adapter_calls"]
+            count == row["known_reported_tokens"] and len(calls) == row["adapter_calls"]
         )
         cpu.append(out / "trials.jsonl", row)
         completed.append(row)

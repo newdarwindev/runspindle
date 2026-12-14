@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import errno
-import hashlib
 import importlib.metadata
 import json
 import os
 import platform
 import signal
 import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -33,7 +33,9 @@ def _pressure() -> dict[str, float]:
     values: dict[str, float] = {}
     for line in Path("/proc/pressure/memory").read_text().splitlines():
         parts = line.split()
-        values[parts[0]] = float(next(v.split("=", 1)[1] for v in parts[1:] if v.startswith("avg10=")))
+        values[parts[0]] = float(
+            next(v.split("=", 1)[1] for v in parts[1:] if v.startswith("avg10="))
+        )
     if set(values) != {"some", "full"}:
         raise RuntimeError("memory PSI unavailable")
     return values
@@ -152,12 +154,18 @@ def require_network_namespace() -> dict[str, Any]:
         raise RuntimeError("network namespace probe failed")
     fields = dict(line.split("=", 1) for line in result.stdout.splitlines()[1:])
     namespace = int(result.stdout.splitlines()[0])
-    if (
-        namespace == parent_namespace
-        or fields != {"routes": "0", "ipv4": str(errno.ENETUNREACH), "ipv6": str(errno.ENETUNREACH)}
-    ):
+    if namespace == parent_namespace or fields != {
+        "routes": "0",
+        "ipv4": str(errno.ENETUNREACH),
+        "ipv6": str(errno.ENETUNREACH),
+    }:
         raise RuntimeError("network namespace does not deny external routing")
-    return {"unshared_network_namespace": True, "route_count": 0, "ipv4": "unreachable", "ipv6": "unreachable"}
+    return {
+        "unshared_network_namespace": True,
+        "route_count": 0,
+        "ipv4": "unreachable",
+        "ipv6": "unreachable",
+    }
 
 
 def guarded(
@@ -207,7 +215,11 @@ def guarded(
                 record["last_host_state"] = state
                 try:
                     status_text = Path(f"/proc/{process.pid}/status").read_text()
-                    rss_line = next(line for line in status_text.splitlines() if line.startswith("VmRSS:"))
+                    rss_line = next(
+                        line
+                        for line in status_text.splitlines()
+                        if line.startswith("VmRSS:")
+                    )
                     rss = int(rss_line.split()[1]) * 1024
                 except (FileNotFoundError, StopIteration):
                     rss = 0
@@ -237,8 +249,11 @@ def guarded(
 
 
 def runtime_manifest(binaries: Path, model: Path, tokenizer: Path) -> dict[str, Any]:
-    packages = {name: importlib.metadata.version(name) for name in ("tokenizers", "Jinja2", "MarkupSafe")}
-    executable = Path(os.path.realpath(os.sys.executable))
+    packages = {
+        name: importlib.metadata.version(name)
+        for name in ("tokenizers", "Jinja2", "MarkupSafe")
+    }
+    executable = Path(os.path.realpath(sys.executable))
     wheels = ASSET_ROOT / "python-wheels"
     if not wheels.is_dir():
         raise RuntimeError("pinned Python wheels unavailable")
@@ -252,11 +267,13 @@ def runtime_manifest(binaries: Path, model: Path, tokenizer: Path) -> dict[str, 
         ),
         "platform": platform.platform(),
         "machine": platform.machine(),
-        "python": os.sys.version.split()[0],
+        "python": sys.version.split()[0],
         "python_executable_sha256": cpu.sha(executable),
-        "python_environment_tree": cpu.tree(Path(os.sys.prefix)),
+        "python_environment_tree": cpu.tree(Path(sys.prefix)),
         "packages": packages,
-        "python_wheels": {path.name: cpu.sha(path) for path in sorted(wheels.glob("*.whl"))},
+        "python_wheels": {
+            path.name: cpu.sha(path) for path in sorted(wheels.glob("*.whl"))
+        },
         "bubblewrap_sha256": cpu.sha(SANDBOX),
         "network_isolation": require_network_namespace(),
         "native_runtime_tree": cpu.tree(binaries),

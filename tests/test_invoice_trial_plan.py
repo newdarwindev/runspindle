@@ -67,15 +67,15 @@ class InvoiceTrialPlanTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 decision(value)
 
-    def test_prompt_v2_freezes_explicit_comparison_fields_without_changing_v1(self) -> None:
+    def test_prompt_v2_freezes_explicit_comparison_fields_without_changing_v1(
+        self,
+    ) -> None:
         v1 = freeze(self.profile, 1)
         v2 = freeze(self.profile, 1, "v2")
         task_v1 = v1["pairs"][0]["initial_request"]
         task_v2 = v2["pairs"][0]["initial_request"]
         self.assertNotIn("verification_fields", task_v1)
-        self.assertEqual(
-            v1["pairs"][0]["initial_request"]["instruction"], INSTRUCTION
-        )
+        self.assertEqual(v1["pairs"][0]["initial_request"]["instruction"], INSTRUCTION)
         self.assertEqual(v2["prompt_version"], "v2")
         self.assertEqual(
             task_v2["verification_fields"],
