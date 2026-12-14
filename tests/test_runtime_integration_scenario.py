@@ -473,9 +473,7 @@ class Oracles(unittest.TestCase):
                 with database(root, ledger) as db:
                     table = "artifacts" if ledger == "core.sqlite" else "receipts"
                     column = "bytes"
-                    original = db.execute(
-                        f"SELECT {column} FROM {table}"
-                    ).fetchone()[0]
+                    original = db.execute(f"SELECT {column} FROM {table}").fetchone()[0]
                     altered = bytes([original[0] ^ 1]) + original[1:]
                     self.assertEqual(len(altered), len(original))
                     self.assertNotEqual(
