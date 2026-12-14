@@ -18,6 +18,7 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import TypedDict
 from urllib.parse import unquote
 from xml.etree import ElementTree as ET
 
@@ -27,7 +28,20 @@ OUTPUT = MARKETING / "accessibility"
 NS = "http://www.w3.org/1999/xhtml"
 ET.register_namespace("", NS)
 
-ARTIFACTS = {
+
+class SourceSpec(TypedDict):
+    source: str
+    files: list[str]
+    title: str
+    source_id: str
+
+
+class ArtifactSpec(SourceSpec, total=False):
+    subtitle: str
+    economics_slide: int
+
+
+ARTIFACTS: dict[str, ArtifactSpec] = {
     "paper": {
         "source": "runspindle-paper.tex",
         "files": [
@@ -43,6 +57,7 @@ ARTIFACTS = {
     },
     "argument": {
         "source": "argument.tex",
+        "economics_slide": 8,
         "files": [
             "argument.tex",
             "presentations/style.tex",
@@ -63,6 +78,7 @@ ARTIFACTS = {
     },
     "fleet": {
         "source": "fleet.tex",
+        "economics_slide": 10,
         "files": [
             "fleet.tex",
             "presentations/style.tex",
@@ -123,17 +139,15 @@ def text_content(node: ET.Element) -> str:
 def accessible_content(node: ET.Element) -> bool:
     if text_content(node):
         return True
-    return any(
-        image.get("alt", "").strip()
-        for image in node.iter(tag("img"))
-    )
+    return any(image.get("alt", "").strip() for image in node.iter(tag("img")))
 
 
 def children_named(node: ET.Element, name: str) -> list[ET.Element]:
     return list(node.iter(tag(name)))
 
 
-def table_semantics(table: ET.Element, label: str) -> int:
+def table_semantics(table: ET.Element, label: str, *, definitions: bool = False) -> int:
+    """Normalize cells and return the receipt's column-header count."""
     rows = [node for node in list(table) if node.tag == tag("tr")]
     nonempty = [
         row
@@ -144,11 +158,36 @@ def table_semantics(table: ET.Element, label: str) -> int:
             if cell.tag in (tag("td"), tag("th"))
         )
     ]
-    if not nonempty:
+    if not nonempty and not definitions:
         return 0
     for row in rows:
         if row not in nonempty:
             table.remove(row)
+    table.set("aria-label", label)
+    table.set("role", "table")
+    if definitions:
+        # presentations/shared/economics.tex has five pairs and no heading row.
+        symbols = ("M,T", "H,V", "K,R", "F", "A")
+        if len(nonempty) != len(symbols):
+            raise ValueError("unexpected economics row count")
+        for row, symbol in zip(nonempty, symbols):
+            if (
+                len(row) != 2
+                or text_content(row[0]) != symbol
+                or any(
+                    cell.tag not in (tag("td"), tag("th"))
+                    or not text_content(cell)
+                    or cell.get("rowspan", "1") != "1"
+                    or cell.get("colspan", "1") != "1"
+                    for cell in row
+                )
+            ):
+                raise ValueError("unexpected economics definition pair")
+            row[0].tag = tag("th")
+            row[0].set("scope", "row")
+            row[1].tag = tag("td")
+            row[1].attrib.pop("scope", None)
+        return 0
     header = nonempty[0]
     header_cells = [cell for cell in list(header) if cell.tag in (tag("td"), tag("th"))]
     for cell in header_cells:
@@ -159,8 +198,6 @@ def table_semantics(table: ET.Element, label: str) -> int:
         if len(cells) > 1 and text_content(cells[0]):
             cells[0].tag = tag("th")
             cells[0].set("scope", "row")
-    table.set("aria-label", label)
-    table.set("role", "table")
     return len(header_cells)
 
 
@@ -187,7 +224,9 @@ def deduplicate_ids(root: ET.Element) -> None:
 
 
 def verify_document(root: ET.Element, output: Path) -> None:
-    headings = [node for node in root.iter() if node.tag in (tag("h1"), tag("h2"), tag("h3"))]
+    headings = [
+        node for node in root.iter() if node.tag in (tag("h1"), tag("h2"), tag("h3"))
+    ]
     if not headings or headings[0].tag != tag("h1"):
         raise ValueError("reading copy must begin with one document h1")
     if any(not text_content(node) for node in headings):
@@ -203,9 +242,13 @@ def verify_document(root: ET.Element, output: Path) -> None:
         if href and not text_content(link):
             raise ValueError(f"unnamed link: {href}")
     for table in root.iter(tag("table")):
-        if not table.get("aria-label") or not any(node.tag == tag("th") for node in table.iter()):
+        if not table.get("aria-label") or not any(
+            node.tag == tag("th") for node in table.iter()
+        ):
             raise ValueError("every table needs an accessible name and header cells")
-        if any(node.get("scope") not in ("col", "row") for node in table.iter(tag("th"))):
+        if any(
+            node.get("scope") not in ("col", "row") for node in table.iter(tag("th"))
+        ):
             raise ValueError("every table header needs an explicit row or column scope")
         if any(
             not any(
@@ -243,7 +286,8 @@ def paper_document(build: Path, title: str) -> tuple[ET.Element, dict[str, int]]
     base = "runspindle-paper"
     main = parse_html(build / f"{base}.html")
     body = main.find(tag("body"))
-    assert body is not None
+    if body is None:
+        raise ValueError("missing document body")
     page_title = body.find(tag("h1"))
     if page_title is not None:
         page_title.text = title
@@ -252,7 +296,8 @@ def paper_document(build: Path, title: str) -> tuple[ET.Element, dict[str, int]]
     chunks.extend(sorted(build.glob(f"{base}li*.html")))
     for chunk in chunks[1:]:
         other = parse_html(chunk).find(tag("body"))
-        assert other is not None
+        if other is None:
+            raise ValueError(f"missing body in {chunk.name}")
         for node in list(other):
             body.append(node)
     clean_navigation(body)
@@ -261,18 +306,24 @@ def paper_document(build: Path, title: str) -> tuple[ET.Element, dict[str, int]]
     tables = 0
     headers = 0
     for table in children_named(body, "table"):
-        wrapper = next(
-            (p for p in body.iter() if table in list(p)), None
-        )
+        wrapper = next((p for p in body.iter() if table in list(p)), None)
         caption = ""
         if wrapper is not None:
             figure = next(
-                (p for p in body.iter(tag("div")) if wrapper in list(p) and "figure" in p.get("class", "").split()),
+                (
+                    p
+                    for p in body.iter(tag("div"))
+                    if wrapper in list(p) and "figure" in p.get("class", "").split()
+                ),
                 None,
             )
             if figure is not None:
                 caption = next(
-                    (text_content(x) for x in figure.iter(tag("div")) if "caption" in x.get("class", "").split() and text_content(x)),
+                    (
+                        text_content(x)
+                        for x in figure.iter(tag("div"))
+                        if "caption" in x.get("class", "").split() and text_content(x)
+                    ),
                     "",
                 )
         label = caption or f"Diagram or data table {tables + 1} in the research paper"
@@ -281,29 +332,72 @@ def paper_document(build: Path, title: str) -> tuple[ET.Element, dict[str, int]]
     return main, {"tables": tables, "header_cells": headers, "chunks": len(chunks)}
 
 
-def deck_document(build: Path, name: str, spec: dict[str, object]) -> tuple[ET.Element, dict[str, int]]:
+def normalize_deck_tables(root: ET.Element, name: str) -> tuple[int, int]:
+    expected = ARTIFACTS[name].get("economics_slide")
+    if expected is None or expected < 1:
+        raise ValueError("missing or invalid economics slide number")
+    sections = children_named(root, "section")
+    if len(sections) < expected:
+        raise ValueError("missing economics slide")
+    tables = headers = 0
+    for number, section in enumerate(sections, start=1):
+        heading = section.find(tag("h2"))
+        if heading is None or heading.get("id") != section.get("aria-labelledby"):
+            raise ValueError("missing or unbound slide heading")
+        title = text_content(heading)
+        definitions = number == expected
+        items = children_named(section, "table")
+        if (title == "Cost of accepted work") != definitions or (
+            definitions
+            and (
+                len(items) != 1
+                or section.get("aria-labelledby") != f"{name}-slide-{number}"
+            )
+        ):
+            raise ValueError("unexpected economics table placement")
+        for table in items:
+            headers += table_semantics(table, f"{title} table", definitions=definitions)
+            tables += 1
+    return tables, headers
+
+
+def deck_document(
+    build: Path, name: str, spec: ArtifactSpec
+) -> tuple[ET.Element, dict[str, int]]:
     root = parse_html(build / f"{name}.html")
     body = root.find(tag("body"))
-    assert body is not None
+    if body is None:
+        raise ValueError("missing document body")
     original = list(body)
     for node in original:
         body.remove(node)
-    h1 = element(body, "h1", str(spec["title"]))
+    h1 = element(body, "h1", spec["title"])
     h1.set("id", f"{name}-title")
-    subtitle = element(body, "p", str(spec["subtitle"]), **{"class": "subtitle"})
+    subtitle_text = spec.get("subtitle")
+    if subtitle_text is None:
+        raise ValueError(f"missing subtitle for {name}")
+    subtitle = element(body, "p", subtitle_text, **{"class": "subtitle"})
     subtitle.set("class", "subtitle")
-    slides = [node for node in original if node.tag == tag("div") and "slide" in node.get("class", "").split()]
-    tables = headers = 0
+    slides = [
+        node
+        for node in original
+        if node.tag == tag("div") and "slide" in node.get("class", "").split()
+    ]
     for number, slide in enumerate(slides, start=1):
         title_spans = [
-            node for node in slide.iter(tag("span"))
+            node
+            for node in slide.iter(tag("span"))
             if "ec-lmssbx-10x-x-144" in node.get("class", "").split()
         ]
         title = " ".join(text_content(node) for node in title_spans).strip()
         if number == 1:
             title = "Opening"
-        section = ET.Element(tag("section"), {"aria-labelledby": f"{name}-slide-{number}"})
-        heading = element(section, "h2", title or f"Slide {number}", id=f"{name}-slide-{number}")
+        section = ET.Element(
+            tag("section"), {"aria-labelledby": f"{name}-slide-{number}"}
+        )
+        heading = element(
+            section, "h2", title or f"Slide {number}", id=f"{name}-slide-{number}"
+        )
         heading.tail = "\n"
         for span in title_spans:
             parent = next((p for p in slide.iter() if span in list(p)), None)
@@ -314,9 +408,6 @@ def deck_document(build: Path, name: str, spec: dict[str, object]) -> tuple[ET.E
                 parent = next((p for p in slide.iter() if old_heading in list(p)), None)
                 if parent is not None:
                     parent.remove(old_heading)
-        for table in children_named(slide, "table"):
-            headers += table_semantics(table, f"{title or f'Slide {number}'} table")
-            tables += 1
         for image in children_named(slide, "img"):
             image.set("role", "img")
             image.set("alt", EQUATION_DESCRIPTION)
@@ -326,20 +417,26 @@ def deck_document(build: Path, name: str, spec: dict[str, object]) -> tuple[ET.E
         body.append(section)
     if not slides:
         raise ValueError(f"TeX4ht produced no slide containers for {name}")
+    tables, headers = normalize_deck_tables(root, name)
     return root, {"slides": len(slides), "tables": tables, "header_cells": headers}
 
 
 def write_document(root: ET.Element, path: Path, css: str) -> None:
     head = root.find(tag("head"))
     body = root.find(tag("body"))
-    assert head is not None and body is not None
+    if head is None or body is None:
+        raise ValueError("missing document head or body")
     deduplicate_ids(root)
     for child in list(head):
         head.remove(child)
     heading = body.find(tag("h1"))
     if heading is None:
         heading = body.find(tag("h2"))
-    title = element(head, "title", text_content(heading) if heading is not None else "Accessible reading copy")
+    element(
+        head,
+        "title",
+        text_content(heading) if heading is not None else "Accessible reading copy",
+    )
     meta = element(head, "meta")
     meta.set("charset", "utf-8")
     viewport = element(head, "meta")
@@ -347,7 +444,10 @@ def write_document(root: ET.Element, path: Path, css: str) -> None:
     viewport.set("content", "width=device-width, initial-scale=1")
     element(head, "style", css)
     verify_document(root, path)
-    path.write_text("<!doctype html>\n" + ET.tostring(root, encoding="unicode", method="xml"), encoding="utf-8")
+    path.write_text(
+        "<!doctype html>\n" + ET.tostring(root, encoding="unicode", method="xml"),
+        encoding="utf-8",
+    )
 
 
 def main() -> int:
@@ -374,8 +474,11 @@ th{background:#eef3f6}img{max-width:100%;height:auto}.visually-hidden{position:a
         "classification": "draft_accessible_reading_copy",
         "observed_at": datetime.now(timezone.utc).isoformat(),
         "composition_head": subprocess.run(
-            ["git", "rev-parse", "HEAD"], cwd=ROOT, check=True,
-            capture_output=True, text=True,
+            ["git", "rev-parse", "HEAD"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
         ).stdout.strip(),
         "build_command": "htlatex <source> xhtml,2,svg",
         "converter": {"htlatex": htlatex, "dvisvgm": dvisvgm},
@@ -383,11 +486,13 @@ th{background:#eef3f6}img{max-width:100%;height:auto}.visually-hidden{position:a
         "screen_reader_review": "not_run",
         "owner_baseline_and_publication_approval": "not_inferred",
     }
-    with tempfile.TemporaryDirectory(prefix="runspindle-accessible-html-", dir=build_base) as scratch:
+    with tempfile.TemporaryDirectory(
+        prefix="runspindle-accessible-html-", dir=build_base
+    ) as scratch:
         build = Path(scratch)
         results: dict[str, dict[str, object]] = {}
         for name, spec in ARTIFACTS.items():
-            source = MARKETING / str(spec["source"])
+            source = MARKETING / spec["source"]
             run = subprocess.run(
                 [htlatex, str(source), "xhtml,2,svg", "", ""],
                 cwd=build,
@@ -402,7 +507,7 @@ th{background:#eef3f6}img{max-width:100%;height:auto}.visually-hidden{position:a
                 print(run.stdout[-5000:], file=sys.stderr)
                 return run.returncode
             if name == "paper":
-                root, counts = paper_document(build, str(spec["title"]))
+                root, counts = paper_document(build, spec["title"])
             else:
                 root, counts = deck_document(build, name, spec)
             outdir = OUTPUT / name
@@ -411,15 +516,19 @@ th{background:#eef3f6}img{max-width:100%;height:auto}.visually-hidden{position:a
                 shutil.copy2(svg, outdir / svg.name)
             out = outdir / "index.html"
             write_document(root, out, css)
-            counts["output_bytes"] = out.stat().st_size
-            counts["output_sha256"] = sha256(out)
-            counts["source_files"] = {
-                path: sha256(MARKETING / path) for path in spec["files"]
+            results[name] = {
+                **counts,
+                "output_bytes": out.stat().st_size,
+                "output_sha256": sha256(out),
+                "source_files": {
+                    path: sha256(MARKETING / path) for path in spec["files"]
+                },
+                "source_id": spec["source_id"],
             }
-            counts["source_id"] = spec["source_id"]
-            results[name] = counts
         receipt["artifacts"] = results
-    (OUTPUT / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    (OUTPUT / "receipt.json").write_text(
+        json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
+    )
     print(json.dumps(receipt, indent=2))
     return 0
 

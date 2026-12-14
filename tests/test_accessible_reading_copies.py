@@ -3,13 +3,22 @@ from __future__ import annotations
 import hashlib
 import json
 import unittest
+from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
 from tools import build_accessible_reading_copies as builder
 
 
 class AccessibleReadingCopiesTests(unittest.TestCase):
-    def test_current_generated_copies_reparse_and_have_no_empty_layout_rows(self) -> None:
+    def required_element(self, parent: ET.Element, path: str) -> ET.Element:
+        node = parent.find(path)
+        if node is None:
+            self.fail(f"missing element {path}")
+        return node
+
+    def test_current_generated_copies_reparse_and_have_no_empty_layout_rows(
+        self,
+    ) -> None:
         for name in builder.ARTIFACTS:
             with self.subTest(artifact=name):
                 output = builder.OUTPUT / name / "index.html"
@@ -25,6 +34,12 @@ class AccessibleReadingCopiesTests(unittest.TestCase):
         previous = json.loads(previous_path.read_text(encoding="utf-8"))
 
         self.assertEqual(receipt["screen_reader_review"], "not_run")
+        self.assertEqual(
+            receipt["owner_baseline_and_publication_approval"], "not_inferred"
+        )
+        self.assertEqual(
+            status["manual_screen_reader_status"], "not_run_for_current_output_hashes"
+        )
         self.assertFalse(status["previous_review"]["applies_to_current_outputs"])
         self.assertEqual(
             status["previous_review"]["sha256"],
@@ -34,9 +49,89 @@ class AccessibleReadingCopiesTests(unittest.TestCase):
             key = artifact["source_id"]
             output = builder.OUTPUT / name / "index.html"
             digest = hashlib.sha256(output.read_bytes()).hexdigest()
+            self.assertEqual(artifact["output_bytes"], output.stat().st_size)
+            if name in ("argument", "fleet"):
+                root = builder.parse_html(output)
+                before = ET.tostring(root)
+                counts = builder.normalize_deck_tables(root, name)
+                self.assertEqual(counts, (artifact["tables"], artifact["header_cells"]))
+                self.assertEqual(ET.tostring(root), before)
             self.assertEqual(artifact["output_sha256"], digest)
             self.assertEqual(status["current_outputs"][key]["sha256"], digest)
             self.assertNotEqual(previous["artifacts"][key]["sha256"], digest)
+
+    def test_cost_definitions_have_only_row_headers_in_both_decks(self) -> None:
+        tag = builder.tag
+        pairs = [
+            ("M,T", "Model and tool costs"),
+            ("H,V", "Human task effort and independent verification"),
+            ("K,R", "Maintenance/support and recovery/repair"),
+            ("F", "Fixed cost allocated to the period, including setup"),
+            ("A", "Independently accepted, authorized completions in that period"),
+        ]
+        for name, number in (("argument", 8), ("fleet", 10)):
+            with self.subTest(deck=name):
+                root = builder.parse_html(builder.OUTPUT / name / "index.html")
+                section = self.required_element(
+                    root,
+                    f".//{tag('section')}[@aria-labelledby='{name}-slide-{number}']",
+                )
+                title = builder.text_content(self.required_element(section, tag("h2")))
+                self.assertEqual(title, "Cost of accepted work")
+                (table,) = section.iter(tag("table"))
+                # Recreate TeX4ht's all-data cells from the retained table.
+                raw = ET.Element(tag("html"))
+                body = ET.SubElement(raw, tag("body"))
+                for _ in range(number):
+                    slide = ET.SubElement(body, tag("div"), {"class": "slide"})
+                ET.SubElement(
+                    slide, tag("span"), {"class": "ec-lmssbx-10x-x-144"}
+                ).text = title
+                slide.append(table)
+                for row in table.findall(tag("tr")):
+                    for cell in row:
+                        cell.tag = tag("td")
+                        cell.attrib.pop("scope", None)
+                with patch.object(builder, "parse_html", return_value=raw):
+                    builder.deck_document(builder.OUTPUT, name, builder.ARTIFACTS[name])
+                rows = table.findall(tag("tr"))
+                self.assertEqual(
+                    [tuple(map(builder.text_content, row)) for row in rows], pairs
+                )
+                for label, definition in rows:
+                    self.assertEqual(
+                        (label.tag, label.get("scope")), (tag("th"), "row")
+                    )
+                    self.assertEqual(
+                        (definition.tag, definition.get("scope")), (tag("td"), None)
+                    )
+
+    def test_cost_table_rejects_placement_and_shape_drift(self) -> None:
+        tag = builder.tag
+        for fault in (
+            "moved",
+            "duplicate",
+            "missing pair",
+            "extra cell",
+            "wrong symbol",
+        ):
+            with self.subTest(fault=fault):
+                root = builder.parse_html(builder.OUTPUT / "argument/index.html")
+                section = list(root.iter(tag("section")))[7]
+                (table,) = section.iter(tag("table"))
+                row = self.required_element(table, tag("tr"))
+                if fault == "moved":
+                    self.required_element(section, tag("h2")).text = "Other"
+                elif fault == "duplicate":
+                    ET.SubElement(section, tag("table"))
+                elif fault == "missing pair":
+                    table.remove(row)
+                elif fault == "extra cell":
+                    ET.SubElement(row, tag("td")).text = "Extra"
+                else:
+                    row[0].text = "Wrong"
+                with self.assertRaisesRegex(ValueError, "economics"):
+                    builder.normalize_deck_tables(root, "argument")
 
     def test_table_semantics_removes_layout_rows_and_keeps_data_rows(self) -> None:
         table = ET.Element(builder.tag("table"))

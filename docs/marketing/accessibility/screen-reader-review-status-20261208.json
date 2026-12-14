@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "classification": "current_output_screen_reader_status",
-  "recorded_at": "2026-12-08T15:57:11.787929+00:00",
+  "recorded_at": "2026-12-14T14:56:14.052655+00:00",
   "composition_head": "e40d983b78152b0c389825df4715c4cb9880836a",
   "manual_screen_reader_status": "not_run_for_current_output_hashes",
-  "reason": "The HTML copies were rebuilt after removing empty layout rows and enforcing nonempty table cells. The earlier partial Orca observations remain bound to the older output hashes.",
+  "reason": "Only the two retained decks were normalized again to correct economics row headers. Earlier observations remain bound to their original hashes.",
   "previous_review": {
     "path": "docs/marketing/accessibility/screen-reader-review-20261208.json",
     "sha256": "5fcbc2bb2193b58a19bf2f1ce0de75b1a72631bd2410df02f51dc63b9f42560e",
@@ -23,17 +23,17 @@
     },
     "SRC-003": {
       "path": "docs/marketing/accessibility/argument/index.html",
-      "sha256": "ebc7be9744c4d681b5195f5ea4752cf7a758f177f586b024bd4843df45faf23b"
+      "sha256": "907ffe7289448dcc3eba72d8048e96477acb1c572c9b2eb85b80efbba1448c75"
     },
     "SRC-004": {
       "path": "docs/marketing/accessibility/fleet/index.html",
-      "sha256": "086aac765423666ed8f501948ec660bf15bf6d94ae90db8806db49a3bedfd160"
+      "sha256": "81615483d250cb5597c259ed9b2b2a9b927cbb5a40a6d40bc6ffa064fde774d9"
     }
   },
   "other_validation": {
     "empty_table_rows": "none in all generated tables",
     "empty_table_cells": "none in all generated tables",
-    "visual_render": "checked with offline Chromium screenshots"
+    "visual_render": "not_run_for_normalized_decks"
   },
   "remaining_review": [
     "cell-by-cell content review",
