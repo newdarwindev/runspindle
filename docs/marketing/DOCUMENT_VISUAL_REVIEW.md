@@ -178,9 +178,11 @@ fidelity claim.
 
 The [HTML build tool](../../tools/build_accessible_reading_copies.py) runs
 TeX4ht in SVG mode and binds each output to the hashes of its authored TeX
-inputs. The paper's section titles are headings. Each deck slide has a heading;
-tables expose column and row headers, and the cost equation has a prose
-description that states the zero-accepted-outcome case. Link labels are retained.
+inputs. The paper links to its section headings and bibliography within the
+combined HTML file. Long citations can wrap on narrow screens.
+Each deck slide has a heading. Tables expose column and row headers.
+The cost equation has a prose description that states the
+zero-accepted-outcome case. Link labels are retained.
 Empty layout-only rows are removed, and the builder rejects empty table rows or
 cells. The [build receipt](accessibility/receipt.json) records each output hash
 and keeps build facts separate from assistive-technology review. A limited
