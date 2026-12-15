@@ -16,6 +16,16 @@ class AccessibleReadingCopiesTests(unittest.TestCase):
             self.fail(f"missing element {path}")
         return node
 
+    def test_reading_copies_preserve_utf8_text(self) -> None:
+        for name in builder.ARTIFACTS:
+            with self.subTest(artifact=name):
+                path = builder.OUTPUT / name / "index.html"
+                raw = path.read_text(encoding="utf-8")
+                expected = ET.fromstring(raw.split("\n", 1)[1])
+                self.assertEqual(
+                    list(builder.parse_html(path).itertext()), list(expected.itertext())
+                )
+
     def test_current_generated_copies_reparse_and_have_no_empty_layout_rows(
         self,
     ) -> None:

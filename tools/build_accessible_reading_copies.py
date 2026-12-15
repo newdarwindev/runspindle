@@ -126,8 +126,9 @@ def clean_ids(raw: str) -> str:
     return re.sub(r"<([0-9]+)>", r"-\1-", raw)
 
 
-def parse_html(path: Path) -> ET.Element:
-    raw = path.read_text(encoding="latin-1")
+def parse_html(path: Path, *, encoding: str = "utf-8") -> ET.Element:
+    # Retained HTML is UTF-8. Raw TeX4ht files use Latin-1.
+    raw = path.read_text(encoding=encoding)
     raw = re.sub(r"\A\s*<!doctype\s+html\s*>\s*", "", raw, count=1, flags=re.I)
     return ET.fromstring(clean_ids(raw))
 
@@ -284,7 +285,7 @@ def clean_navigation(body: ET.Element) -> None:
 
 def paper_document(build: Path, title: str) -> tuple[ET.Element, dict[str, int]]:
     base = "runspindle-paper"
-    main = parse_html(build / f"{base}.html")
+    main = parse_html(build / f"{base}.html", encoding="latin-1")
     body = main.find(tag("body"))
     if body is None:
         raise ValueError("missing document body")
@@ -295,7 +296,7 @@ def paper_document(build: Path, title: str) -> tuple[ET.Element, dict[str, int]]
     chunks.extend(sorted(build.glob(f"{base}se*.html")))
     chunks.extend(sorted(build.glob(f"{base}li*.html")))
     for chunk in chunks[1:]:
-        other = parse_html(chunk).find(tag("body"))
+        other = parse_html(chunk, encoding="latin-1").find(tag("body"))
         if other is None:
             raise ValueError(f"missing body in {chunk.name}")
         for node in list(other):
@@ -364,7 +365,7 @@ def normalize_deck_tables(root: ET.Element, name: str) -> tuple[int, int]:
 def deck_document(
     build: Path, name: str, spec: ArtifactSpec
 ) -> tuple[ET.Element, dict[str, int]]:
-    root = parse_html(build / f"{name}.html")
+    root = parse_html(build / f"{name}.html", encoding="latin-1")
     body = root.find(tag("body"))
     if body is None:
         raise ValueError("missing document body")
