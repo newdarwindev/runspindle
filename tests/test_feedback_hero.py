@@ -223,9 +223,27 @@ class FeedbackHeroTests(unittest.TestCase):
         "candidate source checkouts must be explicitly prepared; no fetch/fallback",
     )
     def test_actual_pinned_stores_twice_restart_negatives_and_mutation(self) -> None:
-        result = hero.run(
-            Path(os.environ["RUNSPINDLE_FEEDBACK_HERO_TETHER"]),
-            Path(os.environ["RUNSPINDLE_FEEDBACK_HERO_REFINERY"]),
+        # The Tether-only phase must start without Refinery, independent of test order.
+        child = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                "-B",
+                *(["-O"] if sys.flags.optimize else []),
+                str(Path(hero.__file__).resolve()),
+                "--tether",
+                os.environ["RUNSPINDLE_FEEDBACK_HERO_TETHER"],
+                "--refinery",
+                os.environ["RUNSPINDLE_FEEDBACK_HERO_REFINERY"],
+            ],
+            stdout=subprocess.PIPE,
+            check=True,
+            timeout=180,
+        )
+        result = json.loads(child.stdout)
+        self.assertEqual(result["status"], "passed")
+        self.assertIs(
+            result["materialized_batch"]["tether_only"]["refinery_imported"], False
         )
         self.assertEqual(result["repeat_runs"], 2)
         self.assertEqual(result["schema_reopen_denials"], 5)

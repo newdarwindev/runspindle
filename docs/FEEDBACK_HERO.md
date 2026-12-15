@@ -177,9 +177,18 @@ python3 -O tools/materialized_feedback_hero.py --mode tether-only --tether local
 python3 -O tools/materialized_feedback_hero.py --mode joint --tether local/feedback-sources/tether --refinery local/feedback-sources/refinery
 ```
 
-See the [historical H10 qualification record](materialized-feedback-hero-evidence.json)
-and the [current feedback mode record](feedback-modes-evidence.json) for exact
-pins and checks. The evidence covers the H10 signed synthetic
-feedback batch. Full H10 remains blocked on the complete authorized
-artifact and live source chain. Provider transport, DSPy execution,
-dataset upload, and deployment are not run.
+The signed invoice fixtures use the original task ID `task`. Each H10
+fixture supplies its own artifact-specific task ID to both the admission
+grant and the delivery binding. Run the feedback integration tests with the
+pinned Tether and Refinery submodules available as well as the two source
+paths above. Each scenario starts in a fresh interpreter to keep earlier
+imports out of the Tether-only check and subsequent invoice tests.
+
+The [H10 qualification record](materialized-feedback-hero-evidence.json)
+and [feedback mode record](feedback-modes-evidence.json) describe earlier
+source revisions. Preserve their original hashes. Re-run the commands above
+for a new revision and compare its independent readbacks separately.
+These checks cover the H10 signed synthetic feedback batch. Full H10
+remains blocked on the complete authorized artifact and live source chain.
+Provider transport, DSPy execution, dataset upload, and deployment are
+not run.

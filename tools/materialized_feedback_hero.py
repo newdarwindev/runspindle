@@ -144,6 +144,7 @@ def open_tether(
     prepare: bool,
     *,
     task: str = TASK,
+    task_id: str = "task",
     retain_reaction: bool = True,
     artifact_id: str = "artifact",
     message_ts: str = MESSAGE,
@@ -171,7 +172,7 @@ def open_tether(
         lambda identity, digest: a.Grant(
             identity,
             digest,
-            f"task-{artifact_id}",
+            task_id,
             1,
             "operation",
             "policy",
@@ -201,7 +202,7 @@ def open_tether(
             message_type="delivery_request",
             message_id="delivery-event",
             binding=dict(
-                task_id=f"task-{artifact_id}",
+                task_id=task_id,
                 revision=1,
                 operation_id="operation",
                 policy_revision="policy",
@@ -340,6 +341,7 @@ def open_refinery(
             sha(answer),
             prepare,
             task=sample["task"],
+            task_id=f"task-{sample['output_id']}",
             artifact_id=sample["output_id"],
             message_ts=sample["message_ts"],
             feedback_path=feedback_path,
@@ -986,6 +988,7 @@ def run_tether_only(tether: Path) -> dict[str, Any]:
                         payload,
                         sha(ANSWER),
                         True,
+                        task_id="task-artifact",
                     )
                     observed = rows(
                         case / "feedback.sqlite",
