@@ -3,6 +3,8 @@ from __future__ import annotations
 import hashlib
 import json
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
@@ -15,6 +17,38 @@ class AccessibleReadingCopiesTests(unittest.TestCase):
         if node is None:
             self.fail(f"missing element {path}")
         return node
+
+    def test_combined_paper_links_resolve_without_split_files(self) -> None:
+        with TemporaryDirectory() as tmp:
+            build = Path(tmp)
+            section = build / "runspindle-paperse1.html"
+            main = build / "runspindle-paper.html"
+            external = "https://example.org/runspindle-paperse1.html#part"
+            main.write_text(
+                f'<html xmlns="{builder.NS}"><body><h1>Paper</h1>'
+                '<a href="runspindle-paperse1.html#part">Section</a>'
+                f'<a href="{external}">External</a></body></html>'
+            )
+            section.write_text(
+                f'<html xmlns="{builder.NS}"><body><h3 id="part">Part</h3>'
+                '<a href="#part">Here</a>'
+                '<a href="runspindle-paperli1.html#ref">Citation</a></body></html>'
+            )
+            (build / "runspindle-paperli1.html").write_text(
+                f'<html xmlns="{builder.NS}"><body><p id="ref">Ref</p></body></html>'
+            )
+            original = {p: p.read_bytes() for p in build.iterdir()}
+            root, _ = builder.paper_document(build, "Paper")
+            self.assertEqual(
+                [a.get("href") for a in root.iter(builder.tag("a"))],
+                ["#part", external, "#part", "#ref"],
+            )
+            self.assertEqual(original, {p: p.read_bytes() for p in build.iterdir()})
+            builder.verify_document(root, build / "index.html")
+            section.write_text(section.read_text().replace("#ref", "#absent"))
+            broken, _ = builder.paper_document(build, "Paper")
+            with self.assertRaisesRegex(ValueError, "broken in-page link"):
+                builder.verify_document(broken, build / "index.html")
 
     def test_reading_copies_preserve_utf8_text(self) -> None:
         for name in builder.ARTIFACTS:

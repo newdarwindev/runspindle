@@ -302,6 +302,13 @@ def paper_document(build: Path, title: str) -> tuple[ET.Element, dict[str, int]]
         for node in list(other):
             body.append(node)
     clean_navigation(body)
+    # Only the combined copy loses the TeX4ht chunk filenames. The document
+    # verifier checks that each resulting fragment resolves to a unique ID.
+    chunk_names = {chunk.name for chunk in chunks}
+    for link in body.iter(tag("a")):
+        filename, separator, fragment = link.get("href", "").partition("#")
+        if separator and filename in chunk_names:
+            link.set("href", "#" + fragment)
     for heading in list(body.iter(tag("h3"))):
         heading.tag = tag("h2")
     tables = 0
