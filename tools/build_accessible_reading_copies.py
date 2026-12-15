@@ -238,6 +238,10 @@ def verify_document(root: ET.Element, output: Path) -> None:
     id_set = set(ids)
     for link in root.iter(tag("a")):
         href = link.get("href", "")
+        # A retained reading copy must work without TeX4ht's temporary pages.
+        filename = unquote(href.partition("#")[0].partition("?")[0])
+        if re.fullmatch(r"(?:\./)?runspindle-paper(?:(?:se|li)\d+)?\.html", filename):
+            raise ValueError(f"stale split-page link: {href}")
         if href.startswith("#") and unquote(href[1:]) not in id_set:
             raise ValueError(f"broken in-page link: {href}")
         if href and not text_content(link):
@@ -452,10 +456,18 @@ def write_document(root: ET.Element, path: Path, css: str) -> None:
     viewport.set("content", "width=device-width, initial-scale=1")
     element(head, "style", css)
     verify_document(root, path)
-    path.write_text(
-        "<!doctype html>\n" + ET.tostring(root, encoding="unicode", method="xml"),
-        encoding="utf-8",
+    markup = ET.tostring(root, encoding="unicode", method="xml")
+    # HTML parsers ignore the self-closing slash on empty target anchors.
+    markup = re.sub(r"<a\b([^<>]*) />", r"<a\1></a>", markup)
+    # Keep the exact parsed text without leaving trailing whitespace in Git.
+    # Raw text in style and script elements does not decode character references.
+    markup = re.sub(
+        r"<(style|script)\b.*?</\1>|[ \t](?=\n|\Z)",
+        lambda m: m[0] if m[1] else f"&#{ord(m[0])};",
+        markup,
+        flags=re.DOTALL | re.IGNORECASE,
     )
+    path.write_text("<!doctype html>\n" + markup + "\n", encoding="utf-8")
 
 
 def main() -> int:

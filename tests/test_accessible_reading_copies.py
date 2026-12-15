@@ -50,6 +50,40 @@ class AccessibleReadingCopiesTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "broken in-page link"):
                 builder.verify_document(broken, build / "index.html")
 
+    def test_retained_copy_rejects_uncombined_paper_links(self) -> None:
+        for href in (
+            "runspindle-paperse1.html#topic",
+            "./runspindle-paperli1.html#topic",
+            "runspindle-paper.html",
+        ):
+            with self.subTest(href=href):
+                root = ET.fromstring(
+                    f'<html xmlns="{builder.NS}"><body><h1 id="topic">Paper</h1>'
+                    f'<a href="{href}">Topic</a></body></html>'
+                )
+                with self.assertRaisesRegex(ValueError, "stale split-page link"):
+                    builder.verify_document(root, Path("index.html"))
+
+    def test_serialization_preserves_trailing_text_whitespace(self) -> None:
+        with TemporaryDirectory() as tmp:
+            output = Path(tmp) / "index.html"
+            root = ET.fromstring(
+                f'<html xmlns="{builder.NS}"><head/><body><h1>Title</h1>'
+                '<a id="target" />after'
+                "<p>café  \n<em>inline</em>\t\nnext</p>"
+                "<pre> literal  \n next</pre><code>code\t\n</code>"
+                "<textarea>input  \n</textarea></body></html>"
+            )
+            body = self.required_element(root, builder.tag("body"))
+            expected = list(body.itertext())
+            builder.write_document(root, output, "")
+            raw = output.read_text(encoding="utf-8")
+            self.assertNotRegex(raw, r"(?m)[ \t]+$")
+            self.assertIn('<a id="target"></a>after', raw)
+            parsed = builder.parse_html(output)
+            actual = self.required_element(parsed, builder.tag("body"))
+            self.assertEqual(list(actual.itertext()), expected)
+
     def test_reading_copies_preserve_utf8_text(self) -> None:
         for name in builder.ARTIFACTS:
             with self.subTest(artifact=name):
