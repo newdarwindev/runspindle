@@ -482,7 +482,7 @@ def main() -> int:
     env["TEXINPUTS"] = str(MARKETING / "") + "//:" + env.get("TEXINPUTS", "")
     OUTPUT.mkdir(parents=True, exist_ok=True)
     css = """
-body{max-width:70rem;margin:0 auto;padding:2rem 1.25rem;font:1.08rem/1.65 system-ui,sans-serif;color:#172b3a;background:#fff}
+body{overflow-wrap:anywhere;max-width:70rem;margin:0 auto;padding:2rem 1.25rem;font:1.08rem/1.65 system-ui,sans-serif;color:#172b3a;background:#fff}
 h1{font-size:2.25rem;line-height:1.15}h2{margin:2.2rem 0 .7rem;line-height:1.25}
 section{border-top:1px solid #cad5dd;margin-top:1.5rem;padding-top:.8rem}
 .subtitle{font-size:1.25rem;color:#405568}table{border-collapse:collapse;margin:1rem 0;max-width:100%;display:block;overflow-x:auto}
