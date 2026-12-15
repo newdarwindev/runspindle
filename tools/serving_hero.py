@@ -27,7 +27,13 @@ from tools.maintained_scenarios import decode
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "scenarios/refinery-serving-recovery-v1.json"
-FAULTS = ["forged_approval", "changed_candidate_binding", "stale_generation", "crash_after_load", "rejected_rollback"]
+FAULTS = [
+    "forged_approval",
+    "changed_candidate_binding",
+    "stale_generation",
+    "crash_after_load",
+    "rejected_rollback",
+]
 DECODE: Callable[[Any], Any] = decode
 canonical: Callable[[object], bytes] = _canonical
 rows: Callable[[Path, str], list[tuple[Any, ...]]] = _rows
@@ -141,8 +147,12 @@ def deny_changed_candidate_binding(
             expected_generation=1,
         )
     except ValueError as exc:
-        require(str(exc) == "approval binding conflict", "changed bytes were not rejected")
-        require(registry.state("local") == before, "changed bytes altered serving state")
+        require(
+            str(exc) == "approval binding conflict", "changed bytes were not rejected"
+        )
+        require(
+            registry.state("local") == before, "changed bytes altered serving state"
+        )
         return
     raise AssertionError("approval for changed candidate bytes was accepted")
 
@@ -500,7 +510,11 @@ def run() -> dict[str, Any]:
             "repeat_runs": len(repeats),
             "observed": repeats[0],
             "mutations_detected": ["false_acknowledgement"],
-            "negative_cases": ["forged_approval", "changed_candidate_binding", "stale_generation"],
+            "negative_cases": [
+                "forged_approval",
+                "changed_candidate_binding",
+                "stale_generation",
+            ],
         }
 
 

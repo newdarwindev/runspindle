@@ -22,7 +22,17 @@ PYTHONDONTWRITEBYTECODE=1 python3 -B -m pytest -q tests/test_serving_hero.py
 (cd components/refinery && PYTHONDONTWRITEBYTECODE=1 python3 -B -m pytest -q tests/test_durable.py tests/test_qualification_thresholds.py tests/test_sample_policy.py)
 ```
 
-Exact source and outcome hashes are in [the H11 evidence record](H11-serving-hero-evidence.json).
+The four source hashes in [the H11 evidence record](H11-serving-hero-evidence.json)
+match commit `030e1ac047911fa7754f2b941c99a45916037ee1`. Read the runner
+and guide at that revision to verify their recorded SHA-256 values.
+
+| File at the recorded revision | SHA-256 |
+| --- | --- |
+| `tools/serving_hero.py` | `215a5737876fa5ff77fe878886e8f5d67176ff831ede424ad7726bd878f3e50f` |
+| `docs/H11_SERVING_HERO.md` | `b46481a89441c0883744f954b4879752316bf8cce4f4bafc1171a885cb851397` |
+
+Keep both JSON records with their original inputs. Run the commands above
+separately when evaluating a later revision, including formatting changes.
 
 The [2026-12-08 replay](H11-serving-hero-run-20261208.json) again passed the
 two-repeat Refinery-only recovery lane on Python 3.14.8, detected the false
