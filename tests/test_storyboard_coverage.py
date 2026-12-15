@@ -8,6 +8,20 @@ COVERAGE = json.loads((ROOT / "visual/coverage.json").read_text())
 
 
 class StoryboardCoverageTests(unittest.TestCase):
+    def test_component_review_scope_is_explicit(self) -> None:
+        review = json.loads((ROOT / "visual/product-capture-review.json").read_text())
+        guide = (ROOT / "docs/WORKFLOW_STORYBOARDS.md").read_text()
+        self.assertIn(review["manual_screen_reader_review"]["receipt"], guide)
+        self.assertNotIn("Screen-reader review was not run", guide)
+        for name in ("h01", "h07"):
+            story = review["stories"][name]
+            self.assertEqual(
+                story["component_evidence"]["baseline_approval"],
+                "approved_synthetic_reference",
+            )
+            self.assertEqual(story["candidate_disposition"], "revise")
+            self.assertEqual(story["actual_slack"], "not_run")
+
     def test_original_dispositions_resolve_to_canonical_families(self) -> None:
         families = COVERAGE["canonical_families"]
         expected = {
