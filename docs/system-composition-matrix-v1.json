@@ -1,0 +1,402 @@
+{
+  "aggregate_rule": "pass only when every required phase has a matching two-run pin-bound receipt, exact matrix/source digests, independent effect observations, and verified restart/identity/teardown evidence; blocked, not_run, absent or mismatched evidence never passes",
+  "composition_lock_sha256": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+  "evidence_class": "requirements_and_source_bindings",
+  "joint_run_status": "not_run",
+  "phases": [
+    {
+      "adapter": "Tether native transport; Core event ledger; Slack destination",
+      "adapters": [
+        {
+          "boundary": "Tether",
+          "mode": "live_in_isolation"
+        },
+        {
+          "boundary": "Core event ledger",
+          "mode": "simulated"
+        },
+        {
+          "boundary": "Slack destination",
+          "mode": "simulated"
+        }
+      ],
+      "dependency": "Tether issue #158",
+      "fixture_schema": "scenarios/tether-slack-v1.json",
+      "id": "H01",
+      "source_digests": {
+        "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+        "scenarios/tether-slack-v1.json": "e1c64febc71a973628965b1230fd528e64edfe05097be1a0e84fa530a5ee74d3",
+        "tools/tether_slack_hero.py": "ec42b9c6e610ea52d9588fa04cf483de293c0b4115c9ecb81090273c198e4c07"
+      },
+      "status": "not_run"
+    },
+    {
+      "adapter": "Core + Host + Temporal; scripted native peer",
+      "adapters": [
+        {
+          "boundary": "Core",
+          "mode": "live_in_isolation"
+        },
+        {
+          "boundary": "Host library",
+          "mode": "live_in_isolation"
+        },
+        {
+          "boundary": "Temporal",
+          "mode": "live_in_isolation"
+        },
+        {
+          "boundary": "native peer",
+          "mode": "simulated"
+        }
+      ],
+      "dependency": "runtime-integration-scenarios-v1 H02",
+      "fixture_schema": "scenarios/core-temporal-v1.json",
+      "id": "H02",
+      "source_digests": {
+        "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+        "scenarios/core-temporal-v1.json": "2f0aec3847638dfb762a5532261c5c419984287888db5f2867791d97f959100c",
+        "tools/core_temporal_scenario.py": "248fbbebd334039d9ff5e23e45a2e734e96ca3ba44fb65efcb4d1df1f7de9b73"
+      },
+      "status": "not_run"
+    },
+    {
+      "adapter": "Browser credential resolver + Core/Host/OpenBao bindings",
+      "adapters": [
+        {
+          "boundary": "Browser credential resolver",
+          "mode": "live_in_isolation"
+        },
+        {
+          "boundary": "Core binding",
+          "mode": "simulated"
+        },
+        {
+          "boundary": "Host binding",
+          "mode": "simulated"
+        },
+        {
+          "boundary": "OpenBao peer",
+          "mode": "simulated"
+        },
+        {
+          "boundary": "injection sink",
+          "mode": "simulated"
+        }
+      ],
+      "dependency": "Browser credential scope issue #161",
+      "fixture_schema": "scenarios/browser-credential-scope-v1.json",
+      "id": "H03",
+      "source_digests": {
+        "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+        "scenarios/browser-credential-scope-v1.json": "623dabfbd6cc25028435b279d2310dcfc7991dd3b5f87274a31f930896c19768",
+        "tools/browser_credential_hero.py": "22c4f027854d749f2f8f7d697bd1a7edf9551317a710a3c8aa1129eef5f7f0f2"
+      },
+      "status": "not_run"
+    },
+    {
+      "adapter": "Browser profile restore/forget + Core profile store",
+      "adapters": [
+        {
+          "boundary": "Browser profile adapter",
+          "mode": "live_in_isolation"
+        },
+        {
+          "boundary": "profile store",
+          "mode": "simulated"
+        }
+      ],
+      "dependency": "managed profile issue #153",
+      "fixture_schema": "scenarios/browser-profile-v1.json",
+      "id": "H04",
+      "source_digests": {
+        "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+        "scenarios/browser-profile-v1.json": "80bc6d4107176ef4363d373c8c1ddb347b25b3294569bb76297092fb7191cad6",
+        "tools/browser_profile_hero.py": "fee6f924419b1170fe6d54e89c5f4acd653b313427fefc8ca5d2c1e966c43124"
+      },
+      "status": "not_run"
+    },
+    {
+      "adapter": "Browser uncertain-effect fence + independent destination",
+      "adapters": [
+        {
+          "boundary": "Browser effect guard",
+          "mode": "live_in_isolation"
+        },
+        {
+          "boundary": "website and destination",
+          "mode": "simulated"
+        }
+      ],
+      "dependency": "website effects issue #160",
+      "fixture_schema": "scenarios/browser-effect-recovery-v1.json",
+      "id": "H05",
+      "source_digests": {
+        "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+        "scenarios/browser-effect-recovery-v1.json": "259052a9497fd6edde4db339f2269c8c1ed997530bdc68e24d0206656e5579c4",
+        "tools/browser_effect_hero.py": "9ed1ea65d48ff3ae074a29403213b43b07f4066676166b6e33397b61fd5c1f45"
+      },
+      "status": "not_run"
+    },
+    {
+      "adapter": "Browser handback + human takeover observer",
+      "adapters": [
+        {
+          "boundary": "Browser handback adapter",
+          "mode": "live_in_isolation"
+        },
+        {
+          "boundary": "human takeover peer",
+          "mode": "simulated"
+        }
+      ],
+      "dependency": "passive view and takeover issue #152",
+      "fixture_schema": "scenarios/browser-handback-v1.json",
+      "id": "H06",
+      "source_digests": {
+        "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+        "scenarios/browser-handback-v1.json": "fe5374f4bd24b616e5b6464a78abbfe8ad34c17cce3e2f4527f9f38f227025ff",
+        "tools/browser_handback_hero.py": "69909bbba417a334d8638b47b0ab3771f1887c794785020d71d9463b1abb3247"
+      },
+      "status": "not_run"
+    },
+    {
+      "adapter": "Core acceptance/outbox + Temporal; scripted destination",
+      "adapters": [
+        {
+          "boundary": "Core acceptance and outbox",
+          "mode": "live_in_isolation"
+        },
+        {
+          "boundary": "Temporal",
+          "mode": "live_in_isolation"
+        },
+        {
+          "boundary": "destination transport",
+          "mode": "simulated"
+        }
+      ],
+      "dependency": "runtime-integration-scenarios-v1 H07",
+      "fixture_schema": "specs/tether-delivery-scenario-v1.json",
+      "id": "H07",
+      "source_digests": {
+        "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+        "specs/tether-delivery-scenario-v1.json": "ed22628f3617e58bab8bdcdec605084187e47690dc32db642c37a97217e94061",
+        "tools/tether_delivery_scenario.py": "6fec8d4a6032a1a1011405b322abd83ddcd09abe56ddda03d90d1c45c5b2bae8"
+      },
+      "status": "not_run"
+    },
+    {
+      "adapter": "Platform telemetry collector + Console projection",
+      "adapters": [
+        {
+          "boundary": "Platform telemetry collector",
+          "mode": "live_in_isolation"
+        },
+        {
+          "boundary": "Langfuse API peer",
+          "mode": "simulated"
+        }
+      ],
+      "dependency": "telemetry issue #154",
+      "fixture_schema": "scenarios/platform-telemetry-recovery-v1.json",
+      "id": "H08",
+      "source_digests": {
+        "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+        "scenarios/platform-telemetry-recovery-v1.json": "cf662b5d8e42e579efee57094a875de584c079ff7e2d2d1a272138b019334e83",
+        "tools/platform_telemetry_hero.py": "1d54bbefc58bd9a8480041de6c319d690d84f357c6fa1157dd6c2e59af24c8f4"
+      },
+      "status": "not_run"
+    },
+    {
+      "adapter": "Host session + Platform fleet freshness + Console observer",
+      "adapters": [
+        {
+          "boundary": "Host session observer",
+          "mode": "simulated"
+        },
+        {
+          "boundary": "Platform fleet observer",
+          "mode": "simulated"
+        },
+        {
+          "boundary": "Console projection",
+          "mode": "simulated"
+        }
+      ],
+      "dependency": "fleet freshness issue #151",
+      "fixture_schema": "scenarios/host-session-freshness-v1.json",
+      "id": "H09",
+      "source_digests": {
+        "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+        "scenarios/host-session-freshness-v1.json": "c06a5ae908e0f51f9cd714967bc6105034a5488fb7e85f1d2ec72dacee85ba9c",
+        "tools/console_freshness_hero.py": "b8c5ed22a6d2fe7bd73bc213cda463738f5492b424872964f4bf98bfa1daef74"
+      },
+      "status": "not_run"
+    },
+    {
+      "adapter": "Tether signed feedback + Refinery split/lineage",
+      "adapters": [
+        {
+          "boundary": "Refinery lineage and split",
+          "mode": "live_in_isolation"
+        },
+        {
+          "boundary": "Tether feedback source",
+          "mode": "simulated"
+        }
+      ],
+      "dependency": "feedback issue #156",
+      "fixture_schema": "scenarios/feedback-collection-current-v1.json",
+      "id": "H10",
+      "source_digests": {
+        "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+        "scenarios/feedback-collection-current-v1.json": "3efb21dc53fcbe8f730ee8697b16507220b7ab921fe05c4393b1ac6784360202",
+        "tools/feedback_hero.py": "6286b3cee6afeb1513938e0627e72e08dc30023526be4e2b62305b50e396082f"
+      },
+      "status": "not_run"
+    },
+    {
+      "adapter": "Refinery candidate registry/serving + Core recovery",
+      "adapters": [
+        {
+          "boundary": "Refinery candidate serving",
+          "mode": "live_in_isolation"
+        },
+        {
+          "boundary": "Core recovery",
+          "mode": "simulated"
+        }
+      ],
+      "dependency": "serving issue #157",
+      "fixture_schema": "scenarios/refinery-serving-recovery-v1.json",
+      "id": "H11",
+      "source_digests": {
+        "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+        "scenarios/refinery-serving-recovery-v1.json": "1f22561b132825302374b009812fa1af2292f69c18a51e1d294605640c5bfeef",
+        "tools/serving_hero.py": "cf44147b58b81e55bf97a7d698da42edcfecb76fb3f9e98da72c1a8bac81997a"
+      },
+      "status": "not_run"
+    },
+    {
+      "adapter": "Core install/upgrade/rollback + Platform Temporal runtime",
+      "adapters": [
+        {
+          "boundary": "Core install and rollback",
+          "mode": "live_in_isolation"
+        },
+        {
+          "boundary": "Platform Temporal runtime",
+          "mode": "live_in_isolation"
+        },
+        {
+          "boundary": "Refinery bundle",
+          "mode": "live_in_isolation"
+        }
+      ],
+      "dependency": "service lifecycle issue #162",
+      "fixture_schema": "specs/maintained-scenarios-v1.json",
+      "id": "H12",
+      "source_digests": {
+        "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+        "specs/maintained-scenarios-v1.json": "90a36d71338abb4b353dacbe86af195f701a49a47bbcece3684bccbf70cee254",
+        "tools/maintained_scenarios.py": "962304e7488f65f07cf1dfda5f505f13921a091f579f3fa46156ef4dd0dee961"
+      },
+      "status": "not_run"
+    },
+    {
+      "adapter": "Composition owner + every affected pinned durable adapter",
+      "adapters": [
+        {
+          "boundary": "pinned durable adapters",
+          "mode": "live_in_isolation"
+        }
+      ],
+      "dependency": "Restart checkpoints after admission, effect, lost acknowledgment and reconciliation",
+      "fixture_schema": "specs/runtime-integration-v1.md",
+      "id": "cross_boundary_restart",
+      "source_digests": {
+        "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+        "specs/runtime-integration-v1.md": "013b9491a332e2f1c85426bd8e08e219f908de0ca2c6629db2f03d0f652084ae"
+      },
+      "status": "not_run"
+    },
+    {
+      "adapter": "Core task/revision + Host session + Browser/Tether artifact + Console trace observers",
+      "adapters": [
+        {
+          "boundary": "Core/Host/Browser/Tether/Console observers",
+          "mode": "simulated"
+        }
+      ],
+      "dependency": "Same task, revision, session, artifact digest and trace across every seam",
+      "fixture_schema": "specs/runtime-v1.md",
+      "id": "identity_chain",
+      "source_digests": {
+        "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+        "specs/runtime-v1.md": "adb43d3a93a8a661b97e983714fdffae3923aeb546f432ccae484224639fd8b6"
+      },
+      "status": "not_run"
+    },
+    {
+      "adapter": "All scoped adapter resources and disposable runtime artifacts",
+      "adapters": [
+        {
+          "boundary": "disposable scoped runtime",
+          "mode": "live_in_isolation"
+        }
+      ],
+      "dependency": "Independent cleanup observation; no persistent service activation",
+      "fixture_schema": "AGENTS.md",
+      "id": "teardown",
+      "source_digests": {
+        "AGENTS.md": "406ddbb6d660ca56c99a8ad693f637f874ec8d0a06edde34c100b24304326f9d",
+        "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0"
+      },
+      "status": "not_run"
+    }
+  ],
+  "phase_receipt_contract": {
+    "schema": "runspindle.phase-receipt.v1",
+    "digest": "sha256 of canonical JSON report (sorted keys, compact UTF-8)",
+    "repeat_count": 2,
+    "run_identity_field": "run_id",
+    "repeated_fields": [
+      "normalized_observations",
+      "component_outcomes"
+    ],
+    "observation_independence_field": "independent=true",
+    "outcome_success_field": "status=passed",
+    "normalized_observation_fields": [
+      "name",
+      "value",
+      "independent"
+    ],
+    "required_observations": [
+      "permitted_writes",
+      "forbidden_effects",
+      "unknown_count",
+      "completed_count",
+      "restart_checkpoints",
+      "identity_chain",
+      "teardown"
+    ],
+    "component_outcome_binding_field": "adapter boundary matches matrix",
+    "joint_run_fields": [
+      "joint_run_id",
+      "identity_chain",
+      "restart_checkpoints",
+      "effects",
+      "teardown"
+    ]
+  },
+  "required_independent_observations": [
+    "permitted writes",
+    "forbidden effects",
+    "Unknown versus completed",
+    "identity chain",
+    "restart reconciliation",
+    "teardown"
+  ],
+  "schema": "runspindle.system-composition-matrix.v1"
+}
