@@ -43,35 +43,25 @@ normal and optimized Python. Static quality, scaffold and library pin alignment
 passed. Physical overlap prevention, authenticated issuer and real viewer
 closure still require separate evidence.
 
+## Current-main Browser pin: 2026-12-08
+
+At Browser `7434d5a0422bb169ea5be17b45657679a82e4791`, the normal and optimized
+H06 runs passed with matching observations. Each detected the incomplete-closure
+mutation; three focused tests passed. The receipt is in
+[the current-pin report](h06-browser-handback-current-pins-20261208.json)
+for composition `4b6dc2e61e7c1dee87b68fee6c70f0c88fefb902`.
+Console viewer closure, Core ownership, physical overlap prevention, authenticated
+issuer and real desktop input remain unqualified; system acceptance remains
+blocked.
+
+The four hashes below match the earlier inputs at
+`776e9f1051a9982dc5d9a238d14c9e283e9b850d`. The December 8 replay
+used a different lockfile, scenario and runner. Only the test file
+retained the same digest.
+
 ```text
 c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0  composition.lock.json
 fe5374f4bd24b616e5b6464a78abbfe8ad34c17cce3e2f4527f9f38f227025ff  scenarios/browser-handback-v1.json
 69909bbba417a334d8638b47b0ab3771f1887c794785020d71d9463b1abb3247  tools/browser_handback_hero.py
 67300ecea7bc16ea8eea6d43ce849728626dfe0e798c5caf025df51ca5fc9223  tests/test_browser_handback_hero.py
 ```
-
-## Current pinned run
-
-The [2026-12-07 execution report](h06-browser-handback-run-20261207.json) binds
-the clean composition main commit `776e9f1051a9982dc5d9a238d14c9e283e9b850d`
-and the pinned Browser component. Normal and optimized Python each passed two
-independent runs and detected the incomplete-closure mutant. This is Browser
-component evidence only; Core ownership, Console viewer closure and joint H06
-acceptance remain open.
-
-## Pinned Console component check (2026-12-08)
-
-The pinned Console component suite also passed on Node 24.21.0:
-
-```sh
-npm test --prefix components/console
-```
-
-All 14 tests passed. The [receipt](h06-console-component-tests-20261208.json)
-binds the composition and Console pins, scenario and test-source digests. The
-projection tests exercise a synthetic `openPassive` callback: they verify
-deduplication, zero calls to the control boundary, closure of delayed or stale
-handles, and close-on-disposal. They do not start KasmVNC, PinchTab or a real
-desktop viewer. At the pinned Core revision there is no browser lease module;
-Core browser ownership, authenticated release and the joint path remain
-unimplemented or unqualified. H06 system acceptance stays blocked.

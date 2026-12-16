@@ -115,6 +115,25 @@ launch, session rebind, skipped validation, changed-byte and fabricated-receipt
 mutations must fail behavioral assertions. Seeded repeats compare normalized
 outcomes. Offline passes leave absent full-system adapters blocked.
 
+## H01-H12 composition evidence matrix
+
+`specs/composition-evidence-matrix-v1.json` maps each H01-H12 phase to its
+issue, required pinned real components, scripted or simulated boundaries,
+fixture schema and digest, source digests, dependency pins, prior evidence and
+current joint receipt. Component-only or historical receipts remain separate
+from current joint qualification.
+
+The aggregate is failed if any phase failed. It is passed only when every
+phase has a current receipt whose schema, phase, composition-lock digest,
+component pins, fixture hashes, source hashes, two repeated runs and independent
+observation digest all match the matrix. A separate two-run joint receipt must
+bind one task/session/artifact/trace identity chain, every required restart
+checkpoint, independent observations of permitted writes, forbidden effects,
+unknown versus completed states and teardown, plus a detected deliberately
+broken case. Missing, blocked, not-run or stale evidence leaves the aggregate
+blocked. The checked-in matrix currently records all twelve phases as blocked;
+the earlier H02/H07 receipts use a different composition and cannot satisfy it.
+
 The composition H02 observer reads the scripted peer's durable operation key and
 terminal observation directly. For the cancellation race, the peer observation
 must match the durable Host snapshot by binding, session, sequence, and

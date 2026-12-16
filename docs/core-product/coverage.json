@@ -18,7 +18,7 @@
     "coordination": 7
   },
   "component_pins": {
-    "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+    "core": "d2755b2c8c24a75bc7b2830526e63b7081c0b3e3",
     "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
     "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
     "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921",
