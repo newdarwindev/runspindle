@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   scaffold-structure:
-    runs-on: [self-hosted, linux, x64, runspindle-isolated, strix]
+    runs-on: ["${{ format('runspindle-strix-direct-{0}-{1}-scaffold-structure', github.run_id, github.run_attempt) }}"]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
