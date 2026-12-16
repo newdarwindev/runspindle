@@ -57,3 +57,13 @@ The report binds the composition revision, all component pins, scenario,
 harness and selected source hashes. The Browser result applies to the
 standalone component lane. H04 system acceptance remains blocked pending
 Core-only and joint integration lanes. Live acceptance remains not run.
+
+## Current-main Browser pin: 2026-12-08
+
+The H04 source manifest now includes the exact `telemetry.py` dependency and
+hashes for Browser `7434d5a0422bb169ea5be17b45657679a82e4791`. Normal and
+optimized runs passed with matching component outcomes, two repeats each, and
+the tombstone omission mutation detected. Four focused tests passed. See
+[the current-pin receipt](h04-browser-profile-current-pins-20261208.json).
+Core authorization, joint forgetting, real OpenBao deletion, website session
+revocation, and live acceptance remain blocked or not run.

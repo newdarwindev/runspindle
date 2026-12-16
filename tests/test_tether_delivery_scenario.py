@@ -46,3 +46,10 @@ class DeliveryQualification(unittest.TestCase):
         ):
             scenario.source_inventory(pathlib.Path("."), pathlib.Path("../core"))
         inventory.assert_not_called()
+
+    def test_build_fails_closed_without_the_required_data_volume(self) -> None:
+        with (
+            patch("pathlib.Path.is_dir", return_value=False),
+            self.assertRaisesRegex(Blocked, "Cargo volume is not mounted"),
+        ):
+            scenario.require_build_volume()

@@ -1,0 +1,44 @@
+{
+  "blocked_reason": "candidate Core build failed:\nwarning: function `schema_object_exists` is never used\n   --> src/durable.rs:127:15\n    |\n127 | pub(crate) fn schema_object_exists(connection: &Connection, name: &str) -> anyhow::Result<bool> {\n    |               ^^^^^^^^^^^^^^^^^^^^\n    |\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: `runspindle-core` (lib) generated 1 warning\n   Compiling runspindle-core v0.0.0 (/tmp/runspindle-h09-passive-psa63g7d/core)\nerror[E0432]: unresolved imports `runspindle_core::browser_control`, `runspindle_core::browser_control`\n --> src/bin/h09-passive-worker.rs:1:22\n  |\n1 | use runspindle_core::browser_control::{\n  |                      ^^^^^^^^^^^^^^^ could not find `browser_control` in `runspindle_core`\n2 |     self, PassiveAuthority, RetainedControlState, Transition, TransitionData,\n  |     ^^^^ no `browser_control` in the root\n\nerror[E0432]: unresolved import `runspindle_core::browser_effect_registry`\n --> src/bin/h09-passive-worker.rs:4:22\n  |\n4 | use runspindle_core::browser_effect_registry::BrowserRegistry;\n  |                      ^^^^^^^^^^^^^^^^^^^^^^^ could not find `browser_effect_registry` in `runspindle_core`\n\nerror[E0432]: unresolved import `runspindle_core::browser_effect_wire`\n --> src/bin/h09-passive-worker.rs:5:22\n  |\n5 | use runspindle_core::browser_effect_wire::{Action, Peer, Target, EVIDENCE_CLASS, VERSION};\n  |                      ^^^^^^^^^^^^^^^^^^^ could not find `browser_effect_wire` in `runspindle_core`\n\nFor more information about this error, try `rustc --explain E0432`.\nerror: could not compile `runspindle-core` (bin \"h09-passive-worker\") due to 3 previous errors\n",
+  "candidate_lane": "blocked",
+  "candidates": {
+    "browser": {
+      "commit": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+      "source_archive_sha256": "e5c7b382526f9655bfa153cab9fbeb2b9776719deed17b11e854db23c02e901c"
+    },
+    "core": {
+      "cargo_lock_sha256": "1b7cd1ba74866f0348cf0560b8253dcb7afd9b8ba88fa2a92370e9bc5596bd5b",
+      "commit": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+      "source_archive_sha256": "81f4194832634d6cca060b4305a40ad2332b44346cd8ef49111e0297e5308c9e"
+    }
+  },
+  "clock": 100,
+  "composition": "bb8516fab803e6aeb9e005a7263329d838310d48",
+  "composition_lock_sha256": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+  "composition_pins": {
+    "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+    "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+    "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+    "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+    "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
+    "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b",
+    "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
+  },
+  "fixture_sha256": "26cca98378aae4115bd1474bc549d10f43f54df6c52f137831819601072abfb3",
+  "harness_sha256": {
+    "h09_passive_browser_worker.py": "4b6d24c4b4673fb6eaf1ecebe2efbf4bf1d7d70a69ff6181225288f1384ec3a2",
+    "h09_passive_candidates.py": "a52cc888a74a804464d38ae956b5c89afa421f2ff9c0d01d49863d31ab28b53e",
+    "h09_passive_core_worker.rs": "a4b1a31ab5aa38a323843fc00e38ad7785fd54d35542b13b1d1fc33bbd49a41b"
+  },
+  "mutation": "not_run",
+  "observations": [],
+  "repeat_runs": 0,
+  "source_selection": "current_composition_pins",
+  "system_aggregate": "blocked",
+  "toolchain": {
+    "python": "3.14.8",
+    "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+    "sqlite": "3.53.4"
+  },
+  "version": "runspindle.h09-passive-candidates.v1"
+}
