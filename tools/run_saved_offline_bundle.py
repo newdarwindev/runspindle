@@ -8,6 +8,7 @@ Python runtime image. It does not need component checkouts or dependency caches.
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import uuid
@@ -15,6 +16,42 @@ from pathlib import Path
 from typing import Any, cast
 
 IMAGE = "python@sha256:0e58fc4a4575979bfce26735236422a48b38dae99d72b9d72a15e8e3fe0f7f93"
+BOOTSTRAP_FILES = {
+    "composition/tools/maintained_lane_worker.py",
+    "platform/tools/development_bundle.py",
+    "platform/tools/streaming_bundle.py",
+}
+
+
+def verify_bootstrap(bootstrap: Path, manifest: dict[str, Any]) -> None:
+    """Require the mounted import trees to contain only pinned regular files."""
+    actual: set[str] = set()
+    for tree in ("composition", "platform"):
+        root = bootstrap / tree
+        if root.is_symlink() or not root.is_dir():
+            raise ValueError("saved bootstrap tree must be a local directory")
+        for directory, dirs, files in os.walk(root, followlinks=False):
+            current = Path(directory)
+            if current.is_symlink():
+                raise ValueError("saved bootstrap tree contains a symlink")
+            for child in dirs:
+                if (current / child).is_symlink():
+                    raise ValueError("saved bootstrap tree contains a symlink")
+            for child in files:
+                path = current / child
+                if path.is_symlink() or not path.is_file():
+                    raise ValueError("saved bootstrap tree contains a non-regular file")
+                actual.add(path.relative_to(bootstrap).as_posix())
+    if actual != BOOTSTRAP_FILES:
+        raise ValueError("saved bootstrap file set differs from qualification manifest")
+
+    for name in sorted(BOOTSTRAP_FILES):
+        entry = manifest.get("files", {}).get(name)
+        if not isinstance(entry, dict) or not isinstance(entry.get("sha256"), str):
+            raise ValueError("saved bootstrap file missing from bundle manifest")
+        path = bootstrap / name
+        if hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
+            raise ValueError("saved bootstrap differs from bundle manifest")
 
 
 def run(artifacts: str | Path, *, input_sha256: str) -> dict[str, Any]:
@@ -30,24 +67,7 @@ def run(artifacts: str | Path, *, input_sha256: str) -> dict[str, Any]:
     metadata = json.loads(input_bytes)
     bootstrap = directory / "bootstrap"
     manifest = metadata["bundles"]["baseline"]["manifest"]
-    for name, relative in (
-        (
-            "composition/tools/maintained_lane_worker.py",
-            "composition/tools/maintained_lane_worker.py",
-        ),
-        (
-            "platform/tools/development_bundle.py",
-            "platform/tools/development_bundle.py",
-        ),
-        ("platform/tools/streaming_bundle.py", "platform/tools/streaming_bundle.py"),
-    ):
-        path = bootstrap / relative
-        if (
-            path.is_symlink()
-            or hashlib.sha256(path.read_bytes()).hexdigest()
-            != manifest["files"][name]["sha256"]
-        ):
-            raise ValueError("saved bootstrap differs from bundle manifest")
+    verify_bootstrap(bootstrap, manifest)
     if (
         hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
         != manifest["files"]["composition/tools/run_saved_offline_bundle.py"]["sha256"]
