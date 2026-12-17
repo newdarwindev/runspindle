@@ -8,7 +8,15 @@
     "specs/runtime-integration-scenarios-v1.json": "882cb19b197c1bf623182886ed1fad8d05898c201324825aed3f34746d92b1b8",
     "tests/test_runtime_integration_scenario.py": "2687bd35145a4dd7ce591559994322022125fdba3ec594144cfa21574b9bb865"
   },
-  "source_matches_final_code": "verified unchanged integration driver and scenario/test bytes; exact merged component pins exercised twice",
+  "source_matches_final_code": "The retained 2026-12-07 H02/H07 runs are bound to the historical execution source and component pins recorded here. The current integration driver and five component pins differ from that execution. The same-size oracle tests are separate local synthetic evidence. No new end-to-end run is claimed for the current candidate. The supplemental source digest refers to commit 8359be4aea29dc358d9c0c9f003a0f404fc934c1 before formatting.",
+  "supplemental_oracle_tests": {
+    "path": "tests/test_runtime_integration_scenario.py",
+    "source_sha256": "ebddd8b3b191aa6086d232bb6a72675817ac6ef6455891cd1fd0faecb3ccd13f",
+    "scope": "Same-size substitutions in the accepted Core artifact and destination readback are rejected by the independent ledger observer. This is a local synthetic oracle test, not a new Core/Temporal/Tether runtime qualification.",
+    "normal_python": {"tests": 15, "passed": 15},
+    "optimized_python": {"tests": 15, "passed": 15},
+    "runtime_scenario_rerun": false
+  },
   "lanes": {
     "H02": {
       "status": "passed",
