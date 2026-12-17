@@ -1,0 +1,29 @@
+{
+  "version": "runspindle.h01-tether-slack-run.v1",
+  "observed_at": "2026-12-07T20:14:12Z",
+  "composition_head": "776e9f1051a9982dc5d9a238d14c9e283e9b850d",
+  "composition_lock_sha256": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+  "fixture_sha256": "e1c64febc71a973628965b1230fd528e64edfe05097be1a0e84fa530a5ee74d3",
+  "harness_sha256": "ec42b9c6e610ea52d9588fa04cf483de293c0b4115c9ecb81090273c198e4c07",
+  "component_pins": {
+    "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+    "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+    "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+    "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+    "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
+    "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b",
+    "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
+  },
+  "runs": {"normal": {"status": "passed", "repeats": 2}, "optimized": {"status": "passed", "repeats": 2}, "unit_tests": {"status": "passed", "count": 2}},
+  "observations": {
+    "ingress": "signed original and edit admitted; replay, stale signature, cross-channel and missing predecessor rejected",
+    "progress": "gap, stale, unsupported, wrong binding, submitted and duplicate cases checked",
+    "delivery": "lost acknowledgment and process exit after provider commit recovered to exact destination confirmation without resend",
+    "mutation_detected": "blind_resend"
+  },
+  "evidence_class": "isolated_pinned_tether_with_synthetic_peers",
+  "core_only": "not_run",
+  "host_only": "not_run",
+  "live": "not_run",
+  "system_aggregate": "blocked"
+}

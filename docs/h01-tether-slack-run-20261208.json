@@ -1,0 +1,213 @@
+{
+  "both_detected_blind_resend": true,
+  "both_tether_lanes_passed": true,
+  "captured_at_utc": "2026-12-08T08:01:50.510679+00:00",
+  "commands": [
+    "python3 -B tools/tether_slack_hero.py",
+    "python3 -O -B tools/tether_slack_hero.py"
+  ],
+  "normal": {
+    "components": {
+      "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+      "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+      "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+      "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+      "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
+      "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b",
+      "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
+    },
+    "composition": "b0245da8b17c0f708e530c68f12217f213b8c6e8",
+    "composition_lock_sha256": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+    "core_only": "not_run",
+    "evidence_class": "isolated_pinned_tether_with_synthetic_peers",
+    "fixture_sha256": "e1c64febc71a973628965b1230fd528e64edfe05097be1a0e84fa530a5ee74d3",
+    "harness_sha256": "ec42b9c6e610ea52d9588fa04cf483de293c0b4115c9ecb81090273c198e4c07",
+    "hero": "H01",
+    "host_only": "not_run",
+    "live": "not_run",
+    "mutant_provider_sends": 4,
+    "mutations": [
+      "blind_resend"
+    ],
+    "observed": {
+      "crash_after": {
+        "artifact_sha256": "a2b2b635ab9d740188982b15775a65cecab23c7713689dea8d9da02a3081402b",
+        "calls": [
+          "send",
+          "readback",
+          "readback",
+          "readback"
+        ],
+        "delivery": [
+          "interrupted",
+          "unknown",
+          "unknown",
+          "destination_confirmed"
+        ],
+        "host": "h01-host",
+        "ingress": [
+          "admitted",
+          "duplicate",
+          "admitted",
+          "duplicate"
+        ],
+        "initial_reservation": "attempted",
+        "progress": null,
+        "revisions": [
+          1,
+          2
+        ],
+        "session": "h01-session",
+        "task": "tether-task:5a0226a0c9d66ae46d81295ab0dc891e199926eb6ea9480bc42c92c184510509",
+        "thread": "1900000000.000001"
+      },
+      "dispatch": {
+        "artifact_sha256": "a2b2b635ab9d740188982b15775a65cecab23c7713689dea8d9da02a3081402b",
+        "calls": [
+          "send",
+          "readback",
+          "readback",
+          "readback"
+        ],
+        "delivery": [
+          "unknown",
+          "unknown",
+          "unknown",
+          "destination_confirmed"
+        ],
+        "host": "h01-host",
+        "ingress": [
+          "admitted",
+          "duplicate",
+          "admitted",
+          "duplicate"
+        ],
+        "initial_reservation": "unknown",
+        "progress": [
+          "gap",
+          "stale",
+          "unsupported",
+          "wrong_binding",
+          "submitted",
+          "duplicate"
+        ],
+        "revisions": [
+          1,
+          2
+        ],
+        "session": "h01-session",
+        "task": "tether-task:5a0226a0c9d66ae46d81295ab0dc891e199926eb6ea9480bc42c92c184510509",
+        "thread": "1900000000.000001"
+      }
+    },
+    "repeat_runs": 2,
+    "status": "passed",
+    "system_aggregate": "blocked",
+    "toolchain": {
+      "python": "3.14.8",
+      "sqlite": "3.53.4"
+    }
+  },
+  "optimized": {
+    "components": {
+      "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+      "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+      "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+      "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+      "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
+      "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b",
+      "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
+    },
+    "composition": "b0245da8b17c0f708e530c68f12217f213b8c6e8",
+    "composition_lock_sha256": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+    "core_only": "not_run",
+    "evidence_class": "isolated_pinned_tether_with_synthetic_peers",
+    "fixture_sha256": "e1c64febc71a973628965b1230fd528e64edfe05097be1a0e84fa530a5ee74d3",
+    "harness_sha256": "ec42b9c6e610ea52d9588fa04cf483de293c0b4115c9ecb81090273c198e4c07",
+    "hero": "H01",
+    "host_only": "not_run",
+    "live": "not_run",
+    "mutant_provider_sends": 4,
+    "mutations": [
+      "blind_resend"
+    ],
+    "observed": {
+      "crash_after": {
+        "artifact_sha256": "a2b2b635ab9d740188982b15775a65cecab23c7713689dea8d9da02a3081402b",
+        "calls": [
+          "send",
+          "readback",
+          "readback",
+          "readback"
+        ],
+        "delivery": [
+          "interrupted",
+          "unknown",
+          "unknown",
+          "destination_confirmed"
+        ],
+        "host": "h01-host",
+        "ingress": [
+          "admitted",
+          "duplicate",
+          "admitted",
+          "duplicate"
+        ],
+        "initial_reservation": "attempted",
+        "progress": null,
+        "revisions": [
+          1,
+          2
+        ],
+        "session": "h01-session",
+        "task": "tether-task:5a0226a0c9d66ae46d81295ab0dc891e199926eb6ea9480bc42c92c184510509",
+        "thread": "1900000000.000001"
+      },
+      "dispatch": {
+        "artifact_sha256": "a2b2b635ab9d740188982b15775a65cecab23c7713689dea8d9da02a3081402b",
+        "calls": [
+          "send",
+          "readback",
+          "readback",
+          "readback"
+        ],
+        "delivery": [
+          "unknown",
+          "unknown",
+          "unknown",
+          "destination_confirmed"
+        ],
+        "host": "h01-host",
+        "ingress": [
+          "admitted",
+          "duplicate",
+          "admitted",
+          "duplicate"
+        ],
+        "initial_reservation": "unknown",
+        "progress": [
+          "gap",
+          "stale",
+          "unsupported",
+          "wrong_binding",
+          "submitted",
+          "duplicate"
+        ],
+        "revisions": [
+          1,
+          2
+        ],
+        "session": "h01-session",
+        "task": "tether-task:5a0226a0c9d66ae46d81295ab0dc891e199926eb6ea9480bc42c92c184510509",
+        "thread": "1900000000.000001"
+      }
+    },
+    "repeat_runs": 2,
+    "status": "passed",
+    "system_aggregate": "blocked",
+    "toolchain": {
+      "python": "3.14.8",
+      "sqlite": "3.53.4"
+    }
+  }
+}
