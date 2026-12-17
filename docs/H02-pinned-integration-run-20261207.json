@@ -1,0 +1,100 @@
+{
+  "aggregate": "blocked",
+  "boundary_matrix": {
+    "real": [
+      "core",
+      "host_library",
+      "Temporal"
+    ],
+    "scripted": [
+      "native_peer"
+    ]
+  },
+  "component_outcomes": [
+    {
+      "boundary": "after_peer_effect",
+      "cancel_during_terminal_observation": "accepted_intent_preserved",
+      "cancels": 1,
+      "launch_calls": 1,
+      "pre_dispatch_cancel": "durable_local_outcome",
+      "replay": "passed",
+      "session": "observed-peer-session",
+      "terminal": "completed"
+    },
+    {
+      "boundary": "before_peer_effect",
+      "launch_calls": 1,
+      "native_receipts": 0,
+      "unknown": true
+    }
+  ],
+  "evidence_class": "isolated_integration",
+  "independent_observations": [
+    {
+      "boundary": "after_peer_effect",
+      "cancel_calls": 1,
+      "cancel_completion_race": "preserved",
+      "identity_preserved": true,
+      "launch_calls": 1,
+      "native_receipts": 1,
+      "race_peer_receipt_and_host_barrier_match": true
+    },
+    {
+      "boundary": "before_peer_effect",
+      "launch_calls": 1,
+      "native_receipts": 0,
+      "state": "unknown"
+    }
+  ],
+  "lane": "H02",
+  "lane_status": "passed",
+  "live_acceptance": "not_run",
+  "normalized_outcome_sha256": "da274312ecd99257bd9c68a2fd0ca14acd0c99c1f825b5e148d76a29f2ee39b2",
+  "observed_at": "2026-12-07T21:22:15.182602+00:00",
+  "repeat_runs": 2,
+  "schema_version": "runspindle.integration-scenario-report.v1",
+  "seed": 17,
+  "sources": {
+    "components": {
+      "browser": {
+        "commit": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+        "path": "components/browser"
+      },
+      "console": {
+        "commit": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+        "path": "components/console"
+      },
+      "core": {
+        "commit": "d2755b2c8c24a75bc7b2830526e63b7081c0b3e3",
+        "path": "components/core"
+      },
+      "host": {
+        "commit": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+        "path": "components/host"
+      },
+      "platform": {
+        "commit": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
+        "path": "components/platform"
+      },
+      "refinery": {
+        "commit": "d86a720b0a41bbc8e2dfefb773348aaaa563961b",
+        "path": "components/refinery"
+      },
+      "tether": {
+        "commit": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921",
+        "path": "components/tether"
+      }
+    },
+    "composition_head": "776e9f1051a9982dc5d9a238d14c9e283e9b850d",
+    "contract": "runspindle.integration.v1"
+  },
+  "system_gates": {
+    "Tether_source_and_transport": "blocked",
+    "browser_fencing": "not_run",
+    "console_projection": "not_run",
+    "full_workflow_acceptance": "blocked",
+    "live_acceptance": "not_run",
+    "native_wire": "blocked",
+    "provider_live": "not_run"
+  }
+}
