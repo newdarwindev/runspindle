@@ -1,0 +1,242 @@
+{
+  "captured_at_utc": "2026-12-08T08:18:23.591020+00:00",
+  "commands": [
+    "python3 -B tools/browser_profile_hero.py",
+    "python3 -O -B tools/browser_profile_hero.py"
+  ],
+  "normal": {
+    "component_pins": {
+      "browser": "7434d5a0422bb169ea5be17b45657679a82e4791",
+      "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+      "core": "8fd353625fb7724ae0aadd4b6ff16a36b4b3c898",
+      "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+      "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
+      "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b",
+      "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
+    },
+    "component_result": "passed",
+    "composition_lock_sha256": "3dfb2b5fce3cb0665a9e46035b605737d9df9b4ce322720dd36f0130346609c7",
+    "composition_sha": "a24df491a9f9d68d1551ba6b5c1995c6be1ab99d",
+    "core_component": "blocked",
+    "cross_component": "blocked",
+    "evidence_class": "isolated_browser_component",
+    "harness_sha256": "fee6f924419b1170fe6d54e89c5f4acd653b313427fefc8ca5d2c1e966c43124",
+    "hero": "H04",
+    "live": "not_run",
+    "mutation": "skipped_tombstone_detected_by_sqlite_readback",
+    "normalized": {
+      "credential": {
+        "after_simulated_provider_delete": "denied",
+        "profile_grant": "denied_before_provider",
+        "provider_calls": [
+          "data",
+          "metadata",
+          "metadata",
+          "data"
+        ],
+        "separate_grant": "injected_under_separate_grant",
+        "website_session_revocation": "not_run"
+      },
+      "damaged_checkpoint": "denied_before_consume",
+      "durable_outcomes": [
+        [
+          "h04-restore",
+          "unknown"
+        ],
+        [
+          "h04-damaged",
+          "unknown"
+        ],
+        [
+          "h04-outage",
+          "unknown"
+        ],
+        [
+          "h04-fresh",
+          "delivered"
+        ]
+      ],
+      "expired_grant": "denied_before_adapters",
+      "forgotten_profile": "tombstone_no_checkpoint_or_discoverable_canary",
+      "fresh_grant": "one_checkpoint_consume",
+      "interrupt": "private_write_then_exit_73",
+      "profile_effect_ledger": [
+        "consume",
+        "fetch",
+        "issue",
+        "capture",
+        "consume",
+        "prepare",
+        "fetch",
+        "issue",
+        "consume",
+        "owner-private-write",
+        "rival-admit",
+        "prepare",
+        "prepare",
+        "fetch",
+        "issue",
+        "prepare",
+        "fetch",
+        "prepare",
+        "fetch",
+        "issue",
+        "consume"
+      ],
+      "provider_outage": "no_lease_or_plaintext_consume",
+      "recovery": "unknown_then_previous_generation_and_no_repeat_custody",
+      "rival": "attempted_admission_during_owner_pause_then_denied",
+      "same_epoch_different_owner": "denied_before_profile_io"
+    },
+    "repeats": 2,
+    "runtime": {
+      "optimized": false,
+      "packages": {
+        "cffi": "2.1.1",
+        "cryptography": "49.0.0",
+        "pycparser": "3.0"
+      },
+      "platform": "Linux-x86_64",
+      "python": "3.14.8",
+      "sqlite": "3.53.4"
+    },
+    "scenario_sha256": "83cc5cd9791f9a49f1e856b58e405e36a2e75c9509dadf54774577b73fa28ec8",
+    "source_sha256": {
+      "browser_runtime/__init__.py": "7a6bb51d38d0a5c9234a49e7a92419b3b1cb91173c7b1da8c848da5bd568e7ee",
+      "browser_runtime/credentials.py": "c04b8e0b73251613530cdf6a09a4a9b16310ff195b3650748a0eddd2feaa8c5b",
+      "browser_runtime/effect_schema.py": "648eed96731263b2c8f419847c70d34a9870a40ab09a4e84312d7a00079ed5fb",
+      "browser_runtime/effects.py": "7aedc0209fb6ba9473678d9ed14a66ffff924d7a2231574f70dd21f257de6893",
+      "browser_runtime/openbao.py": "b6b3c37ba8848d2416f9f19a1a2bb2a8cdbfad98016a42c32b9a917c65153a7c",
+      "browser_runtime/profile_custody_schema.py": "0b7323ee12545eec6a362a73ee4c6e4e06b38998d65adb7e0c413af6702a3680",
+      "browser_runtime/profile_directory.py": "775582f984a8cd306db1705b17bd4e1a0ce229345adc97a2f40766c12371c16b",
+      "browser_runtime/profile_keys.py": "20bbeb2b005a80e33e3b135ec3eb06049b84387ab2584c9d3656b1f64829a66d",
+      "browser_runtime/profile_schema.py": "078c45da6db546215166dbb6151f7c161977468bb4da73cd5876a86f2cffac7f",
+      "browser_runtime/profile_store.py": "36cb2b794faa7162adc8900e28c74e666aeda14649ce1d11a7b5465549189098",
+      "browser_runtime/telemetry.py": "98f27e1b4d6d83f6d89eb5680e60d74195276e7711355df230332f7ebea5ca85",
+      "browser_testing/__init__.py": "16e814c3f30594708aa79d3a04710c119b696ba240b91fffee6768eea1a7c9ea",
+      "browser_testing/profile_integration_fixtures.py": "033538e555af311c09c5d019832391d2c768cc7620eb511f27b81c1db4033853",
+      "browser_testing/profile_keys_fixtures.py": "ae881d2489abd03a2e47bd1e44aa72aa52cdf9d93921da829991569b5d907561",
+      "browser_testing/profile_store_fixtures.py": "8d793ab687003f28fdf7a5b3e3c76002b558a621aca8d12a57603bf31ad7f745",
+      "requirements-profile.txt": "96f356c53e8b8c4fb2f8dca5d1a31036148e3004996467a55b238291812ae252"
+    },
+    "system_acceptance": "blocked"
+  },
+  "normalized_outcomes_equal": true,
+  "optimized": {
+    "component_pins": {
+      "browser": "7434d5a0422bb169ea5be17b45657679a82e4791",
+      "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+      "core": "8fd353625fb7724ae0aadd4b6ff16a36b4b3c898",
+      "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+      "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
+      "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b",
+      "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
+    },
+    "component_result": "passed",
+    "composition_lock_sha256": "3dfb2b5fce3cb0665a9e46035b605737d9df9b4ce322720dd36f0130346609c7",
+    "composition_sha": "a24df491a9f9d68d1551ba6b5c1995c6be1ab99d",
+    "core_component": "blocked",
+    "cross_component": "blocked",
+    "evidence_class": "isolated_browser_component",
+    "harness_sha256": "fee6f924419b1170fe6d54e89c5f4acd653b313427fefc8ca5d2c1e966c43124",
+    "hero": "H04",
+    "live": "not_run",
+    "mutation": "skipped_tombstone_detected_by_sqlite_readback",
+    "normalized": {
+      "credential": {
+        "after_simulated_provider_delete": "denied",
+        "profile_grant": "denied_before_provider",
+        "provider_calls": [
+          "data",
+          "metadata",
+          "metadata",
+          "data"
+        ],
+        "separate_grant": "injected_under_separate_grant",
+        "website_session_revocation": "not_run"
+      },
+      "damaged_checkpoint": "denied_before_consume",
+      "durable_outcomes": [
+        [
+          "h04-restore",
+          "unknown"
+        ],
+        [
+          "h04-damaged",
+          "unknown"
+        ],
+        [
+          "h04-outage",
+          "unknown"
+        ],
+        [
+          "h04-fresh",
+          "delivered"
+        ]
+      ],
+      "expired_grant": "denied_before_adapters",
+      "forgotten_profile": "tombstone_no_checkpoint_or_discoverable_canary",
+      "fresh_grant": "one_checkpoint_consume",
+      "interrupt": "private_write_then_exit_73",
+      "profile_effect_ledger": [
+        "consume",
+        "fetch",
+        "issue",
+        "capture",
+        "consume",
+        "prepare",
+        "fetch",
+        "issue",
+        "consume",
+        "owner-private-write",
+        "rival-admit",
+        "prepare",
+        "prepare",
+        "fetch",
+        "issue",
+        "prepare",
+        "fetch",
+        "prepare",
+        "fetch",
+        "issue",
+        "consume"
+      ],
+      "provider_outage": "no_lease_or_plaintext_consume",
+      "recovery": "unknown_then_previous_generation_and_no_repeat_custody",
+      "rival": "attempted_admission_during_owner_pause_then_denied",
+      "same_epoch_different_owner": "denied_before_profile_io"
+    },
+    "repeats": 2,
+    "runtime": {
+      "optimized": true,
+      "packages": {
+        "cffi": "2.1.1",
+        "cryptography": "49.0.0",
+        "pycparser": "3.0"
+      },
+      "platform": "Linux-x86_64",
+      "python": "3.14.8",
+      "sqlite": "3.53.4"
+    },
+    "scenario_sha256": "83cc5cd9791f9a49f1e856b58e405e36a2e75c9509dadf54774577b73fa28ec8",
+    "source_sha256": {
+      "browser_runtime/__init__.py": "7a6bb51d38d0a5c9234a49e7a92419b3b1cb91173c7b1da8c848da5bd568e7ee",
+      "browser_runtime/credentials.py": "c04b8e0b73251613530cdf6a09a4a9b16310ff195b3650748a0eddd2feaa8c5b",
+      "browser_runtime/effect_schema.py": "648eed96731263b2c8f419847c70d34a9870a40ab09a4e84312d7a00079ed5fb",
+      "browser_runtime/effects.py": "7aedc0209fb6ba9473678d9ed14a66ffff924d7a2231574f70dd21f257de6893",
+      "browser_runtime/openbao.py": "b6b3c37ba8848d2416f9f19a1a2bb2a8cdbfad98016a42c32b9a917c65153a7c",
+      "browser_runtime/profile_custody_schema.py": "0b7323ee12545eec6a362a73ee4c6e4e06b38998d65adb7e0c413af6702a3680",
+      "browser_runtime/profile_directory.py": "775582f984a8cd306db1705b17bd4e1a0ce229345adc97a2f40766c12371c16b",
+      "browser_runtime/profile_keys.py": "20bbeb2b005a80e33e3b135ec3eb06049b84387ab2584c9d3656b1f64829a66d",
+      "browser_runtime/profile_schema.py": "078c45da6db546215166dbb6151f7c161977468bb4da73cd5876a86f2cffac7f",
+      "browser_runtime/profile_store.py": "36cb2b794faa7162adc8900e28c74e666aeda14649ce1d11a7b5465549189098",
+      "browser_runtime/telemetry.py": "98f27e1b4d6d83f6d89eb5680e60d74195276e7711355df230332f7ebea5ca85",
+      "browser_testing/__init__.py": "16e814c3f30594708aa79d3a04710c119b696ba240b91fffee6768eea1a7c9ea",
+      "browser_testing/profile_integration_fixtures.py": "033538e555af311c09c5d019832391d2c768cc7620eb511f27b81c1db4033853",
+      "browser_testing/profile_keys_fixtures.py": "ae881d2489abd03a2e47bd1e44aa72aa52cdf9d93921da829991569b5d907561",
+      "browser_testing/profile_store_fixtures.py": "8d793ab687003f28fdf7a5b3e3c76002b558a621aca8d12a57603bf31ad7f745",
+      "requirements-profile.txt": "96f356c53e8b8c4fb2f8dca5d1a31036148e3004996467a55b238291812ae252"
+    },
+    "system_acceptance": "blocked"
+  }
+}

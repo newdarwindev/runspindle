@@ -1,0 +1,190 @@
+{
+  "captured_at_utc": "2026-12-08T08:13:45.300450+00:00",
+  "commands": [
+    "python3 -B tools/browser_effect_hero.py",
+    "python3 -O -B tools/browser_effect_hero.py"
+  ],
+  "normal": {
+    "authority": "synthetic_guard",
+    "browser_journal": "pinned_real_sqlite",
+    "browser_lane": "passed",
+    "cases": [
+      {
+        "calls": [
+          "submit",
+          "readback_timeout",
+          "readback_wrong_digest",
+          "readback_wrong_revision",
+          "readback_revoked",
+          "readback_crash",
+          "readback"
+        ],
+        "effects": 1,
+        "fault": "lost",
+        "outcome": "confirmed",
+        "readback_faults": [
+          {
+            "exit_code": 0,
+            "mode": "readback_timeout",
+            "result": "unknown"
+          },
+          {
+            "exit_code": 0,
+            "mode": "readback_wrong_digest",
+            "result": "unknown"
+          },
+          {
+            "exit_code": 0,
+            "mode": "readback_wrong_revision",
+            "result": "unknown"
+          },
+          {
+            "exit_code": 0,
+            "mode": "readback_revoked",
+            "result": "denied"
+          },
+          {
+            "exit_code": 19,
+            "mode": "readback_crash",
+            "result": "interrupted"
+          }
+        ]
+      },
+      {
+        "calls": [
+          "submit",
+          "readback",
+          "readback"
+        ],
+        "effects": 0,
+        "fault": "crash_before",
+        "outcome": "unknown",
+        "readback_faults": []
+      },
+      {
+        "calls": [
+          "submit",
+          "readback"
+        ],
+        "effects": 1,
+        "fault": "crash_after",
+        "outcome": "confirmed",
+        "readback_faults": []
+      }
+    ],
+    "component_pins": {
+      "browser": "7434d5a0422bb169ea5be17b45657679a82e4791",
+      "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+      "core": "8fd353625fb7724ae0aadd4b6ff16a36b4b3c898",
+      "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+      "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
+      "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b",
+      "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
+    },
+    "composition_head": "9aa8e1235de95b037306ef913a36a3b8eccc21e7",
+    "core_native_live_and_full_system": "blocked",
+    "external_site": "synthetic_sqlite",
+    "manifest_sha256": "3312db29cc485cf749e657c9c1292c89477795f20c9b3db68e3589b54ee46ff3",
+    "mutations_detected": [
+      "duplicate_submit",
+      "stale_observation",
+      "readback_digest"
+    ],
+    "python": "3.14.8",
+    "repeat_runs": 2,
+    "scenario": "H05",
+    "sqlite": "3.53.4"
+  },
+  "normal_and_optimized_equal": true,
+  "optimized": {
+    "authority": "synthetic_guard",
+    "browser_journal": "pinned_real_sqlite",
+    "browser_lane": "passed",
+    "cases": [
+      {
+        "calls": [
+          "submit",
+          "readback_timeout",
+          "readback_wrong_digest",
+          "readback_wrong_revision",
+          "readback_revoked",
+          "readback_crash",
+          "readback"
+        ],
+        "effects": 1,
+        "fault": "lost",
+        "outcome": "confirmed",
+        "readback_faults": [
+          {
+            "exit_code": 0,
+            "mode": "readback_timeout",
+            "result": "unknown"
+          },
+          {
+            "exit_code": 0,
+            "mode": "readback_wrong_digest",
+            "result": "unknown"
+          },
+          {
+            "exit_code": 0,
+            "mode": "readback_wrong_revision",
+            "result": "unknown"
+          },
+          {
+            "exit_code": 0,
+            "mode": "readback_revoked",
+            "result": "denied"
+          },
+          {
+            "exit_code": 19,
+            "mode": "readback_crash",
+            "result": "interrupted"
+          }
+        ]
+      },
+      {
+        "calls": [
+          "submit",
+          "readback",
+          "readback"
+        ],
+        "effects": 0,
+        "fault": "crash_before",
+        "outcome": "unknown",
+        "readback_faults": []
+      },
+      {
+        "calls": [
+          "submit",
+          "readback"
+        ],
+        "effects": 1,
+        "fault": "crash_after",
+        "outcome": "confirmed",
+        "readback_faults": []
+      }
+    ],
+    "component_pins": {
+      "browser": "7434d5a0422bb169ea5be17b45657679a82e4791",
+      "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+      "core": "8fd353625fb7724ae0aadd4b6ff16a36b4b3c898",
+      "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+      "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
+      "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b",
+      "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
+    },
+    "composition_head": "9aa8e1235de95b037306ef913a36a3b8eccc21e7",
+    "core_native_live_and_full_system": "blocked",
+    "external_site": "synthetic_sqlite",
+    "manifest_sha256": "3312db29cc485cf749e657c9c1292c89477795f20c9b3db68e3589b54ee46ff3",
+    "mutations_detected": [
+      "duplicate_submit",
+      "stale_observation",
+      "readback_digest"
+    ],
+    "python": "3.14.8",
+    "repeat_runs": 2,
+    "scenario": "H05",
+    "sqlite": "3.53.4"
+  }
+}
