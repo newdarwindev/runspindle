@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "classification": "current_output_screen_reader_status",
+  "recorded_at": "2026-12-15T18:21:21+00:00",
+  "composition_head": "8787ce6961694e6c02ad6a5bfb92f8047e382733",
+  "manual_screen_reader_status": "not_run_for_current_output_hashes",
+  "reason": "All three HTML copies were rebuilt. The paper now links to its own sections and references. Earlier speech and navigation observations remain bound to their original hashes.",
+  "previous_review": {
+    "path": "docs/marketing/accessibility/screen-reader-review-20261208.json",
+    "sha256": "5fcbc2bb2193b58a19bf2f1ce0de75b1a72631bd2410df02f51dc63b9f42560e",
+    "classification": "partial_manual_screen_reader_review",
+    "artifact_sha256": {
+      "SRC-002": "f38eaf6326b8178945ed7fe676cdaa1dfdbc883e1bb77729d4a8a45e11ab90d7",
+      "SRC-003": "48cd6eb102daf98301928754a45917aa345d47b360c180f56cc5d93ea39327a5",
+      "SRC-004": "1fac9280474e3370459b43360cd27bd1a11086490f3708bcef680b196631c687"
+    },
+    "applies_to_current_outputs": false
+  },
+  "current_outputs": {
+    "SRC-002": {
+      "path": "docs/marketing/accessibility/paper/index.html",
+      "sha256": "7c0c4e17f8c0649d27e0e5abafbbc967c30ff3236c6a949c8fac5e8b26145802"
+    },
+    "SRC-003": {
+      "path": "docs/marketing/accessibility/argument/index.html",
+      "sha256": "3dbdce5c9f7b7e10c739d05587a0d796ac769bc1dbe33f4828fddfe28d01afa0"
+    },
+    "SRC-004": {
+      "path": "docs/marketing/accessibility/fleet/index.html",
+      "sha256": "dafc67e77287e556cd948a3357f1ee377f636b1139f29dd6a71b64436305a091"
+    }
+  },
+  "other_validation": {
+    "empty_table_rows": "none in all generated tables",
+    "empty_table_cells": "none in all generated tables",
+    "visual_render": "Automated, offline Chromium 156.0.8078.47 at widths 320, 360, 390, 768, 1024 and 1280 CSS pixels. No page-wide horizontal overflow. Visual approval remains open.",
+    "paper_links": "All 42 in-page links reached their unique targets in the browser."
+  },
+  "remaining_review": [
+    "cell-by-cell content review",
+    "speech and navigation review on the current exact HTML hashes",
+    "independent assistive-technology review",
+    "original PDFs",
+    "owner baseline and publication decisions"
+  ]
+}
