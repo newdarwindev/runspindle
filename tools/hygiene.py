@@ -175,6 +175,30 @@ DIAGNOSTIC_CODES = {
     "compilation": frozenset({"failed"}),
     "mutation": frozenset({"not_detected", "anchor_drift"}),
     "dependency_preparation": frozenset({"unavailable"}),
+    **{
+        stage: frozenset(
+            {
+                "worker_timeout",
+                "worker_start_failed",
+                "worker_exit_1",
+                "worker_exit_2",
+                "worker_signalled",
+                "worker_unexpected_success",
+                "worker_exit_other",
+            }
+        )
+        for stage in (
+            "h10_retained_worker",
+            "h10_followup_prepare",
+            "h10_followup_materialize",
+            "h10_followup_replay",
+            "h10_followup_other_worker",
+        )
+    },
+    "h10_source_setup": frozenset({"boundary_failed"}),
+    "h10_retained_observation": frozenset({"boundary_failed"}),
+    "h10_followup_setup": frozenset({"boundary_failed"}),
+    "h10_followup_observation": frozenset({"boundary_failed"}),
 }
 REPORTED_PROVENANCE = "child_output_unverified"
 
