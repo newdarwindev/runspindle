@@ -18,7 +18,20 @@ from typing import Any, TypedDict
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools.feedback_hero import ROOT, git, require, rows, sha, verify_sources
+from tools.feedback_hero import (
+    ROOT,
+    FeedbackCode,
+    FeedbackStage,
+    feedback_diagnostic_scope,
+    feedback_stage,
+    git,
+    note_feedback_failure,
+    report_feedback_failure,
+    require,
+    rows,
+    sha,
+    verify_sources,
+)
 
 SECRET = b"synthetic-composition-reactor-not-a-credential"
 NOW = 1900000000
@@ -592,6 +605,7 @@ def read_batches(
     return tuple(contents)
 
 
+@feedback_stage(FeedbackStage.WORKER)
 def worker(root: Path, tether: Path, refinery: Path, phase: str) -> None:
     verify_sources(tether, refinery)
     root = root.resolve()
@@ -699,6 +713,7 @@ def write_read_receipt(
     (root / (phase + ".json")).write_bytes(canonical(receipt))
 
 
+@feedback_stage(FeedbackStage.BATCH_READBACK)
 def observe(root: Path, refinery: Path) -> dict[str, Any]:
     """Recompute the six-family materialized cohort from independent SQLite rows."""
     dataset_rows = rows(
@@ -884,6 +899,7 @@ def reaction_rows(root: Path) -> dict[str, list[Any]]:
     }
 
 
+@feedback_stage(FeedbackStage.SOURCE)
 def verify_tether_source(tether: Path) -> dict[str, Any]:
     manifest = json.loads(
         (ROOT / "scenarios/feedback-collection-current-v1.json").read_bytes()
@@ -945,6 +961,7 @@ def verify_tether_source(tether: Path) -> dict[str, Any]:
     return item
 
 
+@feedback_stage(FeedbackStage.TETHER_ONLY)
 def run_tether_only(tether: Path) -> dict[str, Any]:
     """Exercise signed Tether collection without importing Refinery modules."""
     tether = tether.absolute()
@@ -1074,6 +1091,7 @@ def run_tether_only(tether: Path) -> dict[str, Any]:
     )
 
 
+@feedback_stage(FeedbackStage.FAMILY_SPLIT)
 def verify_family_split(refinery: Path) -> dict[str, Any]:
     """Qualify deterministic family grouping in the pinned Refinery lineage API."""
     old_dont_write = sys.dont_write_bytecode
@@ -1201,6 +1219,7 @@ def verify_family_split(refinery: Path) -> dict[str, Any]:
         sys.dont_write_bytecode = old_dont_write
 
 
+@feedback_stage(FeedbackStage.BATCH_FOLLOWUP)
 def run_joint(tether: Path, refinery: Path) -> dict[str, Any]:
     tether, refinery = tether.absolute(), refinery.absolute()
     sources = verify_sources(tether, refinery)["sources"]
@@ -1228,18 +1247,20 @@ def run_joint(tether: Path, refinery: Path) -> dict[str, Any]:
                 "--refinery",
                 str(refinery),
             ]
-            completed = subprocess.run(
-                command,
-                capture_output=True,
-                timeout=20,
-            )
-            expected = 70 if phase == "crash" else 0
-            if completed.returncode != expected:
-                raise ValueError(
-                    f"{phase} worker failed: "
-                    f"{completed.stderr[-2000:].decode(errors='replace')} "
-                    f"{completed.stdout[-1000:].decode(errors='replace')}"
+            stage = {
+                "prepare": FeedbackStage.BATCH_PREPARE,
+                "materialize": FeedbackStage.BATCH_MATERIALIZE,
+            }.get(phase, FeedbackStage.BATCH_FOLLOWUP)
+            with feedback_stage(stage):
+                completed = subprocess.run(
+                    command,
+                    capture_output=True,
+                    timeout=20,
                 )
+                expected = 70 if phase == "crash" else 0
+                if completed.returncode != expected:
+                    note_feedback_failure(stage, FeedbackCode.WORKER_EXIT)
+                    raise ValueError("feedback worker failed")
 
         for repeat in range(2):
             case = root / str(repeat)
@@ -1347,6 +1368,7 @@ def run(tether: Path, refinery: Path) -> dict[str, Any]:
     return result
 
 
+@feedback_diagnostic_scope()
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tether", type=Path, default=ROOT / "components/tether")
@@ -1371,7 +1393,8 @@ def main() -> int:
             )
             print(json.dumps(result, sort_keys=True))
         return 0
-    except Exception:
+    except Exception as error:
+        report_feedback_failure(error)
         print(
             json.dumps(
                 {

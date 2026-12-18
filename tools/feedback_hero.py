@@ -11,7 +11,10 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
-from contextlib import ExitStack, closing
+from collections.abc import Iterator
+from contextlib import ExitStack, closing, contextmanager
+from contextvars import ContextVar
+from enum import StrEnum
 from pathlib import Path
 from typing import Any, cast
 from unittest.mock import patch
@@ -19,6 +22,83 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 MANIFEST = ROOT / "scenarios/feedback-collection-current-v1.json"
+
+
+class FeedbackStage(StrEnum):
+    ENTRY = "h10_entry"
+    SOURCE = "h10_source"
+    LEGACY_PREPARE = "h10_legacy_prepare"
+    LEGACY_COLLECT = "h10_legacy_collect"
+    LEGACY_READBACK = "h10_legacy_readback"
+    LEGACY_FOLLOWUP = "h10_legacy_followup"
+    TETHER_ONLY = "h10_tether_only"
+    FAMILY_SPLIT = "h10_family_split"
+    BATCH_PREPARE = "h10_batch_prepare"
+    BATCH_MATERIALIZE = "h10_batch_materialize"
+    BATCH_READBACK = "h10_batch_readback"
+    BATCH_FOLLOWUP = "h10_batch_followup"
+    WORKER = "h10_worker"
+
+
+class FeedbackCode(StrEnum):
+    FAILED = "failed"
+    VALIDATION = "validation"
+    WORKER_EXIT = "worker_exit"
+    TIMEOUT = "timeout"
+    IO = "io"
+
+
+_failure: ContextVar[tuple[FeedbackStage, FeedbackCode] | None] = ContextVar(
+    "h10_failure", default=None
+)
+
+
+def _code(error: Exception) -> FeedbackCode:
+    if isinstance(error, (TimeoutError, subprocess.TimeoutExpired)):
+        return FeedbackCode.TIMEOUT
+    if isinstance(error, OSError):
+        return FeedbackCode.IO
+    if isinstance(error, (AssertionError, ValueError)):
+        return FeedbackCode.VALIDATION
+    return FeedbackCode.FAILED
+
+
+def note_feedback_failure(stage: FeedbackStage, code: FeedbackCode) -> None:
+    if _failure.get() is None:
+        _failure.set((stage, code))
+
+
+@contextmanager
+def feedback_diagnostic_scope() -> Iterator[None]:
+    token = _failure.set(None)
+    try:
+        yield
+    finally:
+        _failure.reset(token)
+
+
+@contextmanager
+def feedback_stage(stage: FeedbackStage) -> Iterator[None]:
+    try:
+        yield
+    except Exception as error:
+        note_feedback_failure(stage, _code(error))
+        raise
+
+
+def report_feedback_failure(error: Exception) -> None:
+    stage, code = _failure.get() or (FeedbackStage.ENTRY, _code(error))
+    print(
+        json.dumps(
+            {
+                "type": "verification_diagnostic",
+                "version": 1,
+                "stage": stage,
+                "code": code,
+            }
+        ),
+        file=sys.stderr,
+    )
 
 
 def require(value: object) -> None:
@@ -36,6 +116,7 @@ def git(root: Path, *args: str) -> str:
     ).strip()
 
 
+@feedback_stage(FeedbackStage.SOURCE)
 def verify_sources(tether: Path, refinery: Path) -> dict[str, Any]:
     manifest = json.loads(MANIFEST.read_bytes())
     require(manifest["version"] == "runspindle.feedback-hero.v1")
@@ -302,6 +383,7 @@ def fixture(
     return locals()
 
 
+@feedback_stage(FeedbackStage.WORKER)
 def worker(root: Path, tether: Path, refinery: Path, mode: str) -> None:
     verify_sources(tether, refinery)
     with ExitStack() as stack:
@@ -537,6 +619,7 @@ def verify_retained_identity(
     return values
 
 
+@feedback_stage(FeedbackStage.LEGACY_READBACK)
 def observe(root: Path) -> dict[str, Any]:
     for table in ("budgets", "experiments", "attempts", "environments", "activations"):
         require(
@@ -570,6 +653,7 @@ def observe(root: Path) -> dict[str, Any]:
     }
 
 
+@feedback_stage(FeedbackStage.LEGACY_FOLLOWUP)
 def run(tether: Path, refinery: Path) -> dict[str, Any]:
     tether, refinery = tether.absolute(), refinery.absolute()
     manifest = verify_sources(tether, refinery)
@@ -597,17 +681,22 @@ def run(tether: Path, refinery: Path) -> dict[str, Any]:
                 "--refinery",
                 str(refinery),
             ]
-            completed = subprocess.run(
-                command, env=environment, capture_output=True, timeout=40
-            )
-            require(
-                completed.returncode
-                == (
+            stage = {
+                "prepare": FeedbackStage.LEGACY_PREPARE,
+                "collect": FeedbackStage.LEGACY_COLLECT,
+            }.get(mode, FeedbackStage.LEGACY_FOLLOWUP)
+            with feedback_stage(stage):
+                completed = subprocess.run(
+                    command, env=environment, capture_output=True, timeout=40
+                )
+                expected = (
                     expected_exit
                     if expected_exit is not None
                     else (70 if mode == "crash" else 0)
                 )
-            )
+                if completed.returncode != expected:
+                    note_feedback_failure(stage, FeedbackCode.WORKER_EXIT)
+                require(completed.returncode == expected)
 
         for repeat in range(2):
             case = root / f"positive-{repeat}"
@@ -698,6 +787,7 @@ def run(tether: Path, refinery: Path) -> dict[str, Any]:
     }
 
 
+@feedback_diagnostic_scope()
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tether", type=Path, default=ROOT / "components/tether")
@@ -723,7 +813,8 @@ def main() -> int:
         else:
             print(json.dumps(run(args.tether, args.refinery), sort_keys=True))
         return 0
-    except Exception:
+    except Exception as error:
+        report_feedback_failure(error)
         print(
             json.dumps(
                 {
