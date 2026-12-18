@@ -14,9 +14,15 @@ committed Browser files from the clean pinned checkout.
 | Ticket and trusted runtime observations | Synthetic one-shot ticket, guard, and fixed clock |
 | OpenBao transport | Pinned Browser test peer with synthetic token and KV response |
 | Website field injection | Synthetic guarded sink with an independent effect ledger |
-| Core-only and Host-only lanes | Not run |
+| Core-only and Host-only signed-scope conformance | Passed locally; a separate synthetic fixture confirms a signed Browser target digest can be checked by Core and carried through the pinned Host lifecycle adapter. It uses generic Core `Dispatch` authority and does not authorize credential use. |
 | Joint integration, real browser, and actual OpenBao service | Blocked for this lane |
 | Live or production execution | Not run |
+
+The supplemental [Core/Host signed-scope fixture](../conformance/core-host-credential/README.md)
+tests the pinned Core and Host APIs against the exact Browser target data shape.
+It is source-bound in
+[`evidence.json`](../conformance/core-host-credential/evidence.json). It does
+not call the Browser resolver or establish credential-specific authority.
 
 A fixed clock and the pin's fixture load a single scoped account at synthetic
 intent revision 2. The authorized attempt observes exactly one data request,
