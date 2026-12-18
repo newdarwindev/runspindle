@@ -205,9 +205,22 @@ def worker(
                 "Proven not dispatched" if dest.never_started() else "Dispatch possible"
             )
         if action == "observe":
-            return "Exact record observed" if observe() else "Exact record unavailable"
+            row = dest.read(op)
+            if row is None:
+                return (
+                    "No matching operation row is available; this does not prove "
+                    "that no request is pending."
+                )
+            record = {
+                "target": row[1],
+                "operation": row[2],
+                "invoice": json.loads(row[3]),
+            }
+            return "Readback record: " + encode(record)
         if action == "resume" and not dest.allowed("post"):
             return "Write denied"
+        if action == "resume" and not dest.never_started() and dest.target != "api":
+            return "Resume denied: dispatch already started"
         if strategy == "native":
             if action == "resume":
                 dest.post(op, payload)
