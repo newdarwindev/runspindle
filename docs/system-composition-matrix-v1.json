@@ -273,8 +273,8 @@
       "id": "H11",
       "source_digests": {
         "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
-        "scenarios/refinery-serving-recovery-v1.json": "1f22561b132825302374b009812fa1af2292f69c18a51e1d294605640c5bfeef",
-        "tools/serving_hero.py": "cf44147b58b81e55bf97a7d698da42edcfecb76fb3f9e98da72c1a8bac81997a"
+        "scenarios/refinery-serving-recovery-v1.json": "1a246bd6465af355a7d1faf01c6545d0911e3ef7b9473aa19cb2d8b82f28bd86",
+        "tools/serving_hero.py": "db339f7fc50115733bbb7886dfe65229f28c71f38403a96156bf02cd06d521ad"
       },
       "status": "not_run"
     },
