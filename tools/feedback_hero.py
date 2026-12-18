@@ -13,14 +13,15 @@ import sys
 import tempfile
 from collections.abc import Iterator
 from contextlib import ExitStack, closing, contextmanager
-from contextvars import ContextVar
 from enum import StrEnum
 from pathlib import Path
 from typing import Any, cast
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools.feedback_diagnostic_context import FEEDBACK_FAILURE as _failure
+
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
 MANIFEST = ROOT / "scenarios/feedback-collection-current-v1.json"
 
 
@@ -50,11 +51,6 @@ class FeedbackCode(StrEnum):
     WORKER_EXIT = "worker_exit"
     TIMEOUT = "timeout"
     IO = "io"
-
-
-_failure: ContextVar[tuple[FeedbackStage, FeedbackCode] | None] = ContextVar(
-    "h10_failure", default=None
-)
 
 
 def _code(error: Exception) -> FeedbackCode:

@@ -3,6 +3,7 @@
 import io
 import json
 import os
+import runpy
 import shutil
 import sqlite3
 import subprocess
@@ -273,6 +274,38 @@ class FeedbackHeroTests(unittest.TestCase):
             ],
         )
         self.assertNotIn("PRIVATE_CANARY", str(entry))
+
+    def test_separate_cli_import_preserves_nested_feedback_diagnostic(self) -> None:
+        # The direct script and materialized helper load the legacy module under
+        # different names. The inner phase still belongs to the current CLI call.
+        with patch.object(sys, "path", sys.path.copy()):
+            cli = runpy.run_path(
+                str(Path(hero.__file__).resolve()), run_name="feedback_cli_probe"
+            )
+        self.assertIsNot(cli["feedback_stage"], hero.feedback_stage)
+        with (
+            cli["feedback_diagnostic_scope"](),
+            patch.object(
+                materialized_feedback_hero,
+                "verify_tether_source",
+                side_effect=ValueError("PRIVATE_CANARY"),
+            ),
+            redirect_stderr(io.StringIO()) as output,
+        ):
+            with self.assertRaises(ValueError) as failure:
+                with cli["feedback_stage"](hero.FeedbackStage.LEGACY_FOLLOWUP):
+                    materialized_feedback_hero.run_tether_only(Path("unused-fixture"))
+            cli["report_feedback_failure"](failure.exception)
+
+        text = output.getvalue()
+        self.assertNotIn("PRIVATE_CANARY", text)
+        reported = hygiene.reported_failure(text, check_id="feedback-hero")
+        self.assertEqual(
+            hygiene.diagnostic_summary(
+                {"id": "feedback-hero", "reported_diagnostic": reported}
+            ),
+            "reported=h10_tether_only/validation (unverified)",
+        )
 
     def test_success_does_not_emit_feedback_diagnostic(self) -> None:
         with (
