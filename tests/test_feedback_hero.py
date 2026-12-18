@@ -1,18 +1,21 @@
 """Candidate component integration, never a replacement for existing hero gates."""
 
+import io
 import json
 import os
+import runpy
 import shutil
 import sqlite3
 import subprocess
 import sys
 import tempfile
 import unittest
-from contextlib import closing
+from contextlib import closing, redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
 from tools import feedback_hero as hero
+from tools import hygiene, materialized_feedback_hero
 
 
 class FeedbackHeroTests(unittest.TestCase):
@@ -91,17 +94,229 @@ class FeedbackHeroTests(unittest.TestCase):
                     hero.verify_sources(source, source)
 
     def test_public_error_does_not_expose_canary(self) -> None:
-        import io
-        from contextlib import redirect_stdout
-
         with (
-            patch.object(hero, "run", side_effect=ValueError("PRIVATE_CANARY")),
+            patch.object(
+                subprocess,
+                "run",
+                side_effect=subprocess.TimeoutExpired(
+                    ["PRIVATE_CANARY"], 1, output=b"PRIVATE_CANARY"
+                ),
+            ),
             patch("sys.argv", ["feedback_hero"]),
             redirect_stdout(io.StringIO()) as output,
+            redirect_stderr(io.StringIO()) as diagnostic,
         ):
             self.assertEqual(hero.main(), 2)
-        self.assertNotIn("PRIVATE_CANARY", output.getvalue())
-        self.assertEqual(json.loads(output.getvalue())["status"], "failed")
+        self.assertNotIn("PRIVATE_CANARY", output.getvalue() + diagnostic.getvalue())
+        self.assertEqual(
+            json.loads(output.getvalue()),
+            {
+                "lane": "H10.retained_feedback_collection",
+                "status": "failed",
+                "reason": "bounded_validation_error",
+            },
+        )
+        self.assertEqual(
+            json.loads(diagnostic.getvalue()),
+            {
+                "type": "verification_diagnostic",
+                "version": 1,
+                "stage": "h10_source",
+                "code": "timeout",
+            },
+        )
+
+    def test_feedback_worker_exit_uses_only_bounded_diagnostic(self) -> None:
+        for cli in (hero, materialized_feedback_hero):
+            with self.subTest(cli=cli):
+                options = (
+                    ["--mode", "joint"] if cli is materialized_feedback_hero else []
+                )
+                with (
+                    patch.object(cli, "verify_sources", return_value={"sources": {}}),
+                    patch.object(
+                        materialized_feedback_hero,
+                        "verify_family_split",
+                        return_value={},
+                    ),
+                    patch.object(
+                        subprocess,
+                        "run",
+                        return_value=subprocess.CompletedProcess(
+                            ["PRIVATE_CANARY"], 7, b"PRIVATE_CANARY", b"PRIVATE_CANARY"
+                        ),
+                    ),
+                    patch("sys.argv", ["feedback_hero", *options]),
+                    redirect_stdout(io.StringIO()) as output,
+                    redirect_stderr(io.StringIO()) as diagnostic,
+                ):
+                    self.assertEqual(cli.main(), 2)
+                self.assertNotIn(
+                    "PRIVATE_CANARY", output.getvalue() + diagnostic.getvalue()
+                )
+                self.assertEqual(json.loads(output.getvalue())["status"], "failed")
+                found = hygiene.reported_failure(
+                    diagnostic.getvalue(), check_id="feedback-hero"
+                )
+                expected = (
+                    "h10_batch_prepare"
+                    if cli is materialized_feedback_hero
+                    else "h10_legacy_prepare"
+                )
+                self.assertEqual(
+                    hygiene.diagnostic_summary(
+                        {"id": "feedback-hero", "reported_diagnostic": found}
+                    ),
+                    f"reported={expected}/worker_exit (unverified)",
+                )
+
+    def test_feedback_diagnostic_rejects_extras_unknown_values_and_wrong_checks(
+        self,
+    ) -> None:
+        valid = {
+            "type": "verification_diagnostic",
+            "version": 1,
+            "stage": "h10_source",
+            "code": "timeout",
+        }
+        text = json.dumps(valid)
+        for data, check in (
+            (text, "python-tests"),
+            (json.dumps(dict(valid, stage="PRIVATE_CANARY")), "feedback-hero"),
+            (json.dumps(dict(valid, code="PRIVATE_CANARY")), "feedback-hero"),
+            (json.dumps(dict(valid, message="PRIVATE_CANARY")), "feedback-hero"),
+            (text + "\n" + text, "feedback-hero"),
+        ):
+            with self.subTest(check=check):
+                report = hygiene.reported_failure(data, check_id=check)
+                self.assertEqual(report["category"], "unclassified")
+                self.assertNotIn("PRIVATE_CANARY", str(report))
+
+    def test_legacy_parent_diagnostics_allow_only_closed_stage_values(self) -> None:
+        from tools.feedback_hero import FeedbackStage
+
+        for stage, expected in (
+            (FeedbackStage.LEGACY_REPEAT_CHECK, "h10_legacy_repeat_check"),
+            (FeedbackStage.LEGACY_RECOVERY_CHECK, "h10_legacy_recovery_check"),
+            (FeedbackStage.LEGACY_SCHEMA_CHECK, "h10_legacy_schema_check"),
+            (FeedbackStage.LEGACY_OUTCOME_CHECK, "h10_legacy_outcome_check"),
+        ):
+
+            def fail(*_paths: Path) -> None:
+                with hero.feedback_stage(stage):
+                    raise ValueError("PRIVATE_CANARY")
+
+            with (
+                self.subTest(stage=stage),
+                patch.object(hero, "run", side_effect=fail),
+                patch("sys.argv", ["feedback_hero"]),
+                redirect_stdout(io.StringIO()) as output,
+                redirect_stderr(io.StringIO()) as diagnostic,
+            ):
+                self.assertEqual(hero.main(), 2)
+                self.assertNotIn(
+                    "PRIVATE_CANARY", output.getvalue() + diagnostic.getvalue()
+                )
+                self.assertEqual(json.loads(output.getvalue())["status"], "failed")
+                found = hygiene.reported_failure(
+                    diagnostic.getvalue(), check_id="feedback-hero"
+                )
+                self.assertEqual(
+                    hygiene.diagnostic_summary(
+                        {"id": "feedback-hero", "reported_diagnostic": found}
+                    ),
+                    f"reported={expected}/validation (unverified)",
+                )
+
+    def test_legacy_positive_parent_check_is_classified(self) -> None:
+        with (
+            patch.object(hero, "verify_sources", return_value={}),
+            patch.object(
+                subprocess,
+                "run",
+                return_value=subprocess.CompletedProcess(["python3"], 0, b"", b""),
+            ) as worker,
+            patch.object(hero, "rows", return_value=[(1,)]),
+            patch("sys.argv", ["feedback_hero"]),
+            redirect_stdout(io.StringIO()),
+            redirect_stderr(io.StringIO()) as diagnostic,
+        ):
+            self.assertEqual(hero.main(), 2)
+        worker.assert_called_once()
+        found = hygiene.reported_failure(
+            diagnostic.getvalue(), check_id="feedback-hero"
+        )
+        self.assertEqual(found["stage"], "h10_legacy_repeat_check")
+        self.assertEqual(found["code"], "validation")
+
+    def test_feedback_failure_summary_does_not_forward_child_text(self) -> None:
+        envelope = {
+            "type": "verification_diagnostic",
+            "version": 1,
+            "stage": "h10_batch_materialize",
+            "code": "validation",
+        }
+        canary = "PRIVATE_CANARY"
+        child = (
+            f"print({json.dumps(envelope)!r}); print({canary!r}); raise SystemExit(2)"
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            entry = hygiene.run_entry(
+                Path(directory),
+                {"id": "feedback-hero", "command": ["python3", "-c", child]},
+            )
+        self.assertEqual((entry["status"], entry["exit_code"]), ("failed", 2))
+        self.assertEqual(
+            hygiene.failure_summary({"checks": [entry]}),
+            [
+                "hygiene failure: check=feedback-hero exit=2 "
+                "reported=h10_batch_materialize/validation (unverified)"
+            ],
+        )
+        self.assertNotIn("PRIVATE_CANARY", str(entry))
+
+    def test_separate_cli_import_preserves_nested_feedback_diagnostic(self) -> None:
+        # The direct script and materialized helper load the legacy module under
+        # different names. The inner phase still belongs to the current CLI call.
+        with patch.object(sys, "path", sys.path.copy()):
+            cli = runpy.run_path(
+                str(Path(hero.__file__).resolve()), run_name="feedback_cli_probe"
+            )
+        self.assertIsNot(cli["feedback_stage"], hero.feedback_stage)
+        with (
+            cli["feedback_diagnostic_scope"](),
+            patch.object(
+                materialized_feedback_hero,
+                "verify_tether_source",
+                side_effect=ValueError("PRIVATE_CANARY"),
+            ),
+            redirect_stderr(io.StringIO()) as output,
+        ):
+            with self.assertRaises(ValueError) as failure:
+                with cli["feedback_stage"](hero.FeedbackStage.LEGACY_FOLLOWUP):
+                    materialized_feedback_hero.run_tether_only(Path("unused-fixture"))
+            cli["report_feedback_failure"](failure.exception)
+
+        text = output.getvalue()
+        self.assertNotIn("PRIVATE_CANARY", text)
+        reported = hygiene.reported_failure(text, check_id="feedback-hero")
+        self.assertEqual(
+            hygiene.diagnostic_summary(
+                {"id": "feedback-hero", "reported_diagnostic": reported}
+            ),
+            "reported=h10_tether_only/validation (unverified)",
+        )
+
+    def test_success_does_not_emit_feedback_diagnostic(self) -> None:
+        with (
+            patch.object(hero, "run", return_value={"status": "passed"}),
+            patch("sys.argv", ["feedback_hero"]),
+            redirect_stdout(io.StringIO()) as output,
+            redirect_stderr(io.StringIO()) as diagnostic,
+        ):
+            self.assertEqual(hero.main(), 0)
+        self.assertEqual(json.loads(output.getvalue()), {"status": "passed"})
+        self.assertEqual(diagnostic.getvalue(), "")
 
     @unittest.skipUnless(
         os.environ.get("RUNSPINDLE_FEEDBACK_HERO_REFINERY")
@@ -223,9 +438,27 @@ class FeedbackHeroTests(unittest.TestCase):
         "candidate source checkouts must be explicitly prepared; no fetch/fallback",
     )
     def test_actual_pinned_stores_twice_restart_negatives_and_mutation(self) -> None:
-        result = hero.run(
-            Path(os.environ["RUNSPINDLE_FEEDBACK_HERO_TETHER"]),
-            Path(os.environ["RUNSPINDLE_FEEDBACK_HERO_REFINERY"]),
+        # The Tether-only phase must start without Refinery, independent of test order.
+        child = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                "-B",
+                *(["-O"] if sys.flags.optimize else []),
+                str(Path(hero.__file__).resolve()),
+                "--tether",
+                os.environ["RUNSPINDLE_FEEDBACK_HERO_TETHER"],
+                "--refinery",
+                os.environ["RUNSPINDLE_FEEDBACK_HERO_REFINERY"],
+            ],
+            stdout=subprocess.PIPE,
+            check=True,
+            timeout=180,
+        )
+        result = json.loads(child.stdout)
+        self.assertEqual(result["status"], "passed")
+        self.assertIs(
+            result["materialized_batch"]["tether_only"]["refinery_imported"], False
         )
         self.assertEqual(result["repeat_runs"], 2)
         self.assertEqual(result["schema_reopen_denials"], 5)
