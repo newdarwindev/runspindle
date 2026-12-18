@@ -18,6 +18,13 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from tools.feedback_diagnostics import (  # noqa: E402
+    FeedbackDiagnostic,
+    emit_feedback_failure,
+    feedback_boundary,
+    run_feedback_worker,
+)
+
 MANIFEST = ROOT / "scenarios/feedback-collection-current-v1.json"
 
 
@@ -572,8 +579,34 @@ def observe(root: Path) -> dict[str, Any]:
 
 def run(tether: Path, refinery: Path) -> dict[str, Any]:
     tether, refinery = tether.absolute(), refinery.absolute()
-    manifest = verify_sources(tether, refinery)
-    outcomes = []
+    with feedback_boundary("h10_source_setup"):
+        manifest = verify_sources(tether, refinery)
+    with feedback_boundary("h10_retained_observation"):
+        outcomes = retained_results(tether, refinery, manifest)
+    from tools import materialized_feedback_hero
+
+    with feedback_boundary("h10_followup_observation"):
+        materialized = materialized_feedback_hero.run(tether, refinery)
+    return {
+        "lane": "H10.retained_feedback_collection",
+        "status": "passed",
+        "materialized_batch": materialized,
+        "repeat_runs": 2,
+        "fresh_process_replay": "passed",
+        "precommit_process_crash_recovery": "passed",
+        "negative_cases": 3,
+        "schema_reopen_denials": 5,
+        "deliberate_mutation_detected": True,
+        "independent_object_digest": outcomes[0],
+        "sources": {n: i["commit"] for n, i in manifest["sources"].items()},
+        "system_acceptance": "blocked",
+    }
+
+
+def retained_results(
+    tether: Path, refinery: Path, manifest: dict[str, Any]
+) -> list[str]:
+    outcomes: list[str] = []
     with tempfile.TemporaryDirectory(prefix="feedback-hero-") as directory:
         root = Path(directory)
 
@@ -597,16 +630,14 @@ def run(tether: Path, refinery: Path) -> dict[str, Any]:
                 "--refinery",
                 str(refinery),
             ]
-            completed = subprocess.run(
-                command, env=environment, capture_output=True, timeout=40
-            )
-            require(
-                completed.returncode
-                == (
-                    expected_exit
-                    if expected_exit is not None
-                    else (70 if mode == "crash" else 0)
-                )
+            run_feedback_worker(
+                command,
+                stage="h10_retained_worker",
+                expected=expected_exit
+                if expected_exit is not None
+                else (70 if mode == "crash" else 0),
+                timeout=40,
+                environment=environment,
             )
 
         for repeat in range(2):
@@ -679,23 +710,7 @@ def run(tether: Path, refinery: Path) -> dict[str, Any]:
                 require(found["objects"] > 0 and not found["result"]["denied"])
             else:
                 require(found["objects"] == 0 and found["result"]["denied"])
-    from tools import materialized_feedback_hero
-
-    materialized = materialized_feedback_hero.run(tether, refinery)
-    return {
-        "lane": "H10.retained_feedback_collection",
-        "status": "passed",
-        "materialized_batch": materialized,
-        "repeat_runs": 2,
-        "fresh_process_replay": "passed",
-        "precommit_process_crash_recovery": "passed",
-        "negative_cases": 3,
-        "schema_reopen_denials": 5,
-        "deliberate_mutation_detected": True,
-        "independent_object_digest": outcomes[0],
-        "sources": {n: i["commit"] for n, i in manifest["sources"].items()},
-        "system_acceptance": "blocked",
-    }
+    return outcomes
 
 
 def main() -> int:
@@ -723,6 +738,9 @@ def main() -> int:
         else:
             print(json.dumps(run(args.tether, args.refinery), sort_keys=True))
         return 0
+    except FeedbackDiagnostic as error:
+        emit_feedback_failure(error, "H10.retained_feedback_collection")
+        return 2
     except Exception:
         print(
             json.dumps(

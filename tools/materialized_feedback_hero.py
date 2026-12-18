@@ -7,7 +7,6 @@ import argparse
 import hmac
 import json
 import os
-import subprocess
 import sys
 import tempfile
 from contextlib import ExitStack
@@ -16,6 +15,12 @@ from typing import Any
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools.feedback_diagnostics import (
+    FeedbackDiagnostic,
+    emit_feedback_failure,
+    feedback_boundary,
+    run_feedback_worker,
+)
 from tools.feedback_hero import ROOT, require, rows, sha, verify_sources
 
 SECRET = b"synthetic-composition-reactor-not-a-credential"
@@ -575,7 +580,8 @@ def reaction_rows(root: Path) -> dict[str, list[Any]]:
 
 def run(tether: Path, refinery: Path) -> dict[str, Any]:
     tether, refinery = tether.absolute(), refinery.absolute()
-    sources = verify_sources(tether, refinery)["sources"]
+    with feedback_boundary("h10_followup_setup"):
+        sources = verify_sources(tether, refinery)["sources"]
     receipt = canonical([[sha(canonical(TASK)), sha(ANSWER)]])
     results = []
     with tempfile.TemporaryDirectory(prefix="feedback-dataset-hero-") as directory:
@@ -600,12 +606,14 @@ def run(tether: Path, refinery: Path) -> dict[str, Any]:
                 "--refinery",
                 str(refinery),
             ]
-            completed = subprocess.run(
-                command,
-                capture_output=True,
-                timeout=20,
+            stage = {
+                "prepare": "h10_followup_prepare",
+                "materialize": "h10_followup_materialize",
+                "replay": "h10_followup_replay",
+            }.get(phase, "h10_followup_other_worker")
+            run_feedback_worker(
+                command, stage=stage, expected=70 if phase == "crash" else 0, timeout=20
             )
-            require(completed.returncode == (70 if phase == "crash" else 0))
 
         for repeat in range(2):
             case = root / str(repeat)
@@ -697,8 +705,12 @@ def main() -> int:
             require(args.directory is not None)
             worker(args.directory, args.tether, args.refinery, args.worker)
         else:
-            print(json.dumps(run(args.tether, args.refinery), sort_keys=True))
+            with feedback_boundary("h10_followup_observation"):
+                print(json.dumps(run(args.tether, args.refinery), sort_keys=True))
         return 0
+    except FeedbackDiagnostic as error:
+        emit_feedback_failure(error, "H10.materialized_feedback_batch")
+        return 2
     except Exception:
         print(
             json.dumps(

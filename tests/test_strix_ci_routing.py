@@ -7,10 +7,29 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class StrixCIRoutingTests(TestCase):
     def test_quality_partition_owns_scaffold(self) -> None:
-        self.assertFalse((ROOT / ".github/workflows/contracts.yml").exists())
+        workflows = ROOT / ".github/workflows"
+        for workflow in (*workflows.glob("*.yml"), *workflows.glob("*.yaml")):
+            with self.subTest(workflow=workflow.name):
+                self.assertNotIn(workflow.stem, {"contracts", "scaffold"})
+                self.assertNotRegex(
+                    workflow.read_text(), r"(?im)^name:\s*contracts\s*$"
+                )
+                self.assertNotIn("tools/check_scaffold.py", workflow.read_text())
         inventory = json.loads((ROOT / "hygiene.json").read_text())
         manifest = json.loads((ROOT / "validation-partitions.json").read_text())
-        self.assertIn("scaffold", manifest["partitions"]["quality"])
+        self.assertEqual(
+            [
+                (partition, check)
+                for partition, checks in manifest["partitions"].items()
+                for check in checks
+                if check == "scaffold"
+            ],
+            [("quality", "scaffold")],
+        )
+        validation = (workflows / "validation.yml").read_text()
+        self.assertIn("python3 tools/partition_validation.py quality", validation)
+        self.assertIn("needs: [quality, component, rust, mutation_1]", validation)
+        self.assertIn("tools/partition_validation.py aggregate-empty", validation)
         [scaffold] = [
             check for check in inventory["checks"] if check["id"] == "scaffold"
         ]
