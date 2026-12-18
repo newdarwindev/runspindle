@@ -252,7 +252,7 @@
       "source_digests": {
         "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
         "scenarios/feedback-collection-current-v1.json": "3efb21dc53fcbe8f730ee8697b16507220b7ab921fe05c4393b1ac6784360202",
-        "tools/feedback_hero.py": "92f9d674024d4dafb5394208c6955d93e38bfc65a41522f70e87214b50931979"
+        "tools/feedback_hero.py": "e77d979fa83ff630b6944d8564e630c59b7c353ca44932f36eb50b8a34cc11d9"
       },
       "status": "not_run"
     },

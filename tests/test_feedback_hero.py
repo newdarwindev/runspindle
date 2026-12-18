@@ -95,7 +95,7 @@ class FeedbackHeroTests(unittest.TestCase):
     def test_public_error_does_not_expose_canary(self) -> None:
         with (
             patch.object(
-                hero.subprocess,
+                subprocess,
                 "run",
                 side_effect=subprocess.TimeoutExpired(
                     ["PRIVATE_CANARY"], 1, output=b"PRIVATE_CANARY"
@@ -126,23 +126,20 @@ class FeedbackHeroTests(unittest.TestCase):
         )
 
     def test_feedback_worker_exit_uses_only_bounded_diagnostic(self) -> None:
-        for cli, sources in (
-            (hero, {"sources": {}}),
-            (materialized_feedback_hero, {"sources": {}}),
-        ):
+        for cli in (hero, materialized_feedback_hero):
             with self.subTest(cli=cli):
                 options = (
                     ["--mode", "joint"] if cli is materialized_feedback_hero else []
                 )
                 with (
-                    patch.object(cli, "verify_sources", return_value=sources),
+                    patch.object(cli, "verify_sources", return_value={"sources": {}}),
                     patch.object(
                         materialized_feedback_hero,
                         "verify_family_split",
                         return_value={},
                     ),
                     patch.object(
-                        cli.subprocess,
+                        subprocess,
                         "run",
                         return_value=subprocess.CompletedProcess(
                             ["PRIVATE_CANARY"], 7, b"PRIVATE_CANARY", b"PRIVATE_CANARY"
@@ -193,6 +190,63 @@ class FeedbackHeroTests(unittest.TestCase):
                 report = hygiene.reported_failure(data, check_id=check)
                 self.assertEqual(report["category"], "unclassified")
                 self.assertNotIn("PRIVATE_CANARY", str(report))
+
+    def test_legacy_parent_diagnostics_allow_only_closed_stage_values(self) -> None:
+        from tools.feedback_hero import FeedbackStage
+
+        for stage, expected in (
+            (FeedbackStage.LEGACY_REPEAT_CHECK, "h10_legacy_repeat_check"),
+            (FeedbackStage.LEGACY_RECOVERY_CHECK, "h10_legacy_recovery_check"),
+            (FeedbackStage.LEGACY_SCHEMA_CHECK, "h10_legacy_schema_check"),
+            (FeedbackStage.LEGACY_OUTCOME_CHECK, "h10_legacy_outcome_check"),
+        ):
+
+            def fail(*_paths: Path) -> None:
+                with hero.feedback_stage(stage):
+                    raise ValueError("PRIVATE_CANARY")
+
+            with (
+                self.subTest(stage=stage),
+                patch.object(hero, "run", side_effect=fail),
+                patch("sys.argv", ["feedback_hero"]),
+                redirect_stdout(io.StringIO()) as output,
+                redirect_stderr(io.StringIO()) as diagnostic,
+            ):
+                self.assertEqual(hero.main(), 2)
+                self.assertNotIn(
+                    "PRIVATE_CANARY", output.getvalue() + diagnostic.getvalue()
+                )
+                self.assertEqual(json.loads(output.getvalue())["status"], "failed")
+                found = hygiene.reported_failure(
+                    diagnostic.getvalue(), check_id="feedback-hero"
+                )
+                self.assertEqual(
+                    hygiene.diagnostic_summary(
+                        {"id": "feedback-hero", "reported_diagnostic": found}
+                    ),
+                    f"reported={expected}/validation (unverified)",
+                )
+
+    def test_legacy_positive_parent_check_is_classified(self) -> None:
+        with (
+            patch.object(hero, "verify_sources", return_value={}),
+            patch.object(
+                subprocess,
+                "run",
+                return_value=subprocess.CompletedProcess(["python3"], 0, b"", b""),
+            ) as worker,
+            patch.object(hero, "rows", return_value=[(1,)]),
+            patch("sys.argv", ["feedback_hero"]),
+            redirect_stdout(io.StringIO()),
+            redirect_stderr(io.StringIO()) as diagnostic,
+        ):
+            self.assertEqual(hero.main(), 2)
+        worker.assert_called_once()
+        found = hygiene.reported_failure(
+            diagnostic.getvalue(), check_id="feedback-hero"
+        )
+        self.assertEqual(found["stage"], "h10_legacy_repeat_check")
+        self.assertEqual(found["code"], "validation")
 
     def test_feedback_failure_summary_does_not_forward_child_text(self) -> None:
         envelope = {

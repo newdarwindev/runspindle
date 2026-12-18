@@ -31,6 +31,10 @@ class FeedbackStage(StrEnum):
     LEGACY_COLLECT = "h10_legacy_collect"
     LEGACY_READBACK = "h10_legacy_readback"
     LEGACY_FOLLOWUP = "h10_legacy_followup"
+    LEGACY_REPEAT_CHECK = "h10_legacy_repeat_check"
+    LEGACY_RECOVERY_CHECK = "h10_legacy_recovery_check"
+    LEGACY_SCHEMA_CHECK = "h10_legacy_schema_check"
+    LEGACY_OUTCOME_CHECK = "h10_legacy_outcome_check"
     TETHER_ONLY = "h10_tether_only"
     FAMILY_SPLIT = "h10_family_split"
     BATCH_PREPARE = "h10_batch_prepare"
@@ -701,37 +705,44 @@ def run(tether: Path, refinery: Path) -> dict[str, Any]:
         for repeat in range(2):
             case = root / f"positive-{repeat}"
             invoke(case, "prepare")
-            require(
-                rows(case / "refinery.sqlite", "SELECT count(*) FROM objects")[0][0]
-                == 0
-            )
+            with feedback_stage(FeedbackStage.LEGACY_REPEAT_CHECK):
+                require(
+                    rows(case / "refinery.sqlite", "SELECT count(*) FROM objects")[0][0]
+                    == 0
+                )
             invoke(case, "collect")
             first = observe(case)
-            require(
-                not first["result"]["denied"]
-                and len(first["lineage"]["dataset"]["examples"]) == 1
-            )
-            require(
-                first["receipt"]["batch_sha256"]
-                == json.loads((case / "prepared.json").read_bytes())["batch"]
-            )
-            require(
-                first["receipt"]["dependency_commit"]
-                == manifest["sources"]["tether"]["commit"]
-            )
-            require(first["retained_revisions"] == 1)
+            with feedback_stage(FeedbackStage.LEGACY_REPEAT_CHECK):
+                require(
+                    not first["result"]["denied"]
+                    and len(first["lineage"]["dataset"]["examples"]) == 1
+                )
+                require(
+                    first["receipt"]["batch_sha256"]
+                    == json.loads((case / "prepared.json").read_bytes())["batch"]
+                )
+                require(
+                    first["receipt"]["dependency_commit"]
+                    == manifest["sources"]["tether"]["commit"]
+                )
+                require(first["retained_revisions"] == 1)
             invoke(case, "collect")
-            require(first == observe(case))
+            with feedback_stage(FeedbackStage.LEGACY_REPEAT_CHECK):
+                require(first == observe(case))
             outcomes.append(first["object_digest"])
-        require(outcomes[0] == outcomes[1])
+        with feedback_stage(FeedbackStage.LEGACY_REPEAT_CHECK):
+            require(outcomes[0] == outcomes[1])
         crash = root / "crash"
         invoke(crash, "prepare")
         invoke(crash, "crash")
-        require(
-            rows(crash / "refinery.sqlite", "SELECT count(*) FROM objects")[0][0] == 0
-        )
+        with feedback_stage(FeedbackStage.LEGACY_RECOVERY_CHECK):
+            require(
+                rows(crash / "refinery.sqlite", "SELECT count(*) FROM objects")[0][0]
+                == 0
+            )
         invoke(crash, "collect")
-        require(observe(crash)["object_digest"] == outcomes[0])
+        with feedback_stage(FeedbackStage.LEGACY_RECOVERY_CHECK):
+            require(observe(crash)["object_digest"] == outcomes[0])
         for filename, table in (
             ("admission.sqlite", "mirrors"),
             ("journal.sqlite", "provider_attempts"),
@@ -745,29 +756,31 @@ def run(tether: Path, refinery: Path) -> dict[str, Any]:
                 db.execute(f'DROP TABLE "{table}"')
                 db.commit()
             invoke(case, "collect", expected_exit=2)
-            require(
-                rows(case / "refinery.sqlite", "SELECT count(*) FROM objects")[0][0]
-                == 0
-            )
-            require(
-                rows(
-                    case / filename,
-                    f"SELECT count(*) FROM sqlite_master WHERE name='{table}'",
-                )[0][0]
-                == 0
-            )
-            require(not (case / "result.json").exists())
+            with feedback_stage(FeedbackStage.LEGACY_SCHEMA_CHECK):
+                require(
+                    rows(case / "refinery.sqlite", "SELECT count(*) FROM objects")[0][0]
+                    == 0
+                )
+                require(
+                    rows(
+                        case / filename,
+                        f"SELECT count(*) FROM sqlite_master WHERE name='{table}'",
+                    )[0][0]
+                    == 0
+                )
+                require(not (case / "result.json").exists())
         for mode in ("duplicate", "revoked", "stale", "mutant"):
             case = root / mode
             invoke(case, "prepare")
             invoke(case, mode)
             found = observe(case)
-            if mode == "mutant":
-                # Independent SQL catches an actual unauthorized commit when the
-                # exact final guard is deliberately removed in a throwaway module.
-                require(found["objects"] > 0 and not found["result"]["denied"])
-            else:
-                require(found["objects"] == 0 and found["result"]["denied"])
+            with feedback_stage(FeedbackStage.LEGACY_OUTCOME_CHECK):
+                if mode == "mutant":
+                    # Independent SQL catches an actual unauthorized commit when the
+                    # exact final guard is deliberately removed in a throwaway module.
+                    require(found["objects"] > 0 and not found["result"]["denied"])
+                else:
+                    require(found["objects"] == 0 and found["result"]["denied"])
     from tools import materialized_feedback_hero
 
     materialized = materialized_feedback_hero.run(tether, refinery)
