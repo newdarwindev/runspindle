@@ -70,9 +70,9 @@ This is the Browser component lane for composition issues #12 and #45. Core and
 Host recovery, native browser fencing, actual site/vault adapters, and
 full-system and live acceptance remain open.
 
-## Current pinned run: 2026-12-07
+## Recorded pinned run: 2026-12-07
 
-The exact current Browser pin passed normal and optimized execution with two
+The Browser pin recorded in the receipt passed normal and optimized execution with two
 repeats per mode, and both focused unit tests passed. The receipt binds this
 result to the clean main composition commit, lock, manifest, and all seven
 component pins: [H05 run receipt](h05-browser-effect-run-20261207.json).

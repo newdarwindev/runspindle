@@ -50,13 +50,20 @@ for path in (root / ".github/workflows").glob("*.yml"):
     direct_validation = (
         path.name == "validation.yml"
         and hashlib.sha256(path.read_bytes()).hexdigest()
-        == "f80ab1177bc975ef906b79a2ec198132ca67b4c55fc2fb5113743455f615e644"
+        == "82541831c3f58338ebbdb5969f8edd0d501265019587339a423912c12daae47d"
     )
+    direct_contracts = path.name == "contracts.yml" and lanes == [
+        "[\"${{ format('runspindle-strix-direct-{0}-{1}-scaffold-structure', "
+        'github.run_id, github.run_attempt) }}"]'
+    ]
     hosted_kpi = path.name in {"kpi-pr.yml", "kpi-report.yml"} and set(lanes) == {
         "ubuntu-24.04"
     }
     assert lanes and (
-        hosted_kpi or direct_validation or all(lane in allowed_lanes for lane in lanes)
+        hosted_kpi
+        or direct_validation
+        or direct_contracts
+        or all(lane in allowed_lanes for lane in lanes)
     ), path
     assert "pull_request_target:" not in text, path
     if "pull_request:" in text:
