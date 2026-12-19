@@ -6,7 +6,7 @@ import io
 import json
 import subprocess
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -71,42 +71,48 @@ class FeedbackDiagnosticsTest(unittest.TestCase):
             )
 
     def test_root_entrypoint_propagates_setup_and_followup_failures(self) -> None:
-        for source_ok, followup, stage, code in (
-            (False, None, "h10_source_setup", "boundary_failed"),
-            (
-                True,
-                feedback_diagnostics.FeedbackDiagnostic(
-                    "h10_followup_replay", "worker_exit_2"
+        Stage = feedback_hero.FeedbackStage
+
+        def fail_source() -> None:
+            with feedback_hero.feedback_stage(Stage.SOURCE):
+                raise ValueError(CANARY)
+
+        def fail_replay() -> None:
+            with patch.object(
+                subprocess,
+                "run",
+                return_value=subprocess.CompletedProcess(
+                    [CANARY], 2, CANARY.encode(), CANARY.encode()
                 ),
-                "h10_followup_replay",
-                "worker_exit_2",
-            ),
-            (True, ValueError(CANARY), "h10_followup_observation", "boundary_failed"),
+            ):
+                feedback_hero.run_feedback_worker(
+                    [CANARY], stage=Stage.BATCH_REPLAY, expected=0, timeout=20
+                )
+
+        def fail_observation() -> None:
+            with feedback_hero.feedback_stage(Stage.BATCH_READBACK):
+                raise ValueError(CANARY)
+
+        for failure, stage, code in (
+            (fail_source, Stage.SOURCE, "validation"),
+            (fail_replay, Stage.BATCH_REPLAY, "worker_exit_2"),
+            (fail_observation, Stage.BATCH_READBACK, "validation"),
         ):
             with (
                 self.subTest(stage=stage),
                 patch("sys.argv", ["feedback_hero"]),
-                patch.object(
-                    feedback_hero,
-                    "verify_sources",
-                    return_value={"sources": {}},
-                    side_effect=None if source_ok else ValueError(CANARY),
-                ),
-                patch.object(feedback_hero, "retained_results", return_value=["a"]),
-                patch.object(
-                    materialized_feedback_hero, "run", side_effect=followup
-                ) as run,
+                patch.object(feedback_hero, "run", side_effect=lambda *_: failure()),
                 redirect_stdout(io.StringIO()) as output,
+                redirect_stderr(io.StringIO()) as diagnostic,
             ):
                 self.assertEqual(feedback_hero.main(), 2)
-            if not source_ok:
-                run.assert_not_called()
-            raw = output.getvalue()
-            self.assertNotIn(CANARY, raw)
+            self.assertEqual(json.loads(output.getvalue())["status"], "failed")
+            raw = diagnostic.getvalue()
+            self.assertNotIn(CANARY, output.getvalue() + raw)
             self.assertEqual(len(raw.splitlines()), 1)
             self.assertLess(len(raw), 256)
             self.assertEqual(
-                hygiene.reported_failure(raw),
+                hygiene.reported_failure(raw, check_id="feedback-hero"),
                 {
                     "category": "checker_report",
                     "provenance": "child_output_unverified",
@@ -117,18 +123,25 @@ class FeedbackDiagnosticsTest(unittest.TestCase):
 
     def test_materialized_setup_stops_before_work(self) -> None:
         with (
+            feedback_hero.feedback_diagnostic_scope(),
             patch.object(
                 materialized_feedback_hero,
                 "verify_sources",
                 side_effect=ValueError(CANARY),
             ),
             patch.object(materialized_feedback_hero, "run_feedback_worker") as worker,
-            self.assertRaises(feedback_diagnostics.FeedbackDiagnostic) as error,
+            redirect_stderr(io.StringIO()) as diagnostic,
         ):
-            materialized_feedback_hero.run(Path("not-used"), Path("not-used"))
+            try:
+                materialized_feedback_hero.run_joint(Path("not-used"), Path("not-used"))
+            except ValueError as error:
+                feedback_hero.report_feedback_failure(error)
+            else:
+                self.fail("setup failure was not reported")
         worker.assert_not_called()
-        self.assertEqual(error.exception.envelope()["stage"], "h10_followup_setup")
-        self.assertNotIn(CANARY, json.dumps(error.exception.envelope()))
+        raw = diagnostic.getvalue()
+        self.assertEqual(json.loads(raw)["stage"], "h10_batch_followup")
+        self.assertNotIn(CANARY, raw)
 
 
 if __name__ == "__main__":

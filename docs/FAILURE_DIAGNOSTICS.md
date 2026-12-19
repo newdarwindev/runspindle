@@ -65,8 +65,8 @@ starts. A checkout, runner, or earlier workflow setup failure cannot produce thi
 receipt. An Actions-side fallback is not included, and teardown remains independent.
 
 The feedback fixture emits a closed-vocabulary hint for source setup, retained
-observation or worker failures, and follow-up setup, preparation, materialization,
-replay, other worker or observation failures. Child return failures distinguish
+observation or worker failures, all fourteen separately labeled materialized worker phases,
+setup and independent readback failures. Child return failures distinguish
 exit 1, exit 2, signal, unexpected success and other exits; timeout and failure to
 start have separate categories. Worker output, commands, exception text and
 fixture paths never enter the diagnostic. An expected nonzero fixture outcome

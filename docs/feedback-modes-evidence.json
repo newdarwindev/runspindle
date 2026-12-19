@@ -1,0 +1,81 @@
+{
+  "boundaries": {
+    "dataset_upload": "not_run",
+    "deployment": "not_run",
+    "live_slack": "not_run",
+    "model_training": "not_run",
+    "multi_family_materialized_dataset": "qualified locally: six exact materialized families; five train and one held-out; no cross-family leakage",
+    "system_acceptance": "blocked"
+  },
+  "composition_base": "776e9f1051a9982dc5d9a238d14c9e283e9b850d",
+  "evidence_class": "local_pinned_components_signed_synthetic_fixture",
+  "issue": 156,
+  "modes": {
+    "joint": {
+      "crash_before_commit": "rolled_back",
+      "family_split": {
+        "cross_family_leakage": "none",
+        "dataset_sha256": "f22173111ff7fb52979d1a1df23b97fb97302a108008e34e8789030be5ac2297",
+        "families": 6,
+        "heldout": 1,
+        "incomplete_context": "quarantined",
+        "input_order_stable": true,
+        "mutation_detected": true,
+        "scope": "pinned_lineage_split_contract_before_materialization",
+        "split_sha256": "fe8634fd826d50c20aacc0b1bd77ebad0be2a882110f3ec22950d19432d7bbf8",
+        "status": "passed",
+        "train": 5
+      },
+      "manifest_sha256": {
+        "evaluation": "ff95cd2067853c573a3813b5789e3f6fdfb6893a5f62ae0ae88641b0b93c9c50",
+        "optimization": "ea38847b61fbc933bdd688f3bb99173998e4427b90574a267e3f885d274d5d54"
+      },
+      "materialized_cross_family_leakage": "none",
+      "materialized_dataset_items": 6,
+      "materialized_families": 6,
+      "materialized_heldout_families": 1,
+      "materialized_item_sha256": "a79c5ef76aa709b3bb3de49f895681c5bd6e3dc039ab22f134be97d372ca54f2",
+      "materialized_readback_sha256": "d9f1a0784c4a068b6a7e035e980da0327b4553880b9e1c8ca3477ac791f2977e",
+      "materialized_train_families": 5,
+      "mutation_detected": true,
+      "normal": "passed",
+      "optimized": "passed",
+      "receipt_sha256": "ba352905ea22faad6980eeab21f59cf06a468338819ee18c6938fb9098100573",
+      "repeat_runs": 2,
+      "replay": "stable",
+      "snapshot_sha256": "75c1acd504d7ef8ca475fcf2140b1ad99d69a330827f0a300a6efac646c742a4",
+      "status": "passed"
+    },
+    "tether_only": {
+      "collection_authority": "denied",
+      "conflicting_signed_callback": "quarantined",
+      "duplicate_callback": "unchanged",
+      "feedback_digest": "beb33fd5c7c04dd5635d740366fd30593dd95f27eacbcf46e693e3432e61f731",
+      "independent_sqlite_readback": true,
+      "normal": "passed",
+      "optimized": "passed",
+      "provider_attempts": 1,
+      "refinery_imported": false,
+      "repeat_runs": 2,
+      "retained_revision_count": 1,
+      "status": "passed",
+      "training_authority": "denied"
+    }
+  },
+  "schema_version": 1,
+  "source_sha256": {
+    "docs/FEEDBACK_HERO.md": "5aaaddf8697455b6192dc3e7be3b5d36f2a5a45b3a2c5170c01762287b8cc11e",
+    "tests/test_feedback_inventory.py": "ea1eae456400349a49b37cbe1f3c660aecec444eefa5c987e28a92932285badb",
+    "tools/materialized_feedback_hero.py": "faa9d262a1ff4080cd235b6c5fce49a2404dccbfc563bfe081ae893c72e891a8"
+  },
+  "sources": {
+    "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b",
+    "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
+  },
+  "verification": {
+    "check_invoice_learning": "passed (normal, optimized, scaffold, signed replay)",
+    "diff_check": "passed",
+    "feedback_inventory_tests": "4 passed",
+    "scaffold": "passed"
+  }
+}

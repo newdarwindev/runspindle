@@ -19,7 +19,7 @@ class FeedbackDiagnostic(ValueError):
         self.code = code
 
     def envelope(self) -> dict[str, str | int]:
-        if self.code not in hygiene.DIAGNOSTIC_CODES.get(self.stage, ()):
+        if not hygiene.diagnostic_allowed(self.stage, self.code, "feedback-hero"):
             return {}
         return {
             "type": "verification_diagnostic",
