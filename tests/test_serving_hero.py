@@ -15,6 +15,10 @@ class ServingHeroTests(unittest.TestCase):
         self.assertEqual(result["dspy"], "not_run")
         self.assertEqual(result["full_system"], "blocked")
         self.assertEqual(result["mutations_detected"], ["false_acknowledgement"])
+        self.assertEqual(
+            result["negative_cases"],
+            ["forged_approval", "changed_candidate_binding", "stale_generation"],
+        )
         observed = result["observed"]
         self.assertEqual(
             observed["load_order"], ["candidate-0", "candidate-1", "rollback"]
@@ -23,6 +27,8 @@ class ServingHeroTests(unittest.TestCase):
             (observed["heldout_cases"], observed["global_budget_attempts"]), (2, 8)
         )
         self.assertEqual(observed["forged_approval_loads"], 0)
+        self.assertEqual(observed["changed_candidate_binding_loads"], 0)
+        self.assertEqual(observed["stale_generation_loads"], 0)
         self.assertEqual(observed["rejected_rollback_loads"], 0)
         self.assertEqual(observed["historical"]["output"], "second")
         self.assertEqual(observed["rollback"]["output"], "first")
