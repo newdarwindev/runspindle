@@ -214,7 +214,11 @@ def execute(
     if (adapter is None) == (deadline_adapter is None):
         raise ValueError("exactly one decision adapter is required")
     if fixture.encode(plan) != fixture.encode(
-        freeze(plan["profile"], plan["repetitions"])
+        freeze(
+            plan["profile"],
+            plan["repetitions"],
+            plan.get("prompt_version", "v1"),
+        )
     ):
         raise ValueError("frozen pair plan mismatch")
     spec = json.loads(fixture.SPEC.read_bytes())
