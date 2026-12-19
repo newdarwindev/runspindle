@@ -93,27 +93,43 @@ class SavedBundleTests(unittest.TestCase):
         self.assertIn("--input-sha256", result.stderr)
 
     def test_changed_bootstrap_and_symlinks_reject_before_execution(self) -> None:
-        for link in (False, True):
-            with self.subTest(link=link), tempfile.TemporaryDirectory() as temporary:
+        mutations = ("changed", "leaf-symlink", "extra-import", "directory-symlink")
+        for mutation in mutations:
+            with (
+                self.subTest(mutation=mutation),
+                tempfile.TemporaryDirectory() as temporary,
+            ):
                 root = Path(temporary)
-                name = "composition/tools/maintained_lane_worker.py"
-                metadata = {
-                    "bundles": {
-                        "baseline": {
-                            "manifest": {"files": {name: {"sha256": "a" * 64}}}
-                        }
-                    }
-                }
-                data = json.dumps(metadata).encode()
+                names = sorted(module.BOOTSTRAP_FILES)
+                files = {}
+                for name in names:
+                    path = root / "bootstrap" / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    content = name.encode()
+                    path.write_bytes(content)
+                    files[name] = {"sha256": hashlib.sha256(content).hexdigest()}
+                data = json.dumps(
+                    {"bundles": {"baseline": {"manifest": {"files": files}}}}
+                ).encode()
                 (root / "bundle-input.json").write_bytes(data)
-                bootstrap = root / "bootstrap" / name
-                bootstrap.parent.mkdir(parents=True)
-                if link:
-                    bootstrap.symlink_to(root / "bundle-input.json")
+                if mutation == "changed":
+                    (root / "bootstrap" / names[0]).write_bytes(
+                        b"changed executable source"
+                    )
+                elif mutation == "leaf-symlink":
+                    path = root / "bootstrap" / names[0]
+                    path.unlink()
+                    path.symlink_to(root / "bundle-input.json")
+                elif mutation == "extra-import":
+                    (root / "bootstrap/platform/tools/__init__.py").write_text(
+                        "raise RuntimeError('unqualified bootstrap code executed')\n"
+                    )
                 else:
-                    bootstrap.write_bytes(b"changed executable source")
+                    tools = root / "bootstrap/platform/tools"
+                    tools.rename(root / "bootstrap/platform/tools-saved")
+                    tools.symlink_to(root / "bootstrap/platform/tools-saved")
                 with patch.object(subprocess, "run") as docker:
-                    with self.assertRaisesRegex(ValueError, "bootstrap differs"):
+                    with self.assertRaisesRegex(ValueError, "saved bootstrap"):
                         module.run(root, input_sha256=hashlib.sha256(data).hexdigest())
                     docker.assert_not_called()
 
