@@ -57,3 +57,18 @@ out-of-order or unknown hints while preserving the failed status. Synthetic
 normal and optimized tests cover each field, hostile metadata, multiple failures,
 final-boundary tampering and unchanged success behavior. These diagnostics do not
 qualify a runner, alter image pins or explain historical failures without them.
+
+## Root component boundary
+
+The source-only feedback diagnostics run after the existing component command
+starts. A checkout, runner, or earlier workflow setup failure cannot produce this
+receipt. An Actions-side fallback is not included, and teardown remains independent.
+
+The feedback fixture emits a closed-vocabulary hint for source setup, retained
+observation or worker failures, all fourteen separately labeled materialized worker phases,
+setup and independent readback failures. Child return failures distinguish
+exit 1, exit 2, signal, unexpected success and other exits; timeout and failure to
+start have separate categories. Worker output, commands, exception text and
+fixture paths never enter the diagnostic. An expected nonzero fixture outcome
+still counts as expected. The hygiene receipt labels these hints as
+`child_output_unverified`; they neither prove cause nor explain historical runs.

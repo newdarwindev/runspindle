@@ -19,6 +19,7 @@ from typing import Any, cast
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools import feedback_diagnostics
 from tools.feedback_diagnostic_context import FEEDBACK_FAILURE as _failure
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,7 +61,13 @@ class FeedbackStage(StrEnum):
 class FeedbackCode(StrEnum):
     FAILED = "failed"
     VALIDATION = "validation"
-    WORKER_EXIT = "worker_exit"
+    WORKER_UNEXPECTED_SUCCESS = "worker_unexpected_success"
+    WORKER_EXIT_1 = "worker_exit_1"
+    WORKER_EXIT_2 = "worker_exit_2"
+    WORKER_SIGNALLED = "worker_signalled"
+    WORKER_EXIT_OTHER = "worker_exit_other"
+    WORKER_TIMEOUT = "worker_timeout"
+    WORKER_START_FAILED = "worker_start_failed"
     TIMEOUT = "timeout"
     IO = "io"
 
@@ -96,6 +103,29 @@ def feedback_stage(stage: FeedbackStage) -> Iterator[None]:
     except Exception as error:
         note_feedback_failure(stage, _code(error))
         raise
+
+
+def run_feedback_worker(
+    command: list[str],
+    *,
+    stage: FeedbackStage,
+    expected: int,
+    timeout: int,
+    environment: dict[str, str] | None = None,
+) -> None:
+    """Retain the exact #175 phase and the fixed #195 worker exit category."""
+    with feedback_stage(stage):
+        try:
+            feedback_diagnostics.run_feedback_worker(
+                command,
+                stage=stage,
+                expected=expected,
+                timeout=timeout,
+                environment=environment,
+            )
+        except feedback_diagnostics.FeedbackDiagnostic as error:
+            note_feedback_failure(stage, FeedbackCode(error.code))
+            raise ValueError("feedback worker failed") from None
 
 
 def report_feedback_failure(error: Exception) -> None:
@@ -697,18 +727,18 @@ def run(tether: Path, refinery: Path) -> dict[str, Any]:
                 "prepare": FeedbackStage.LEGACY_PREPARE,
                 "collect": FeedbackStage.LEGACY_COLLECT,
             }.get(mode, FeedbackStage.LEGACY_FOLLOWUP)
-            with feedback_stage(stage):
-                completed = subprocess.run(
-                    command, env=environment, capture_output=True, timeout=40
-                )
-                expected = (
-                    expected_exit
-                    if expected_exit is not None
-                    else (70 if mode == "crash" else 0)
-                )
-                if completed.returncode != expected:
-                    note_feedback_failure(stage, FeedbackCode.WORKER_EXIT)
-                require(completed.returncode == expected)
+            expected = (
+                expected_exit
+                if expected_exit is not None
+                else (70 if mode == "crash" else 0)
+            )
+            run_feedback_worker(
+                command,
+                stage=stage,
+                expected=expected,
+                timeout=40,
+                environment=environment,
+            )
 
         for repeat in range(2):
             case = root / f"positive-{repeat}"

@@ -167,8 +167,69 @@ class FeedbackHeroTests(unittest.TestCase):
                     hygiene.diagnostic_summary(
                         {"id": "feedback-hero", "reported_diagnostic": found}
                     ),
-                    f"reported={expected}/worker_exit (unverified)",
+                    f"reported={expected}/worker_exit_other (unverified)",
                 )
+
+    def test_exact_worker_outcomes_use_only_fixed_codes(self) -> None:
+        stage = hero.FeedbackStage.BATCH_CRASH
+        boundary = ["PRIVATE_CANARY"]
+        for outcome, code in (
+            (0, "worker_unexpected_success"),
+            (1, "worker_exit_1"),
+            (2, "worker_exit_2"),
+            (-9, "worker_signalled"),
+            (126, "worker_exit_other"),
+            (subprocess.TimeoutExpired(boundary, 1), "worker_timeout"),
+            (OSError("PRIVATE_CANARY"), "worker_start_failed"),
+        ):
+            with self.subTest(code=code), hero.feedback_diagnostic_scope():
+                with (
+                    patch.object(subprocess, "run") as run_mock,
+                    redirect_stderr(io.StringIO()) as diagnostic,
+                ):
+                    if isinstance(outcome, Exception):
+                        run_mock.side_effect = outcome
+                    else:
+                        run_mock.return_value = subprocess.CompletedProcess(
+                            boundary, outcome, b"PRIVATE_CANARY", b"PRIVATE_CANARY"
+                        )
+                    try:
+                        hero.run_feedback_worker(
+                            boundary, stage=stage, expected=70, timeout=1
+                        )
+                    except ValueError as error:
+                        hero.report_feedback_failure(error)
+                    else:
+                        self.fail("mismatch did not fail")
+                self.assertNotIn("PRIVATE_CANARY", diagnostic.getvalue())
+                self.assertEqual(
+                    json.loads(diagnostic.getvalue()),
+                    {
+                        "type": "verification_diagnostic",
+                        "version": 1,
+                        "stage": "h10_batch_crash",
+                        "code": code,
+                    },
+                )
+                self.assertTrue(
+                    hygiene.diagnostic_allowed("h10_batch_crash", code, "feedback-hero")
+                )
+                self.assertFalse(
+                    hygiene.diagnostic_allowed("h10_batch_crash", code, "other-check")
+                )
+        with (
+            hero.feedback_diagnostic_scope(),
+            patch.object(
+                subprocess,
+                "run",
+                return_value=subprocess.CompletedProcess(
+                    boundary, 70, b"PRIVATE_CANARY", b"PRIVATE_CANARY"
+                ),
+            ),
+            redirect_stderr(io.StringIO()) as diagnostic,
+        ):
+            hero.run_feedback_worker(boundary, stage=stage, expected=70, timeout=1)
+        self.assertEqual(diagnostic.getvalue(), "")
 
     def test_all_batch_worker_phases_have_distinct_closed_diagnostics(self) -> None:
         mapping = materialized_feedback_hero.BATCH_WORKER_STAGES

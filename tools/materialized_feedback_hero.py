@@ -20,15 +20,14 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools.feedback_hero import (
     ROOT,
-    FeedbackCode,
     FeedbackStage,
     feedback_diagnostic_scope,
     feedback_stage,
     git,
-    note_feedback_failure,
     report_feedback_failure,
     require,
     rows,
+    run_feedback_worker,
     sha,
     verify_sources,
 )
@@ -1269,16 +1268,9 @@ def run_joint(tether: Path, refinery: Path) -> dict[str, Any]:
                 str(refinery),
             ]
             stage = BATCH_WORKER_STAGES[phase]
-            with feedback_stage(stage):
-                completed = subprocess.run(
-                    command,
-                    capture_output=True,
-                    timeout=20,
-                )
-                expected = 70 if phase == "crash" else 0
-                if completed.returncode != expected:
-                    note_feedback_failure(stage, FeedbackCode.WORKER_EXIT)
-                    raise ValueError("feedback worker failed")
+            run_feedback_worker(
+                command, stage=stage, expected=70 if phase == "crash" else 0, timeout=20
+            )
 
         for repeat in range(2):
             case = root / str(repeat)
