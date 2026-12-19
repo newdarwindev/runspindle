@@ -36,6 +36,13 @@ incomplete closure activates the lease. The original checkout remains clean.
 The JSON receipt records the exact composition revision, seven component pins,
 fixture digest and per-lane result. Its system acceptance field remains blocked.
 
+The [2026-12-08 Linux replay](h06-browser-handback-run-20261208.json) repeated
+normal and optimized Python 3.14.8 execution at composition
+`1522ad73cf97f9a4f087aaae56dd52e5d749040c`; both receipts were identical and
+the incomplete-closure mutation was detected. The three focused unit tests
+also passed. This confirms the Browser-only lane for that recorded composition;
+it does not add the missing Console, Core, viewer, or native desktop evidence.
+
 Local verification used Python 3.13.18 on macOS arm64, based on composition
 `fc68cb72528922217d50663c6761a148e1a3cb35`. The Browser pin was
 `595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3`. The three focused tests passed in
@@ -49,3 +56,29 @@ fe5374f4bd24b616e5b6464a78abbfe8ad34c17cce3e2f4527f9f38f227025ff  scenarios/brow
 69909bbba417a334d8638b47b0ab3771f1887c794785020d71d9463b1abb3247  tools/browser_handback_hero.py
 67300ecea7bc16ea8eea6d43ce849728626dfe0e798c5caf025df51ca5fc9223  tests/test_browser_handback_hero.py
 ```
+
+## Recorded pinned run: 2026-12-07
+
+The [2026-12-07 execution report](h06-browser-handback-run-20261207.json) binds
+the clean composition main commit `776e9f1051a9982dc5d9a238d14c9e283e9b850d`
+and the pinned Browser component. Normal and optimized Python each passed two
+independent runs and detected the incomplete-closure mutant. This is Browser
+component evidence only; Core ownership, Console viewer closure and joint H06
+acceptance remain open.
+
+## Pinned Console component check (2026-12-08)
+
+The pinned Console component suite also passed on Node 24.21.0:
+
+```sh
+npm test --prefix components/console
+```
+
+All 14 tests passed. The [receipt](h06-console-component-tests-20261208.json)
+binds the composition and Console pins, scenario and test-source digests. The
+projection tests exercise a synthetic `openPassive` callback: they verify
+deduplication, zero calls to the control boundary, closure of delayed or stale
+handles, and close-on-disposal. They do not start KasmVNC, PinchTab or a real
+desktop viewer. At the pinned Core revision there is no browser lease module;
+Core browser ownership, authenticated release and the joint path remain
+unimplemented or unqualified. H06 system acceptance stays blocked.

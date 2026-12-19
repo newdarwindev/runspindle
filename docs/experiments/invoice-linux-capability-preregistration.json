@@ -1,0 +1,135 @@
+{
+  "capsule_sha256": "0c749342f25cd12f1323ce83469b50552a51e040b889a03bbe9829b918e75283",
+  "context": 256,
+  "eligibility": {
+    "minimum_allowed": 8,
+    "minimum_exact": 7,
+    "require_all_four_correct": true,
+    "scheduled": 8
+  },
+  "maximum_new_tokens": 32,
+  "model_calls_before_run": 0,
+  "model_sha256": "b46661073c18e5b56a41fa320975f866a00def1ff08feef4718e013258896f8c",
+  "native_tree": {
+    "files": 61,
+    "sha256": "0868002ef791c30b87bbf158a3bc41ca9d0354a9ee466a5b204f63d78f6681f6"
+  },
+  "prompts": [
+    {
+      "card": "stone",
+      "ids_sha256": "03415d55f7fcfa98d23f7c82aaa457fe1533ec613e2938d46273253ef442a232",
+      "input_tokens": 157,
+      "prompt_sha256": "750c81bbfda5395803741f77ef7ed7118f6287d31e546aeb6ad572ddffc857d6"
+    },
+    {
+      "card": "mural",
+      "ids_sha256": "e198fe8562a218c8c18434fd4d97723e78d611ea76d329b2667eabcb17234b5d",
+      "input_tokens": 149,
+      "prompt_sha256": "67f81d4dc41887787ee86755a9ad0fb46a3efd582b9556a5f7b59cc127ba6bb1"
+    },
+    {
+      "card": "loom",
+      "ids_sha256": "1f5b4558bb93db0c4c0434e4e053e741b624b32f90a5c573049fa0605c925b0e",
+      "input_tokens": 156,
+      "prompt_sha256": "aa7c06cc5ba0a4c28efdae3c02945d847ef6fa7c82b3896a9531e9c2639ce8ec"
+    },
+    {
+      "card": "pavilion",
+      "ids_sha256": "566bec3fcf8a2f00c8c04fc070bbeb540e17479ef506985499a3202f270e7b6d",
+      "input_tokens": 157,
+      "prompt_sha256": "b3fafbf162c9e85304a86214bfa5a49eecd4619885ed004a16171fdf36899810"
+    },
+    {
+      "card": "prism",
+      "ids_sha256": "31c70ba9da43b43d9cc89587a66a5fa79527683ecabe3bce3a8e7b90654e2881",
+      "input_tokens": 149,
+      "prompt_sha256": "b9ccd3cac6773577ab4460b93bda693612cdb04d60bf8038b5b0e9241fa7d2e2"
+    },
+    {
+      "card": "rehearsal",
+      "ids_sha256": "8b050b17f97cc99e2338bd607c36abec39e3bfae1e3da0e7e4f9cd9ba03a0459",
+      "input_tokens": 149,
+      "prompt_sha256": "5f7b1a2804fd7995b7c4f26e4a27da4b83e881eeab86acdb88c3586bee63561a"
+    },
+    {
+      "card": "garden",
+      "ids_sha256": "336bec11f25231036de5eac0433daae74cf64e3bed0370dd5c9fd531fd5eda5a",
+      "input_tokens": 159,
+      "prompt_sha256": "f170f427eb1fc754c2856f8337b0035e7e9d3e0fda4e044da98115ae14352312"
+    },
+    {
+      "card": "textile",
+      "ids_sha256": "fea1c3f72a8373d74d85c49f18131779d2309c161768e035e111def7e06d49ca",
+      "input_tokens": 160,
+      "prompt_sha256": "0ca246339c66f8b65740055ffd998d9a52d0757e52e15239d1d5a26e4719cb3d"
+    }
+  ],
+  "resource_budget": {
+    "deadline_seconds_per_card": 120,
+    "deadline_seconds_total": 960,
+    "maximum_generated_tokens": 256,
+    "maximum_input_tokens": 1236,
+    "maximum_model_calls": 8,
+    "maximum_total_tokens": 1492,
+    "monetary_spend": 0,
+    "provider_calls": 0
+  },
+  "runtime": {
+    "bubblewrap_sha256": "263a40b4dca7b24d47c05bf2f64d05093dbefa8577c556c9a185040a173bf7b8",
+    "guard_sha256": "b5b72aaf547a993889d58ecea129b87647f9a7d4d9d0e0bf90d844a22fdc4a07",
+    "llama_cpp_release_archive_sha256": "6c2ac2df701df27020074f18fd2042078297250a5e40ba4e569092cef42c6a7e",
+    "llama_cpp_source_commit": "ba16f3f8c9ba560657c211d507039c3856d38d05",
+    "machine": "x86_64",
+    "model_revision": "Qwen/Qwen2.5-1.5B-Instruct-GGUF@91cad51170dc346986eccefdc2dd33a9da36ead9",
+    "model_sha256": "b46661073c18e5b56a41fa320975f866a00def1ff08feef4718e013258896f8c",
+    "native_runtime_tree": {
+      "files": 61,
+      "sha256": "0868002ef791c30b87bbf158a3bc41ca9d0354a9ee466a5b204f63d78f6681f6"
+    },
+    "network_isolation": {
+      "ipv4": "unreachable",
+      "ipv6": "unreachable",
+      "route_count": 0,
+      "unshared_network_namespace": true
+    },
+    "packages": {
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "tokenizers": "0.23.3"
+    },
+    "platform": "Linux-7.1.5+kali-amd64-x86_64-with-glibc2.43",
+    "python": "3.12.12",
+    "python_environment_tree": {
+      "files": 988,
+      "sha256": "cd8df62b114792fc37ed03c8783d5cfdf7f15aca7698bc4fd33c9a1c1cf65405"
+    },
+    "python_executable_sha256": "3008abbb48c1e2b0fa3072ae72334b9b352e1346ea3a20d34126a455f0c7bc66",
+    "python_wheels": {
+      "jinja2-3.1.6-py3-none-any.whl": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+      "markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": "8e124f974786f831d6043728e38296969d3579db8896fe004682f5758e613581",
+      "tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": "376851d22bcf9d650a5c3090bb83e6cf9e895fbf0595369fa4cd43c1f69b5f87"
+    },
+    "schema": "runspindle.invoice-linux-runtime.v1",
+    "tokenizer_revision": "Qwen/Qwen2.5-1.5B-Instruct@989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "tokenizer_tree": {
+      "files": 6,
+      "sha256": "5f9c23bd397a65957ecaefe7803d5cfbc7402c3ad7d565f2ddb4db09f3803efe"
+    }
+  },
+  "runtime_sha256": "d919627da6ddf64fbadb259821f31ec08d64ea1f4204fe302ea931ce91a0d38d",
+  "schema": "runspindle.invoice-linux-capability.v1",
+  "seed": 107,
+  "source_sha256": {
+    "tools/invoice_cpu_trial.py": "634e69f80346e13393f0ef3b1521893c99850ad2c20e044e3d07bdfb55545e25",
+    "tools/invoice_gguf_meter.py": "63e98c74f925308630a11809b1e18d2e6ba587eadff6cca505ccb7d0c3e1b381",
+    "tools/invoice_gguf_preflight.py": "7e9dcc5dc9ad9566adda4827f26be4bc89027ce1b34e22fc4d1981514f966568",
+    "tools/invoice_instruction_gate.py": "6981d65e0293cce7f13303dd77afa29d8885c6fe94c393ffa06a3692e17ef15d",
+    "tools/invoice_linux_capability.py": "44f4f52e9f5c7081e92e98692aff14a117b9cc4757721736a18becc7e2069c07",
+    "tools/invoice_linux_trial_guard.py": "b5b72aaf547a993889d58ecea129b87647f9a7d4d9d0e0bf90d844a22fdc4a07",
+    "tools/invoice_trial_plan.py": "ee714ef6c0dd2376e78ece5a6886c32fcada060e9f05291c2bbb04af262cb728"
+  },
+  "tokenizer_tree": {
+    "files": 6,
+    "sha256": "5f9c23bd397a65957ecaefe7803d5cfbc7402c3ad7d565f2ddb4db09f3803efe"
+  }
+}

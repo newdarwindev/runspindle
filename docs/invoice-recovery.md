@@ -35,7 +35,21 @@ The scorer opens the destination database read-only and checks applied rows and 
 | Matched model comparison and publication | The [frozen 20-arm plan](experiments/invoice-publication-preregistration.json) binds the ten-case fixture, model/runtime/configuration, grants, schedule, and scorer. The [paired result](experiments/invoice-publication-results.json) retains 22 unsupported raw Verified proposals, publishes zero false Verified claims, and reports two native duplicate writes versus zero journal duplicates. The original eight cases and two fresh-worker cases are reported separately. | Zero model-driven exact completions; four late phases ended with no verdict. The published Unknowns are not all independently justified Unknowns. No comparative success or production claim follows. |
 | Cost and human recovery | The paired receipt measures tokens, native and tokenizer CPU, wall time, process memory, and zero external provider calls. | Human recovery time, energy, and monetary cost are unmeasured. The scripted receipt leaves model and compute cost null. |
 
-The saved scripted receipt was refreshed after the phase-scoped confirmation gate changed the harness. Its 20 trial rows are unchanged; the `runner_sha256` now identifies the current code. The focused test rejects future receipt drift.
+The [previous scripted output](https://github.com/newdarwindev/runspindle/blob/776e9f1051a9982dc5d9a238d14c9e283e9b850d/docs/invoice-recovery-offline.json)
+still reproduces on its original source. The [observation and resume change](https://github.com/newdarwindev/runspindle/commit/febe147a33b39a1022492d10cd460691d83f7288)
+changed the runner digest. Repeating the scripted comparison on
+`dba8593d1ec43c0bdbc1f5ee18a2d0cae90b139e` reproduced all 20 trials and
+26 phase observations. Only `runner_sha256` changed. Python 3.12.12,
+3.13.12 and 3.14.8 each produced identical bytes in normal and optimized
+mode for each respective revision. The test compares the entire output.
+
+The Linux model trials have separate source inventories. For the original
+code, use the revisions that recorded the
+[first schedule](https://github.com/newdarwindev/runspindle/tree/c594fd7a6b937faa09a05d976965ae8077e515b8),
+[prompt v1](https://github.com/newdarwindev/runspindle/tree/4c2d27fd755c5601bf2859587a7c7cf6b0068ba0)
+and [prompt v2](https://github.com/newdarwindev/runspindle/tree/fb1e56560cd7fc7e8c8bf4a118a7a2213d8ed514)
+results. The scripted comparison made no model calls. It leaves the
+preregistered results unchanged.
 
 Both scripted strategies finished seven of ten cases Verified and three Unknown. Each preserved the pending case as Unknown before late settlement. There were zero duplicate writes, unauthorized writes or false successes in either unmodified arm. Native replay was sufficient for the keyed API. All 16 deterministic rows from the original eight cases also match their retained results. [Earlier eight-case receipt](https://github.com/newdarwindev/runspindle/blob/5b7383eecf4fd510ff9c130e3fb914512a5b54c8/docs/invoice-recovery-offline.json)
 

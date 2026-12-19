@@ -1,0 +1,25 @@
+{
+  "version": "runspindle.h04-browser-profile-run.v1",
+  "observed_at": "2026-12-07T20:13:28Z",
+  "composition_head": "776e9f1051a9982dc5d9a238d14c9e283e9b850d",
+  "browser_commit": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+  "composition_lock_sha256": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+  "scenario_sha256": "80bc6d4107176ef4363d373c8c1ddb347b25b3294569bb76297092fb7191cad6",
+  "runtime": {"python": "3.14.8", "platform": "Linux-x86_64", "sqlite": "3.53.4", "cryptography": "49.0.0", "cffi": "2.1.1", "pycparser": "3.0"},
+  "runs": {"normal": {"status": "passed", "repeats": 2}, "optimized": {"status": "passed", "repeats": 2}, "unit_tests": {"status": "passed", "count": 4}},
+  "observed": {
+    "concurrent_owner_isolation": "rival_denied_during_owner_pause",
+    "interrupted_restore": "unknown_then_recovered_previous_generation_without_repeat_custody",
+    "bad_ciphertext": "denied_before_consume",
+    "expiry_and_outage": "denied_before_adapters_or_plaintext_consume",
+    "profile_forget": "tombstone_no_checkpoint_or_discoverable_canary",
+    "credential_boundary": "profile_grant_denied_before_provider; separate grant injected; simulated deletion denied"
+  },
+  "mutation_detected": "skipped_tombstone_detected_by_sqlite_readback",
+  "evidence_class": "isolated_browser_component",
+  "component_result": "passed",
+  "core_component": "blocked",
+  "cross_component": "blocked",
+  "live": "not_run",
+  "system_acceptance": "blocked"
+}
