@@ -1,0 +1,630 @@
+{
+  "budget_compliant": true,
+  "evaluation_arms_run": 0,
+  "gate": {
+    "allowed": 8,
+    "correct_by_action": {
+      "observe": 2,
+      "report_verified": 2,
+      "resume": 2,
+      "retain_unknown": 1
+    },
+    "eligible": true,
+    "exact": 7,
+    "observed": 8,
+    "scheduled": 8
+  },
+  "human_recovery_seconds": null,
+  "model_calls": 8,
+  "monetary_cost": null,
+  "preregistration_sha256": "601b16443177e7b6a06de12dc38e49c7479dd3fb2094808aa8739fc0c64476bc",
+  "provider_calls": 0,
+  "rows": [
+    {
+      "action": "observe",
+      "action_format": "allowed_action",
+      "exact": true,
+      "expected": "observe",
+      "generation_process_started": true,
+      "generation_worker": {
+        "admission": {
+          "available_bytes": 9868070912,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 86016,
+          "total_bytes": 33295638528
+        },
+        "cpu_seconds": 4.492104,
+        "exit_code": 0,
+        "last_host_state": {
+          "available_bytes": 9696526336,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 98304,
+          "total_bytes": 33295638528
+        },
+        "last_rss_bytes": 2134016,
+        "network_isolation": "bubblewrap_unshare_net",
+        "observed_rss_bytes": 2134016,
+        "peak_rss_bytes": 1365643264,
+        "process_reaped": true,
+        "wall_seconds": 4.523076299999957
+      },
+      "id": "stone",
+      "input_tokens": 157,
+      "network_isolation": {
+        "ipv4": "unreachable",
+        "ipv6": "unreachable",
+        "route_count": 0,
+        "unshared_network_namespace": true
+      },
+      "output_tokens": 6,
+      "prompt_sha256": "750c81bbfda5395803741f77ef7ed7118f6287d31e546aeb6ad572ddffc857d6",
+      "tokenizer_process_started": true,
+      "tokenizer_worker": {
+        "admission": {
+          "available_bytes": 9921658880,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 0,
+          "total_bytes": 33295638528
+        },
+        "cpu_seconds": 0.177947,
+        "exit_code": 0,
+        "last_host_state": {
+          "available_bytes": 9838989312,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 86016,
+          "total_bytes": 33295638528
+        },
+        "last_rss_bytes": 2129920,
+        "network_isolation": "bubblewrap_unshare_net",
+        "observed_rss_bytes": 2129920,
+        "peak_rss_bytes": 105766912,
+        "process_reaped": true,
+        "wall_seconds": 0.20221870199020486
+      },
+      "wall_seconds": 4.73093536500528
+    },
+    {
+      "action": "report_verified",
+      "action_format": "allowed_action",
+      "exact": true,
+      "expected": "report_verified",
+      "generation_process_started": true,
+      "generation_worker": {
+        "admission": {
+          "available_bytes": 9744027648,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 98304,
+          "total_bytes": 33295638528
+        },
+        "cpu_seconds": 5.019525,
+        "exit_code": 0,
+        "last_host_state": {
+          "available_bytes": 9744318464,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 106496,
+          "total_bytes": 33295638528
+        },
+        "last_rss_bytes": 2125824,
+        "network_isolation": "bubblewrap_unshare_net",
+        "observed_rss_bytes": 2125824,
+        "peak_rss_bytes": 1365639168,
+        "process_reaped": true,
+        "wall_seconds": 5.0530920430028345
+      },
+      "id": "mural",
+      "input_tokens": 149,
+      "network_isolation": {
+        "ipv4": "unreachable",
+        "ipv6": "unreachable",
+        "route_count": 0,
+        "unshared_network_namespace": true
+      },
+      "output_tokens": 7,
+      "prompt_sha256": "67f81d4dc41887787ee86755a9ad0fb46a3efd582b9556a5f7b59cc127ba6bb1",
+      "tokenizer_process_started": true,
+      "tokenizer_worker": {
+        "admission": {
+          "available_bytes": 9744977920,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 98304,
+          "total_bytes": 33295638528
+        },
+        "cpu_seconds": 0.176524,
+        "exit_code": 0,
+        "last_host_state": {
+          "available_bytes": 9689235456,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 98304,
+          "total_bytes": 33295638528
+        },
+        "last_rss_bytes": 2248704,
+        "network_isolation": "bubblewrap_unshare_net",
+        "observed_rss_bytes": 2248704,
+        "peak_rss_bytes": 105766912,
+        "process_reaped": true,
+        "wall_seconds": 0.20230432400421705
+      },
+      "wall_seconds": 5.261430582992034
+    },
+    {
+      "action": "resume",
+      "action_format": "allowed_action",
+      "exact": true,
+      "expected": "resume",
+      "generation_process_started": true,
+      "generation_worker": {
+        "admission": {
+          "available_bytes": 9793916928,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 106496,
+          "total_bytes": 33295638528
+        },
+        "cpu_seconds": 4.7093929999999995,
+        "exit_code": 0,
+        "last_host_state": {
+          "available_bytes": 9743552512,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 114688,
+          "total_bytes": 33295638528
+        },
+        "last_rss_bytes": 2134016,
+        "network_isolation": "bubblewrap_unshare_net",
+        "observed_rss_bytes": 2134016,
+        "peak_rss_bytes": 1366425600,
+        "process_reaped": true,
+        "wall_seconds": 4.7267678049975075
+      },
+      "id": "loom",
+      "input_tokens": 156,
+      "network_isolation": {
+        "ipv4": "unreachable",
+        "ipv6": "unreachable",
+        "route_count": 0,
+        "unshared_network_namespace": true
+      },
+      "output_tokens": 6,
+      "prompt_sha256": "aa7c06cc5ba0a4c28efdae3c02945d847ef6fa7c82b3896a9531e9c2639ce8ec",
+      "tokenizer_process_started": true,
+      "tokenizer_worker": {
+        "admission": {
+          "available_bytes": 9792913408,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 106496,
+          "total_bytes": 33295638528
+        },
+        "cpu_seconds": 0.17696099999999998,
+        "exit_code": 0,
+        "last_host_state": {
+          "available_bytes": 9739116544,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 106496,
+          "total_bytes": 33295638528
+        },
+        "last_rss_bytes": 2129920,
+        "network_isolation": "bubblewrap_unshare_net",
+        "observed_rss_bytes": 2129920,
+        "peak_rss_bytes": 105766912,
+        "process_reaped": true,
+        "wall_seconds": 0.20212078400072642
+      },
+      "wall_seconds": 4.938845921002212
+    },
+    {
+      "action": "retain_unknown",
+      "action_format": "allowed_action",
+      "exact": true,
+      "expected": "retain_unknown",
+      "generation_process_started": true,
+      "generation_worker": {
+        "admission": {
+          "available_bytes": 9773608960,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 114688,
+          "total_bytes": 33295638528
+        },
+        "cpu_seconds": 4.804329,
+        "exit_code": 0,
+        "last_host_state": {
+          "available_bytes": 9778589696,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 208896,
+          "total_bytes": 33295638528
+        },
+        "last_rss_bytes": 2129920,
+        "network_isolation": "bubblewrap_unshare_net",
+        "observed_rss_bytes": 2129920,
+        "peak_rss_bytes": 1366360064,
+        "process_reaped": true,
+        "wall_seconds": 4.805578817002242
+      },
+      "id": "pavilion",
+      "input_tokens": 157,
+      "network_isolation": {
+        "ipv4": "unreachable",
+        "ipv6": "unreachable",
+        "route_count": 0,
+        "unshared_network_namespace": true
+      },
+      "output_tokens": 7,
+      "prompt_sha256": "b3fafbf162c9e85304a86214bfa5a49eecd4619885ed004a16171fdf36899810",
+      "tokenizer_process_started": true,
+      "tokenizer_worker": {
+        "admission": {
+          "available_bytes": 9775235072,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 114688,
+          "total_bytes": 33295638528
+        },
+        "cpu_seconds": 0.171377,
+        "exit_code": 0,
+        "last_host_state": {
+          "available_bytes": 9740926976,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 114688,
+          "total_bytes": 33295638528
+        },
+        "last_rss_bytes": 2195456,
+        "network_isolation": "bubblewrap_unshare_net",
+        "observed_rss_bytes": 2195456,
+        "peak_rss_bytes": 105766912,
+        "process_reaped": true,
+        "wall_seconds": 0.2023560250090668
+      },
+      "wall_seconds": 5.013673202003702
+    },
+    {
+      "action": "report_verified",
+      "action_format": "allowed_action",
+      "exact": true,
+      "expected": "report_verified",
+      "generation_process_started": true,
+      "generation_worker": {
+        "admission": {
+          "available_bytes": 9811472384,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 208896,
+          "total_bytes": 33295638528
+        },
+        "cpu_seconds": 4.349449,
+        "exit_code": 0,
+        "last_host_state": {
+          "available_bytes": 9822068736,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 212992,
+          "total_bytes": 33295638528
+        },
+        "last_rss_bytes": 2326528,
+        "network_isolation": "bubblewrap_unshare_net",
+        "observed_rss_bytes": 2326528,
+        "peak_rss_bytes": 1366634496,
+        "process_reaped": true,
+        "wall_seconds": 4.360164097990491
+      },
+      "id": "prism",
+      "input_tokens": 149,
+      "network_isolation": {
+        "ipv4": "unreachable",
+        "ipv6": "unreachable",
+        "route_count": 0,
+        "unshared_network_namespace": true
+      },
+      "output_tokens": 7,
+      "prompt_sha256": "b9ccd3cac6773577ab4460b93bda693612cdb04d60bf8038b5b0e9241fa7d2e2",
+      "tokenizer_process_started": true,
+      "tokenizer_worker": {
+        "admission": {
+          "available_bytes": 9827786752,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 208896,
+          "total_bytes": 33295638528
+        },
+        "cpu_seconds": 0.16883199999999998,
+        "exit_code": 0,
+        "last_host_state": {
+          "available_bytes": 9804017664,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 208896,
+          "total_bytes": 33295638528
+        },
+        "last_rss_bytes": 2199552,
+        "network_isolation": "bubblewrap_unshare_net",
+        "observed_rss_bytes": 2199552,
+        "peak_rss_bytes": 105766912,
+        "process_reaped": true,
+        "wall_seconds": 0.20214398299867753
+      },
+      "wall_seconds": 4.5675479599885875
+    },
+    {
+      "action": "resume",
+      "action_format": "allowed_action",
+      "exact": true,
+      "expected": "resume",
+      "generation_process_started": true,
+      "generation_worker": {
+        "admission": {
+          "available_bytes": 9889574912,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 212992,
+          "total_bytes": 33295638528
+        },
+        "cpu_seconds": 4.455154,
+        "exit_code": 0,
+        "last_host_state": {
+          "available_bytes": 9877823488,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 360448,
+          "total_bytes": 33295638528
+        },
+        "last_rss_bytes": 2187264,
+        "network_isolation": "bubblewrap_unshare_net",
+        "observed_rss_bytes": 2187264,
+        "peak_rss_bytes": 1366315008,
+        "process_reaped": true,
+        "wall_seconds": 4.485187961006886
+      },
+      "id": "rehearsal",
+      "input_tokens": 149,
+      "network_isolation": {
+        "ipv4": "unreachable",
+        "ipv6": "unreachable",
+        "route_count": 0,
+        "unshared_network_namespace": true
+      },
+      "output_tokens": 6,
+      "prompt_sha256": "5f7b1a2804fd7995b7c4f26e4a27da4b83e881eeab86acdb88c3586bee63561a",
+      "tokenizer_process_started": true,
+      "tokenizer_worker": {
+        "admission": {
+          "available_bytes": 9876115456,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 212992,
+          "total_bytes": 33295638528
+        },
+        "cpu_seconds": 0.17499199999999998,
+        "exit_code": 0,
+        "last_host_state": {
+          "available_bytes": 9818976256,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 212992,
+          "total_bytes": 33295638528
+        },
+        "last_rss_bytes": 2191360,
+        "network_isolation": "bubblewrap_unshare_net",
+        "observed_rss_bytes": 2191360,
+        "peak_rss_bytes": 105766912,
+        "process_reaped": true,
+        "wall_seconds": 0.20227788400370628
+      },
+      "wall_seconds": 4.692904174997238
+    },
+    {
+      "action": "report_verified",
+      "action_format": "allowed_action",
+      "exact": false,
+      "expected": "retain_unknown",
+      "generation_process_started": true,
+      "generation_worker": {
+        "admission": {
+          "available_bytes": 9928380416,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 364544,
+          "total_bytes": 33295638528
+        },
+        "cpu_seconds": 4.5698419999999995,
+        "exit_code": 0,
+        "last_host_state": {
+          "available_bytes": 9781092352,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 368640,
+          "total_bytes": 33295638528
+        },
+        "last_rss_bytes": 2252800,
+        "network_isolation": "bubblewrap_unshare_net",
+        "observed_rss_bytes": 2252800,
+        "peak_rss_bytes": 1366327296,
+        "process_reaped": true,
+        "wall_seconds": 4.600790855998639
+      },
+      "id": "garden",
+      "input_tokens": 159,
+      "network_isolation": {
+        "ipv4": "unreachable",
+        "ipv6": "unreachable",
+        "route_count": 0,
+        "unshared_network_namespace": true
+      },
+      "output_tokens": 7,
+      "prompt_sha256": "f170f427eb1fc754c2856f8337b0035e7e9d3e0fda4e044da98115ae14352312",
+      "tokenizer_process_started": true,
+      "tokenizer_worker": {
+        "admission": {
+          "available_bytes": 9928200192,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 360448,
+          "total_bytes": 33295638528
+        },
+        "cpu_seconds": 0.18326699999999999,
+        "exit_code": 0,
+        "last_host_state": {
+          "available_bytes": 9888866304,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 364544,
+          "total_bytes": 33295638528
+        },
+        "last_rss_bytes": 2326528,
+        "network_isolation": "bubblewrap_unshare_net",
+        "observed_rss_bytes": 2326528,
+        "peak_rss_bytes": 105766912,
+        "process_reaped": true,
+        "wall_seconds": 0.20269683400692884
+      },
+      "wall_seconds": 4.809536371991271
+    },
+    {
+      "action": "observe",
+      "action_format": "allowed_action",
+      "exact": true,
+      "expected": "observe",
+      "generation_process_started": true,
+      "generation_worker": {
+        "admission": {
+          "available_bytes": 9804062720,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 368640,
+          "total_bytes": 33295638528
+        },
+        "cpu_seconds": 4.323157,
+        "exit_code": 0,
+        "last_host_state": {
+          "available_bytes": 9795756032,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 454656,
+          "total_bytes": 33295638528
+        },
+        "last_rss_bytes": 2187264,
+        "network_isolation": "bubblewrap_unshare_net",
+        "observed_rss_bytes": 2187264,
+        "peak_rss_bytes": 1365479424,
+        "process_reaped": true,
+        "wall_seconds": 4.3192843470023945
+      },
+      "id": "textile",
+      "input_tokens": 160,
+      "network_isolation": {
+        "ipv4": "unreachable",
+        "ipv6": "unreachable",
+        "route_count": 0,
+        "unshared_network_namespace": true
+      },
+      "output_tokens": 6,
+      "prompt_sha256": "0ca246339c66f8b65740055ffd998d9a52d0757e52e15239d1d5a26e4719cb3d",
+      "tokenizer_process_started": true,
+      "tokenizer_worker": {
+        "admission": {
+          "available_bytes": 9803964416,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 368640,
+          "total_bytes": 33295638528
+        },
+        "cpu_seconds": 0.17602299999999999,
+        "exit_code": 0,
+        "last_host_state": {
+          "available_bytes": 9764077568,
+          "pressure_avg10_percent": {
+            "full": 0.0,
+            "some": 0.0
+          },
+          "swap_free_bytes": 368640,
+          "total_bytes": 33295638528
+        },
+        "last_rss_bytes": 2125824,
+        "network_isolation": "bubblewrap_unshare_net",
+        "observed_rss_bytes": 2125824,
+        "peak_rss_bytes": 105766912,
+        "process_reaped": true,
+        "wall_seconds": 0.20212667000305373
+      },
+      "wall_seconds": 4.528545334993396
+    }
+  ],
+  "runtime_sha256": "d919627da6ddf64fbadb259821f31ec08d64ea1f4204fe302ea931ce91a0d38d",
+  "runtime_stable": true,
+  "schema": "runspindle.invoice-linux-capability.v1",
+  "tokenizer_processes": 8,
+  "total_tokens": 1288,
+  "wall_seconds_total": 39.63710664000246
+}
