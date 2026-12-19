@@ -452,12 +452,11 @@ class FeedbackHeroTests(unittest.TestCase):
         "candidate source checkouts must be explicitly prepared; no fetch/fallback",
     )
     def test_actual_pinned_stores_twice_restart_negatives_and_mutation(self) -> None:
-        # The Tether-only phase must start without Refinery, independent of test order.
+        # Run without -B: the observer must not write to pinned source checkouts.
         child = subprocess.run(
             [
                 sys.executable,
                 "-I",
-                "-B",
                 *(["-O"] if sys.flags.optimize else []),
                 str(Path(hero.__file__).resolve()),
                 "--tether",
@@ -479,6 +478,10 @@ class FeedbackHeroTests(unittest.TestCase):
         self.assertEqual(result["precommit_process_crash_recovery"], "passed")
         self.assertTrue(result["deliberate_mutation_detected"])
         self.assertEqual(result["system_acceptance"], "blocked")
+        for candidate in ("TETHER", "REFINERY"):
+            with self.subTest(candidate=candidate):
+                root = Path(os.environ[f"RUNSPINDLE_FEEDBACK_HERO_{candidate}"])
+                self.assertEqual(hero.git(root, "ls-files", "--others"), "")
 
     @unittest.skipUnless(
         os.environ.get("RUNSPINDLE_FEEDBACK_HERO_REFINERY")

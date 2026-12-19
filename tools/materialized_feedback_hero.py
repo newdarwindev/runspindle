@@ -748,6 +748,8 @@ def observe(root: Path, refinery: Path) -> dict[str, Any]:
     require(set(events) == {sample["output_id"] for sample in SAMPLES})
 
     snapshot = (root / "snapshot").read_text(encoding="ascii")
+    old_dont_write = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
     sys.path.insert(0, str(refinery))
     try:
         from refinery import storage
@@ -765,6 +767,7 @@ def observe(root: Path, refinery: Path) -> dict[str, Any]:
             store.close()
     finally:
         sys.path.remove(str(refinery))
+        sys.dont_write_bytecode = old_dont_write
 
     materialized: dict[str, tuple[dict[str, Any], bytes, bytes, bytes]] = {}
     for (

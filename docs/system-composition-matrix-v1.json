@@ -253,7 +253,7 @@
         "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
         "scenarios/feedback-collection-current-v1.json": "3efb21dc53fcbe8f730ee8697b16507220b7ab921fe05c4393b1ac6784360202",
         "tools/feedback_diagnostic_context.py": "53fa29999fcd78bbb28ae34b327e3b40c696537442851aad017e4d0b6af85db9",
-        "tools/feedback_hero.py": "843a25d16dd7741d3ac1ad65ef7776ed87184b4402444be163fbf7d33e0340da"
+        "tools/feedback_hero.py": "b0a4b305765d489831f4b28bc5d6bc628721db0f367425b990a2feab55431c2c"
       },
       "status": "not_run"
     },
