@@ -1219,6 +1219,24 @@ def verify_family_split(refinery: Path) -> dict[str, Any]:
         sys.dont_write_bytecode = old_dont_write
 
 
+BATCH_WORKER_STAGES = {
+    "prepare": FeedbackStage.BATCH_PREPARE,
+    "materialize": FeedbackStage.BATCH_MATERIALIZE,
+    "crash": FeedbackStage.BATCH_CRASH,
+    "duplicate_add": FeedbackStage.BATCH_DUPLICATE_ADD,
+    "replay": FeedbackStage.BATCH_REPLAY,
+    "wrong_purpose": FeedbackStage.BATCH_WRONG_PURPOSE,
+    "denied_consent": FeedbackStage.BATCH_DENIED_CONSENT,
+    "remove": FeedbackStage.BATCH_REMOVE,
+    "duplicate_remove": FeedbackStage.BATCH_DUPLICATE_REMOVE,
+    "delayed_add": FeedbackStage.BATCH_DELAYED_ADD,
+    "source_revoked": FeedbackStage.BATCH_SOURCE_REVOKED,
+    "withdraw": FeedbackStage.BATCH_WITHDRAW,
+    "withdrawn": FeedbackStage.BATCH_WITHDRAWN,
+    "mutant": FeedbackStage.BATCH_MUTANT,
+}
+
+
 @feedback_stage(FeedbackStage.BATCH_FOLLOWUP)
 def run_joint(tether: Path, refinery: Path) -> dict[str, Any]:
     tether, refinery = tether.absolute(), refinery.absolute()
@@ -1247,10 +1265,7 @@ def run_joint(tether: Path, refinery: Path) -> dict[str, Any]:
                 "--refinery",
                 str(refinery),
             ]
-            stage = {
-                "prepare": FeedbackStage.BATCH_PREPARE,
-                "materialize": FeedbackStage.BATCH_MATERIALIZE,
-            }.get(phase, FeedbackStage.BATCH_FOLLOWUP)
+            stage = BATCH_WORKER_STAGES[phase]
             with feedback_stage(stage):
                 completed = subprocess.run(
                     command,

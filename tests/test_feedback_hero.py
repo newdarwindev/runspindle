@@ -170,6 +170,20 @@ class FeedbackHeroTests(unittest.TestCase):
                     f"reported={expected}/worker_exit (unverified)",
                 )
 
+    def test_all_batch_worker_phases_have_distinct_closed_diagnostics(self) -> None:
+        mapping = materialized_feedback_hero.BATCH_WORKER_STAGES
+        self.assertEqual(set(mapping), set(materialized_feedback_hero.PHASES))
+        self.assertEqual(len(set(mapping.values())), len(mapping))
+        for phase, stage in mapping.items():
+            with self.subTest(phase=phase):
+                self.assertEqual(stage, "h10_batch_" + phase)
+                self.assertTrue(
+                    hygiene.diagnostic_allowed(stage, "worker_exit", "feedback-hero")
+                )
+                self.assertFalse(
+                    hygiene.diagnostic_allowed(stage, "worker_exit", "other-check")
+                )
+
     def test_feedback_diagnostic_rejects_extras_unknown_values_and_wrong_checks(
         self,
     ) -> None:
