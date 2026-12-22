@@ -14,6 +14,7 @@ import unittest
 from collections.abc import Iterator, Sequence
 from contextlib import closing
 from typing import Any
+from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 source = ROOT / "tools/runtime_integration_scenario.py"
@@ -242,6 +243,30 @@ def host_fixture(root: pathlib.Path, before: bool = False) -> dict[str, Any]:
 
 
 class Oracles(unittest.TestCase):
+    def test_repeat_hashes_bind_component_and_independent_observations(self) -> None:
+        independent = [[{"effect_count": 1}], [{"effect_count": 1}]]
+        component = [[{"outcome": "ok"}], [{"outcome": "ok"}]]
+        digests = scenario.repeated_outcome_digests(independent, component)
+        self.assertEqual(len(digests), 2)
+        self.assertEqual(digests[0], digests[1])
+        expected = hashlib.sha256(
+            json.dumps(
+                {
+                    "independent_observations": independent[0],
+                    "component_outcomes": component[0],
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode()
+        ).hexdigest()
+        self.assertEqual(digests[0], expected)
+        self.assertNotEqual(
+            digests,
+            scenario.repeated_outcome_digests(
+                independent, [[{"outcome": "changed"}], [{"outcome": "changed"}]]
+            ),
+        )
+
     def test_required_unexercised_gates_and_unknown_versions_never_pass(self):
         value = json.loads(scenario.MANIFEST.read_text())
         self.assertEqual(scenario.validate_manifest(value), value)
@@ -257,6 +282,429 @@ class Oracles(unittest.TestCase):
                 scenario.validate_manifest(changed)
         self.assertEqual(scenario.aggregate("passed"), "blocked")
         self.assertEqual(scenario.aggregate("failed"), "failed")
+
+    def test_issue_matrix_blocks_stale_and_missing_joint_receipts(self) -> None:
+        matrix = scenario.load_evidence_matrix(ROOT)
+        self.assertEqual(len(matrix["phases"]), 12)
+        self.assertEqual(matrix["aggregate"], "blocked")
+        self.assertTrue(all(row["status"] == "blocked" for row in matrix["phases"]))
+        self.assertTrue(
+            all(row["current_joint_receipt"] is None for row in matrix["phases"])
+        )
+        self.assertEqual(scenario.aggregate("passed", matrix["aggregate"]), "blocked")
+        self.assertEqual(scenario.aggregate("passed", "failed"), "failed")
+        self.assertEqual(scenario.aggregate("passed", "passed"), "blocked")
+
+        complete_phases = copy.deepcopy(matrix)
+        for row in complete_phases["phases"]:
+            row["status"] = "passed"
+        self.assertEqual(scenario.matrix_status(complete_phases), "blocked")
+        complete_phases["joint_run_status"] = "failed"
+        self.assertEqual(scenario.matrix_status(complete_phases), "failed")
+
+    def test_issue_matrix_rejects_missing_phase_and_changed_source(self) -> None:
+        matrix = scenario.load_evidence_matrix(ROOT)
+        missing = copy.deepcopy(matrix)
+        missing["phases"].pop()
+        with self.assertRaises(scenario.Blocked):
+            scenario.validate_evidence_matrix(missing, ROOT)
+
+        changed = copy.deepcopy(matrix)
+        changed["phases"][0]["source_files"][0]["sha256"] = "0" * 64
+        with self.assertRaises(scenario.Blocked):
+            scenario.validate_evidence_matrix(changed, ROOT)
+
+    def test_rehashed_stale_fixture_pin_cannot_pass(self) -> None:
+        cases = (
+            ("scenarios/browser-handback-v1.json", "browser_commit"),
+            ("scenarios/console-freshness-v1.json", "console_commit"),
+            ("scenarios/host-session-freshness-v1.json", "components"),
+            ("scenarios/platform-fleet-freshness-v1.json", "components"),
+            ("scenarios/h09-passive-candidates-v1.json", "composition_pins"),
+        )
+        read = pathlib.Path.read_bytes
+        for name, field in cases:
+            with self.subTest(fixture=name):
+                matrix = scenario.load_evidence_matrix(ROOT)
+                entry = next(
+                    item
+                    for row in matrix["phases"]
+                    for item in row["fixtures"]
+                    if item["path"] == name
+                )
+                path = ROOT / name
+                fixture = json.loads(read(path))
+                if field.endswith("_commit"):
+                    fixture[field] = "0" * 40
+                else:
+                    fixture[field]["core"] = "0" * 40
+                data = json.dumps(fixture).encode()
+                entry["sha256"] = hashlib.sha256(data).hexdigest()
+
+                def stale(file: pathlib.Path) -> bytes:
+                    return data if file == path else read(file)
+
+                with (
+                    patch.object(pathlib.Path, "read_bytes", stale),
+                    self.assertRaisesRegex(
+                        scenario.Blocked, "differ.*composition lock"
+                    ),
+                ):
+                    scenario.validate_evidence_matrix(matrix, ROOT)
+
+    def test_archived_h02_receipt_cannot_qualify_current_pins(self) -> None:
+        matrix = scenario.load_evidence_matrix(ROOT)
+        row = next(r for r in matrix["phases"] if r["phase"] == "H02")
+        path = "docs/composition-h02-phase-receipt-20261207.json"
+        row["status"] = "passed"
+        row["current_joint_receipt"] = {
+            "path": path,
+            "sha256": hashlib.sha256((ROOT / path).read_bytes()).hexdigest(),
+        }
+        with self.assertRaisesRegex(scenario.Blocked, "exact phase evidence"):
+            scenario.validate_evidence_matrix(matrix, ROOT)
+
+    def test_issue_matrix_rejects_pass_without_exact_receipt(self) -> None:
+        matrix = scenario.load_evidence_matrix(ROOT)
+        changed = copy.deepcopy(matrix)
+        changed["phases"][0]["status"] = "passed"
+        with self.assertRaises(scenario.Blocked):
+            scenario.validate_evidence_matrix(changed, ROOT)
+
+    def test_phase_receipt_requires_a_hash_matched_repeated_lane_report(self) -> None:
+        matrix = scenario.load_evidence_matrix(ROOT)
+        phase = matrix["phases"][0]
+        phase_name = phase["phase"]
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "composition.lock.json").write_bytes(
+                (ROOT / "composition.lock.json").read_bytes()
+            )
+            paths: set[str] = set()
+            for row in matrix["phases"]:
+                for field in ("fixtures", "source_files", "prior_evidence"):
+                    paths.update(entry["path"] for entry in row[field])
+            for relative in paths:
+                destination = root / relative
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes((ROOT / relative).read_bytes())
+
+            independent_observations = [{"effect_count": 1}]
+            component_outcomes = [{"outcome": "ok"}]
+            repeat_hashes = scenario.repeated_outcome_digests(
+                [independent_observations, independent_observations],
+                [component_outcomes, component_outcomes],
+            )
+            report = {
+                "schema_version": "runspindle.integration-scenario-report.v1",
+                "lane": phase_name,
+                "lane_status": "passed",
+                "evidence_class": "isolated_integration",
+                "repeat_runs": 2,
+                "repeat_outcome_sha256": repeat_hashes,
+                "aggregate": "blocked",
+                "independent_observations": independent_observations,
+                "component_outcomes": component_outcomes,
+                "sources": {
+                    "components": {
+                        name: {"commit": item["commit"], "path": item["path"]}
+                        for name, item in matrix["components"].items()
+                    }
+                },
+            }
+            report_path = "docs/synthetic-phase-run.json"
+            report_file = root / report_path
+            report_file.parent.mkdir(parents=True, exist_ok=True)
+            report_bytes = json.dumps(report, sort_keys=True).encode()
+            report_file.write_bytes(report_bytes)
+
+            def digest(value: bytes) -> str:
+                return hashlib.sha256(value).hexdigest()
+
+            phase_receipt = {
+                "schema": "runspindle.composition-phase-receipt.v1",
+                "phase": phase_name,
+                "composition_lock_sha256": matrix["composition_lock_sha256"],
+                "dependency_component_pins": phase["dependency_component_pins"],
+                "source_sha256": {
+                    entry["path"]: entry["sha256"] for entry in phase["source_files"]
+                },
+                "fixture_sha256": {
+                    entry["path"]: entry["sha256"] for entry in phase["fixtures"]
+                },
+                "repeat_runs": 2,
+                "repeat_outcome_sha256": repeat_hashes,
+                "identity_chain_sha256": "b" * 64,
+                "independent_observations_sha256": hashlib.sha256(
+                    json.dumps(
+                        report["independent_observations"],
+                        sort_keys=True,
+                        separators=(",", ":"),
+                    ).encode()
+                ).hexdigest(),
+                "evidence_report": report_path,
+                "evidence_report_sha256": digest(report_bytes),
+            }
+            receipt_path = "docs/synthetic-phase-receipt.json"
+            receipt_file = root / receipt_path
+            receipt_bytes = json.dumps(phase_receipt, sort_keys=True).encode()
+            receipt_file.write_bytes(receipt_bytes)
+            phase["status"] = "passed"
+            phase["current_joint_receipt"] = {
+                "path": receipt_path,
+                "sha256": digest(receipt_bytes),
+            }
+            self.assertEqual(
+                scenario.validate_evidence_matrix(matrix, root)["phases"][0]["status"],
+                "passed",
+            )
+
+            failed_bytes = json.dumps(dict(report, aggregate="failed")).encode()
+            report_file.write_bytes(failed_bytes)
+            phase_receipt["evidence_report_sha256"] = digest(failed_bytes)
+            receipt_bytes = json.dumps(phase_receipt, sort_keys=True).encode()
+            receipt_file.write_bytes(receipt_bytes)
+            phase["current_joint_receipt"]["sha256"] = digest(receipt_bytes)
+            with self.assertRaisesRegex(
+                scenario.Blocked, "joint receipt does not bind"
+            ):
+                scenario.validate_evidence_matrix(matrix, root)
+
+            report["component_outcomes"][0]["outcome"] = "changed"
+            changed_report_bytes = json.dumps(report, sort_keys=True).encode()
+            report_file.write_bytes(changed_report_bytes)
+            phase_receipt["evidence_report_sha256"] = digest(changed_report_bytes)
+            receipt_bytes = json.dumps(phase_receipt, sort_keys=True).encode()
+            receipt_file.write_bytes(receipt_bytes)
+            phase["current_joint_receipt"]["sha256"] = digest(receipt_bytes)
+            with self.assertRaisesRegex(
+                scenario.Blocked, "joint receipt does not bind"
+            ):
+                scenario.validate_evidence_matrix(matrix, root)
+
+            report["component_outcomes"][0]["outcome"] = "ok"
+            report_bytes = json.dumps(report, sort_keys=True).encode()
+            report_file.write_bytes(report_bytes)
+            phase_receipt["evidence_report_sha256"] = digest(report_bytes)
+            receipt_bytes = json.dumps(phase_receipt, sort_keys=True).encode()
+            receipt_file.write_bytes(receipt_bytes)
+            phase["current_joint_receipt"]["sha256"] = digest(receipt_bytes)
+
+            report_file.write_bytes(report_bytes + b" ")
+            with self.assertRaisesRegex(scenario.Blocked, "digest mismatch"):
+                scenario.validate_evidence_matrix(matrix, root)
+
+            report_file.write_bytes(report_bytes)
+            phase_receipt["independent_observations_sha256"] = "not-a-digest"
+            receipt_bytes = json.dumps(phase_receipt, sort_keys=True).encode()
+            receipt_file.write_bytes(receipt_bytes)
+            phase["current_joint_receipt"]["sha256"] = digest(receipt_bytes)
+            with self.assertRaisesRegex(
+                scenario.Blocked, "joint receipt does not bind"
+            ):
+                scenario.validate_evidence_matrix(matrix, root)
+
+            phase_receipt["independent_observations_sha256"] = "d" * 64
+            receipt_bytes = json.dumps(phase_receipt, sort_keys=True).encode()
+            receipt_file.write_bytes(receipt_bytes)
+            phase["current_joint_receipt"]["sha256"] = digest(receipt_bytes)
+            with self.assertRaisesRegex(
+                scenario.Blocked, "joint receipt does not bind"
+            ):
+                scenario.validate_evidence_matrix(matrix, root)
+
+            phase_receipt["independent_observations_sha256"] = hashlib.sha256(
+                json.dumps(
+                    report["independent_observations"],
+                    sort_keys=True,
+                    separators=(",", ":"),
+                ).encode()
+            ).hexdigest()
+            report["repeat_outcome_sha256"] = ["e" * 64, "e" * 64]
+            report_bytes = json.dumps(report, sort_keys=True).encode()
+            report_file.write_bytes(report_bytes)
+            phase_receipt["evidence_report_sha256"] = digest(report_bytes)
+            receipt_bytes = json.dumps(phase_receipt, sort_keys=True).encode()
+            receipt_file.write_bytes(receipt_bytes)
+            phase["current_joint_receipt"]["sha256"] = digest(receipt_bytes)
+            with self.assertRaisesRegex(
+                scenario.Blocked, "joint receipt does not bind"
+            ):
+                scenario.validate_evidence_matrix(matrix, root)
+
+            phase_receipt["repeat_outcome_sha256"] = ["bad", "bad"]
+            receipt_bytes = json.dumps(phase_receipt, sort_keys=True).encode()
+            receipt_file.write_bytes(receipt_bytes)
+            phase["current_joint_receipt"]["sha256"] = digest(receipt_bytes)
+            with self.assertRaisesRegex(
+                scenario.Blocked, "joint receipt does not bind"
+            ):
+                scenario.validate_evidence_matrix(matrix, root)
+
+    def test_joint_identity_is_bound_by_each_decoded_phase_receipt(self) -> None:
+        matrix = json.loads(scenario.EVIDENCE_MATRIX.read_bytes())
+        chain = {key: "synthetic-" + key for key in matrix["joint_identity_fields"]}
+
+        def encode(value: object) -> bytes:
+            return json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+
+        def digest(value: object) -> str:
+            return hashlib.sha256(encode(value)).hexdigest()
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+
+            def store(name: str, data: object) -> dict[str, str]:
+                (root / name).write_bytes(encode(data))
+                return {"path": name, "sha256": digest(data)}
+
+            (root / "composition.lock.json").write_bytes(
+                (ROOT / "composition.lock.json").read_bytes()
+            )
+            fixture = store("fixture.json", {"version": "synthetic.v1"})
+            source_ref = store("source.json", {"synthetic": True})
+            components = {
+                name: {"commit": item["commit"], "path": item["path"]}
+                for name, item in matrix["components"].items()
+            }
+            hashes: dict[str, str] = {}
+            for row in matrix["phases"]:
+                phase = row["phase"]
+                row.update(
+                    fixtures=[dict(fixture, schema="synthetic.v1")],
+                    source_files=[source_ref],
+                    prior_evidence=[],
+                    status="passed",
+                )
+                outcomes = {
+                    "independent_observations": [{"synthetic": phase}],
+                    "component_outcomes": [{"outcome": phase}],
+                }
+                common = {
+                    "repeat_runs": 2,
+                    "repeat_outcome_sha256": [digest(outcomes)] * 2,
+                }
+                report = store(
+                    phase + "-report.json",
+                    {
+                        **common,
+                        **outcomes,
+                        "schema_version": "runspindle.integration-scenario-report.v1",
+                        "lane": phase,
+                        "lane_status": "passed",
+                        "aggregate": "blocked",
+                        "evidence_class": "isolated_integration",
+                        "sources": {"components": components},
+                    },
+                )
+                ref = store(
+                    phase + ".json",
+                    {
+                        **common,
+                        "schema": "runspindle.composition-phase-receipt.v1",
+                        "phase": phase,
+                        "composition_lock_sha256": matrix["composition_lock_sha256"],
+                        "dependency_component_pins": row["dependency_component_pins"],
+                        "fixture_sha256": {fixture["path"]: fixture["sha256"]},
+                        "source_sha256": {source_ref["path"]: source_ref["sha256"]},
+                        "identity_chain_sha256": digest(chain),
+                        "independent_observations_sha256": digest(
+                            outcomes["independent_observations"]
+                        ),
+                        "evidence_report": report["path"],
+                        "evidence_report_sha256": report["sha256"],
+                    },
+                )
+                row["current_joint_receipt"] = ref
+                hashes[phase] = ref["sha256"]
+
+            joint = {
+                "schema": "runspindle.composition-joint-receipt.v1",
+                "composition_lock_sha256": matrix["composition_lock_sha256"],
+                "phase_receipt_sha256": hashes,
+                "identity_chain": chain,
+                "identity_chain_sha256": digest(chain),
+                "restart_checkpoints": matrix["restart_checkpoints"],
+                "independent_observation_sha256": {
+                    key: digest(key)
+                    for key in matrix["independent_observation_dimensions"]
+                },
+                "repeat_runs": 2,
+                "repeat_outcome_sha256": [digest(hashes)] * 2,
+                "deliberately_broken_case_detected": True,
+                "teardown": "passed",
+            }
+            matrix.update(
+                joint_run_status="passed", joint_run_receipt=store("joint.json", joint)
+            )
+            matrix["aggregate"] = scenario.matrix_status(matrix)
+            documents = {root / "joint.json"}
+            for phase in hashes:
+                documents.update(
+                    {root / f"{phase}.json", root / f"{phase}-report.json"}
+                )
+            reads: list[pathlib.Path] = []
+            read = pathlib.Path.read_bytes
+
+            def counted(path: pathlib.Path) -> bytes:
+                if path in documents or path == ROOT / "composition.lock.json":
+                    reads.append(path)
+                return read(path)
+
+            with patch.object(pathlib.Path, "read_bytes", counted):
+                result = scenario.validate_evidence_matrix(matrix, root)
+            self.assertEqual(result["aggregate"], "passed")
+            self.assertCountEqual(reads, documents)
+
+            for name, label in (
+                ("H01.json", "joint receipt"),
+                ("H01-report.json", "phase evidence report"),
+                ("joint.json", "joint receipt"),
+            ):
+                with self.subTest(document=name):
+                    path = root / name
+                    original = path.read_bytes()
+                    path.write_bytes(original + b" ")
+                    try:
+                        with self.assertRaisesRegex(
+                            scenario.Blocked, label + " digest mismatch"
+                        ):
+                            scenario.validate_evidence_matrix(matrix, root)
+                    finally:
+                        path.write_bytes(original)
+
+            with self.assertRaisesRegex(
+                scenario.Blocked, "contradicts the composition aggregate"
+            ):
+                scenario.validate_evidence_matrix(
+                    dict(matrix, aggregate="blocked"), root
+                )
+            row = matrix["phases"][0]
+            ref = row["current_joint_receipt"]
+            ref["identity_chain_sha256"] = digest(chain)
+            with self.assertRaisesRegex(
+                scenario.Blocked, "lacks a current joint receipt"
+            ):
+                scenario.validate_evidence_matrix(matrix, root)
+            del ref["identity_chain_sha256"]
+
+            # Rebind both files so only the first phase identity disagrees.
+            receipt = json.loads((root / ref["path"]).read_bytes())
+            for bad in (digest("different chain"), "malformed", None):
+                with self.subTest(identity=bad):
+                    receipt["identity_chain_sha256"] = bad
+                    ref.update(store(ref["path"], receipt))
+                    hashes[row["phase"]] = ref["sha256"]
+                    joint["repeat_outcome_sha256"] = [digest(hashes)] * 2
+                    matrix["joint_run_receipt"] = store("joint.json", joint)
+                    reason = (
+                        "complete composition matrix"
+                        if bad == digest("different chain")
+                        else "exact phase evidence"
+                    )
+                    with self.assertRaisesRegex(scenario.Blocked, reason):
+                        scenario.validate_evidence_matrix(matrix, root)
 
     def test_independent_host_ledger_accepts_exact_identity_and_detects_duplicate(self):
         with tempfile.TemporaryDirectory() as directory:

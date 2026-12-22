@@ -1,6 +1,6 @@
 # H02 and H07 composition lanes
 
-These are two independently runnable isolated development lanes:
+Both isolated development lanes require matching prepared artifacts.
 
 - H02: real core, immutable pinned Rust host library and pinned Temporal; scripted
   native peer. No native app-server wire compatibility is claimed.
@@ -12,11 +12,39 @@ synthetic fixture format unchanged. Component gitlinks/lock entries and core's
 host library Cargo revision must agree. Preparation pins exact dependencies,
 bundled SQLite bytes, notices, toolchain, source, executable and image. Missing
 or mismatching preparation blocks a lane; no service/runner is substituted.
-Use the reviewed `delivery-runtime` prepared artifact matching
-`components/core/docs/runtime-build.json`. Explicit acquisition/build is
-`python3 components/core/tools/prepare_temporal_runtime.py --acquire --features delivery-runtime`.
-It produces a candidate; a different image/build record needs separate
-qualification and must not silently replace the committed record.
+
+## Current composition and historical evidence
+
+This candidate retains all seven pins from root `64fc1b98`, including Core
+`18b5d653` and Browser `595dd6e7`. Neither lane was rerun on this revision.
+Core's committed `docs/runtime-build.json` declares `verified-authority`.
+The H02 and H07 preflight feature lists exclude that exact value. Prepared
+execution remains blocked pending a reviewed compatibility change.
+
+Run the inventory and the separate system gate without starting a runtime.
+
+```sh
+python3 tools/runtime_integration_scenario.py --check-matrix
+python3 tools/system_composition_gate.py docs/system-composition-current-evidence.json
+```
+
+The inventory currently exits 78 with twelve blocked phases and a joint run
+of `not_run`. Exit 78 with a `reason` instead of phases indicates invalid or
+unavailable inputs. Exit 1 indicates failure. An inventory pass would require
+twelve matching phase receipts and a repeated joint receipt with one identity
+chain. The system gate separately requires independent observations and teardown.
+
+The [December 7 summary](issue-155-exact-session-recovery-evidence-20261207.json)
+and December 8 Temporal reports use composition Core `d2755b2c`. The archived
+[H02 receipt](composition-h02-phase-receipt-20261207.json) also binds an earlier
+driver. Its [report](H02-pinned-integration-run-20261207.json) lacks the per-run
+outcome digests. Preserve both files unchanged. The historical H07 Tether runs
+used separate Core candidates [89c659c9](H07-tether-delivery-current-20261208.json)
+and [8fd35362](H07-tether-delivery-evidence.json) with synthetic destinations.
+None of these reports supplies a current phase receipt.
+
+For a future authorized run with matching dependencies, use fresh report
+paths. Each lane records the two outcome digests and the inventory it checked.
 
 ```sh
 python3 tools/check_library_pins.py

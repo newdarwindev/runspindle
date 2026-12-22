@@ -115,6 +115,33 @@ launch, session rebind, skipped validation, changed-byte and fabricated-receipt
 mutations must fail behavioral assertions. Seeded repeats compare normalized
 outcomes. Offline passes leave absent full-system adapters blocked.
 
+## H01-H12 composition evidence matrix
+
+`specs/composition-evidence-matrix-v1.json` maps each H01-H12 phase to its
+issue, required pinned real components, scripted or simulated boundaries,
+fixture schema and digest, source digests, dependency pins, prior evidence and
+current joint receipt. Component-only or historical receipts remain separate
+from current joint qualification.
+
+This inventory supplements the system gate in
+`docs/system-composition-matrix-v1.json`. Its result alone cannot establish
+system acceptance. Browser and freshness fixture pins must match the lock
+even after a fixture digest refresh. The separate Core candidate in the
+Tether delivery scenario does not replace the composition Core pin.
+
+The inventory fails if any phase or the joint run failed. It is passed only when every
+phase has a current receipt whose schema, phase, composition-lock digest,
+component pins, fixture hashes, source hashes, two repeated runs and independent
+observation digest all match the matrix. A separate two-run joint receipt must
+bind one task/session/artifact/trace identity chain, every required restart
+checkpoint, independent observations of permitted writes, forbidden effects,
+unknown versus completed states and teardown, plus a detected deliberately
+broken case. Missing, blocked, not-run or stale evidence leaves the aggregate
+blocked. All twelve phases lack current joint receipts. The archived H02/H07
+reports describe earlier runs.
+
+## H02 independent observations
+
 The composition H02 observer reads the scripted peer's durable operation key and
 terminal observation directly. For the cancellation race, the peer observation
 must match the durable Host snapshot by binding, session, sequence, and

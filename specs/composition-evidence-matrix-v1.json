@@ -1,0 +1,712 @@
+{
+  "aggregate": "blocked",
+  "aggregate_rule": "A joint aggregate is passed only when every H01-H12 phase is passed with a current-revision receipt bound to its fixture, sources, dependency component pins, composition lock, and hash-matched repeated lane report whose independent-observation and per-repeat outcome digests match the report, and a two-run joint receipt binds one identity chain, all restart checkpoints, independent effect/state/teardown observations, and a detected broken case. Any failed phase fails; any blocked, not_run, unknown, or missing evidence blocks.",
+  "components": {
+    "browser": {
+      "commit": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+      "path": "components/browser",
+      "repository": "newdarwindev/runspindle-browser"
+    },
+    "console": {
+      "commit": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+      "path": "components/console",
+      "repository": "newdarwindev/runspindle-console"
+    },
+    "core": {
+      "commit": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+      "path": "components/core",
+      "repository": "newdarwindev/runspindle-core"
+    },
+    "host": {
+      "commit": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+      "path": "components/host",
+      "repository": "newdarwindev/runspindle-host"
+    },
+    "platform": {
+      "commit": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
+      "path": "components/platform",
+      "repository": "newdarwindev/runspindle-platform"
+    },
+    "refinery": {
+      "commit": "d86a720b0a41bbc8e2dfefb773348aaaa563961b",
+      "path": "components/refinery",
+      "repository": "newdarwindev/runspindle-refinery"
+    },
+    "tether": {
+      "commit": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921",
+      "path": "components/tether",
+      "repository": "newdarwindev/runspindle-tether"
+    }
+  },
+  "composition_lock_sha256": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+  "contract": "runspindle.integration.v1",
+  "independent_observation_dimensions": [
+    "permitted_writes",
+    "forbidden_effects",
+    "unknown_vs_completed",
+    "identity_continuity",
+    "teardown"
+  ],
+  "joint_identity_fields": [
+    "task_id",
+    "task_revision",
+    "session_id",
+    "attempt_id",
+    "artifact_id",
+    "artifact_revision",
+    "artifact_sha256",
+    "trace_id"
+  ],
+  "joint_run_receipt": null,
+  "joint_run_status": "not_run",
+  "phase_order": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H07",
+    "H08",
+    "H09",
+    "H10",
+    "H11",
+    "H12"
+  ],
+  "phases": [
+    {
+      "blocker": "Tether-only intake exists; Core/Host and original-thread joint event/readback remain unqualified.",
+      "current_joint_receipt": null,
+      "dependency_component_pins": {
+        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+        "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+        "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921"
+      },
+      "fixtures": [
+        {
+          "path": "scenarios/tether-slack-v1.json",
+          "schema": "runspindle.tether-slack-hero.v1",
+          "sha256": "e1c64febc71a973628965b1230fd528e64edfe05097be1a0e84fa530a5ee74d3"
+        }
+      ],
+      "issue": 158,
+      "phase": "H01",
+      "prior_evidence": [
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/TETHER_SLACK_HERO.md",
+          "sha256": "706328006055a910890639781e74aaf5cd2f15a5263ccb2c0673cbe997196bcb"
+        }
+      ],
+      "required_real_pinned_components": [
+        "core",
+        "host",
+        "tether"
+      ],
+      "required_scripted_or_simulated_adapters": [
+        "authorized native peer",
+        "Slack transport double"
+      ],
+      "source_files": [
+        {
+          "path": "tools/tether_slack_hero.py",
+          "sha256": "ec42b9c6e610ea52d9588fa04cf483de293c0b4115c9ecb81090273c198e4c07"
+        }
+      ],
+      "status": "blocked",
+      "title": "Original-thread task progress"
+    },
+    {
+      "current_joint_receipt": null,
+      "dependency_component_pins": {
+        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+        "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+        "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c"
+      },
+      "fixtures": [
+        {
+          "path": "scenarios/core-temporal-v1.json",
+          "schema": "runspindle.scenario.v1",
+          "sha256": "2f0aec3847638dfb762a5532261c5c419984287888db5f2867791d97f959100c"
+        },
+        {
+          "path": "specs/runtime-integration-scenarios-v1.json",
+          "schema": "runspindle.integration-scenarios.v1",
+          "sha256": "882cb19b197c1bf623182886ed1fad8d05898c201324825aed3f34746d92b1b8"
+        }
+      ],
+      "issue": 155,
+      "phase": "H02",
+      "prior_evidence": [
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/H02-integration-evidence.json",
+          "sha256": "1f50e1d1d0d7d43d7b4d05d9f171d5d13bdecd5691b984c3dcbd40e7b19e59cb"
+        },
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/H02-current-integration-run-20261208.json",
+          "sha256": "a01b0899d51aa76e7ac95d787bd4ad238924ca2150689f04d04e3f0da07c78a8"
+        },
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/H02-current-integration-retained-run-20261208.json",
+          "sha256": "b40e1eac22a92d031cb7e105fe61273034ffecbfad28ff88c69386779915c6a3"
+        },
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/H02-pinned-integration-run-20261207.json",
+          "sha256": "31dac48bd6f2cb93d7243e58ce4b274f675c0241befb1b945436c5b72ba0d0d4"
+        },
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/composition-h02-phase-receipt-20261207.json",
+          "sha256": "40a08b82a8f75ea7524145c20c4c30df0561b30c136d4c866a92c9eeba0aeb48"
+        },
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/issue-155-exact-session-recovery-evidence-20261207.json",
+          "sha256": "0db06b5f862c984c20545ec5bca1780f4bb678c59bc7d55ada23f1273b628be3"
+        }
+      ],
+      "required_real_pinned_components": [
+        "core",
+        "host",
+        "platform"
+      ],
+      "required_scripted_or_simulated_adapters": [
+        "native peer"
+      ],
+      "source_files": [
+        {
+          "path": "tools/core_temporal_scenario.py",
+          "sha256": "248fbbebd334039d9ff5e23e45a2e734e96ca3ba44fb65efcb4d1df1f7de9b73"
+        },
+        {
+          "path": "tools/runtime_integration_scenario.py",
+          "sha256": "a87a8692c13a960fcb3b867729181aa0a1bc5d29b9896190c64c3b1f680a7423"
+        }
+      ],
+      "status": "blocked",
+      "title": "Pinned native-session recovery",
+      "blocker": "The December 7 and 8 reports use composition Core d2755b2c. Prepared execution on the current lock and the joint identity chain remain unverified."
+    },
+    {
+      "blocker": "Browser-only scope exists; Core/Host and joint identity/redirect/restart checks remain unqualified.",
+      "current_joint_receipt": null,
+      "dependency_component_pins": {
+        "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+        "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76"
+      },
+      "fixtures": [
+        {
+          "path": "scenarios/browser-credential-scope-v1.json",
+          "schema": "runspindle.browser-credential-hero.v1",
+          "sha256": "623dabfbd6cc25028435b279d2310dcfc7991dd3b5f87274a31f930896c19768"
+        }
+      ],
+      "issue": 161,
+      "phase": "H03",
+      "prior_evidence": [
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/BROWSER_CREDENTIAL_HERO.md",
+          "sha256": "6115ebebeb6d50ff0db0412adbca39236aeb7630ef38b2a186fe3d73be567002"
+        }
+      ],
+      "required_real_pinned_components": [
+        "browser",
+        "core",
+        "host"
+      ],
+      "required_scripted_or_simulated_adapters": [
+        "OpenBao peer",
+        "injection sink"
+      ],
+      "source_files": [
+        {
+          "path": "tools/browser_credential_hero.py",
+          "sha256": "22c4f027854d749f2f8f7d697bd1a7edf9551317a710a3c8aa1129eef5f7f0f2"
+        }
+      ],
+      "status": "blocked",
+      "title": "Scoped credentials"
+    },
+    {
+      "blocker": "Browser-only lane exists; Core/Browser joint authority and forgetting remain unqualified.",
+      "current_joint_receipt": null,
+      "dependency_component_pins": {
+        "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c"
+      },
+      "fixtures": [
+        {
+          "path": "scenarios/browser-profile-v1.json",
+          "schema": "runspindle.hero.browser-profile.v1",
+          "sha256": "80bc6d4107176ef4363d373c8c1ddb347b25b3294569bb76297092fb7191cad6"
+        }
+      ],
+      "issue": 153,
+      "phase": "H04",
+      "prior_evidence": [
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/BROWSER_PROFILE_HERO.md",
+          "sha256": "aa017206c75576ef79f66d8b5b0ffddbd55f210daa0a6627a342a326676c20e7"
+        }
+      ],
+      "required_real_pinned_components": [
+        "browser",
+        "core"
+      ],
+      "required_scripted_or_simulated_adapters": [
+        "site-session observer",
+        "OpenBao peer"
+      ],
+      "source_files": [
+        {
+          "path": "tools/browser_profile_hero.py",
+          "sha256": "fee6f924419b1170fe6d54e89c5f4acd653b313427fefc8ca5d2c1e966c43124"
+        }
+      ],
+      "status": "blocked",
+      "title": "Managed profile restore and forgetting"
+    },
+    {
+      "blocker": "Browser lane exists; Core/Host joint effect reconciliation remains unqualified.",
+      "current_joint_receipt": null,
+      "dependency_component_pins": {
+        "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+        "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76"
+      },
+      "fixtures": [
+        {
+          "path": "scenarios/browser-effect-recovery-v1.json",
+          "schema": "runspindle.browser-effect-hero.v1",
+          "sha256": "259052a9497fd6edde4db339f2269c8c1ed997530bdc68e24d0206656e5579c4"
+        }
+      ],
+      "issue": 160,
+      "phase": "H05",
+      "prior_evidence": [
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/BROWSER_EFFECT_HERO.md",
+          "sha256": "b03a30c52fcfe81be99392e7781993212a7427b39fb3b8adaf661d1235ca2785"
+        }
+      ],
+      "required_real_pinned_components": [
+        "browser",
+        "core",
+        "host"
+      ],
+      "required_scripted_or_simulated_adapters": [
+        "synthetic site ledger"
+      ],
+      "source_files": [
+        {
+          "path": "tools/browser_effect_hero.py",
+          "sha256": "9ed1ea65d48ff3ae074a29403213b43b07f4066676166b6e33397b61fd5c1f45"
+        }
+      ],
+      "status": "blocked",
+      "title": "Uncertain website effect recovery"
+    },
+    {
+      "blocker": "Browser-only lane exists; actual viewer capability and joint Core/Console handback remain unqualified.",
+      "current_joint_receipt": null,
+      "dependency_component_pins": {
+        "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+        "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c"
+      },
+      "fixtures": [
+        {
+          "path": "scenarios/browser-handback-v1.json",
+          "schema": "runspindle.browser-handback-hero.v1",
+          "sha256": "fe5374f4bd24b616e5b6464a78abbfe8ad34c17cce3e2f4527f9f38f227025ff"
+        }
+      ],
+      "issue": 152,
+      "phase": "H06",
+      "prior_evidence": [
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/BROWSER_HANDBACK_HERO.md",
+          "sha256": "a3d4131984e00f139a4edab81308ec44af526468bed8f09e97092b23c523ddc0"
+        }
+      ],
+      "required_real_pinned_components": [
+        "browser",
+        "console",
+        "core"
+      ],
+      "required_scripted_or_simulated_adapters": [
+        "synthetic desktop frame/input peer"
+      ],
+      "source_files": [
+        {
+          "path": "tools/browser_handback_hero.py",
+          "sha256": "69909bbba417a334d8638b47b0ab3771f1887c794785020d71d9463b1abb3247"
+        }
+      ],
+      "status": "blocked",
+      "title": "Passive viewing and authenticated handback"
+    },
+    {
+      "blocker": "The retained Temporal reports use a different composition. Separate Tether runs used synthetic destinations and separate Core candidates. Current prepared and joint evidence is missing.",
+      "current_joint_receipt": null,
+      "dependency_component_pins": {
+        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+        "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921",
+        "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c"
+      },
+      "fixtures": [
+        {
+          "path": "specs/tether-delivery-scenario-v1.json",
+          "schema": "runspindle.tether-delivery-scenario.v1",
+          "sha256": "ed22628f3617e58bab8bdcdec605084187e47690dc32db642c37a97217e94061"
+        },
+        {
+          "path": "specs/runtime-integration-scenarios-v1.json",
+          "schema": "runspindle.integration-scenarios.v1",
+          "sha256": "882cb19b197c1bf623182886ed1fad8d05898c201324825aed3f34746d92b1b8"
+        }
+      ],
+      "issue": 159,
+      "phase": "H07",
+      "prior_evidence": [
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/H07-integration-evidence.json",
+          "sha256": "e1f75a6367efae5386262244e17adb758c70af9cba172702c492afc3588b3807"
+        },
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/H07-current-integration-run-20261208.json",
+          "sha256": "799a4a8ef10f446a171ec61e641df72cec1aefe420d28190f124086906d1352d"
+        },
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/H07-tether-delivery-current-20261208.json",
+          "sha256": "2f7e7c9e5e68ac75316aa4b1d46c8bc7ff14a317aabad1e50c1b464e875f8f9a"
+        },
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/H07-pinned-integration-run-20261207.json",
+          "sha256": "6e2d2f1e98052e6269ddd482c709907b0a504707ec519d6ffba9d61dac69ffea"
+        },
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/H07-tether-delivery-evidence.json",
+          "sha256": "fa614d001d3ca0d1ef73cdfb96baeba5fc3fec25155da976304a1e8b565c3b96"
+        }
+      ],
+      "required_real_pinned_components": [
+        "core",
+        "tether",
+        "platform"
+      ],
+      "required_scripted_or_simulated_adapters": [
+        "synthetic destination transport"
+      ],
+      "source_files": [
+        {
+          "path": "tools/tether_delivery_scenario.py",
+          "sha256": "f6f87ca8382400777dacdfb3143d75379355ffbecf652ea7563492b341e30e91"
+        },
+        {
+          "path": "tools/runtime_integration_scenario.py",
+          "sha256": "a87a8692c13a960fcb3b867729181aa0a1bc5d29b9896190c64c3b1f680a7423"
+        }
+      ],
+      "status": "blocked",
+      "title": "Artifact custody and destination delivery"
+    },
+    {
+      "blocker": "Platform-only spool lane exists; native mapping, Core/Host/Console and receiver readback remain unqualified.",
+      "current_joint_receipt": null,
+      "dependency_component_pins": {
+        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+        "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+        "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
+        "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f"
+      },
+      "fixtures": [
+        {
+          "path": "scenarios/platform-telemetry-recovery-v1.json",
+          "schema": "runspindle.platform-telemetry-hero.v1",
+          "sha256": "cf662b5d8e42e579efee57094a875de584c079ff7e2d2d1a272138b019334e83"
+        }
+      ],
+      "issue": 154,
+      "phase": "H08",
+      "prior_evidence": [
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/PLATFORM_TELEMETRY_HERO.md",
+          "sha256": "bd060ec230b809d9c6f5d4f75a5cb7dfa61550a2851acb241f61aa00e48f6f1b"
+        }
+      ],
+      "required_real_pinned_components": [
+        "core",
+        "host",
+        "platform",
+        "console"
+      ],
+      "required_scripted_or_simulated_adapters": [
+        "Langfuse receiver"
+      ],
+      "source_files": [
+        {
+          "path": "tools/platform_telemetry_hero.py",
+          "sha256": "1d54bbefc58bd9a8480041de6c319d690d84f357c6fa1157dd6c2e59af24c8f4"
+        }
+      ],
+      "status": "blocked",
+      "title": "Native telemetry readback"
+    },
+    {
+      "blocker": "Host/Console/Platform component lanes exist; Browser/Core and joint freshness remain unqualified.",
+      "current_joint_receipt": null,
+      "dependency_component_pins": {
+        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+        "host": "a56e5d7c18611b07c1c28da425db7c14227b3e76",
+        "browser": "595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3",
+        "console": "d89ce7efd3545ba78e25452383ee88bc4c59e48f",
+        "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c"
+      },
+      "fixtures": [
+        {
+          "path": "scenarios/host-session-freshness-v1.json",
+          "schema": "runspindle.host-session-freshness.v1",
+          "sha256": "c06a5ae908e0f51f9cd714967bc6105034a5488fb7e85f1d2ec72dacee85ba9c"
+        },
+        {
+          "path": "scenarios/platform-fleet-freshness-v1.json",
+          "schema": "runspindle.platform-fleet-freshness.v1",
+          "sha256": "285142fe890f78fd3de9b61912f5cc9fa301679b7703f6ab98fc4ce87f5f5a07"
+        },
+        {
+          "path": "scenarios/console-freshness-v1.json",
+          "schema": "runspindle.console-freshness-hero.v1",
+          "sha256": "1dfe4ae491e4286f45e4a83ea06f4315b0217212e7fd66468673770a43da10f9"
+        },
+        {
+          "path": "scenarios/h09-passive-candidates-v1.json",
+          "schema": "runspindle.h09-passive-candidates.v1",
+          "sha256": "26cca98378aae4115bd1474bc549d10f43f54df6c52f137831819601072abfb3"
+        }
+      ],
+      "issue": 151,
+      "phase": "H09",
+      "prior_evidence": [
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/HOST_SESSION_FRESHNESS_HERO.md",
+          "sha256": "a6e282e3efcea9216b42fe3756e33cf735daa986a9651aa35ec35ed8dfb6b000"
+        },
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/PLATFORM_FLEET_FRESHNESS_HERO.md",
+          "sha256": "2780f9536690449e4532c107b61790cf18ab30f41ecc32479b3e30cda20cd851"
+        },
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/CONSOLE_FRESHNESS_HERO.md",
+          "sha256": "69f433b830e37f6efa35f71cc3ad51d972804d74f11eaa5cc468213369ee50e1"
+        },
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/H09_PASSIVE_CANDIDATES.md",
+          "sha256": "362c69be20e976ef21dbfbe1c78446f902a4b172fc7876485618a04263a3c53b"
+        }
+      ],
+      "required_real_pinned_components": [
+        "core",
+        "host",
+        "browser",
+        "console",
+        "platform"
+      ],
+      "required_scripted_or_simulated_adapters": [
+        "fleet/event/trace/artifact sources",
+        "simulated desktop frames"
+      ],
+      "source_files": [
+        {
+          "path": "tools/host_session_freshness.py",
+          "sha256": "412b2d36623512298db4bc8c5ba62df80fb33a261b37378112c00cb5c366b66d"
+        },
+        {
+          "path": "tools/platform_fleet_freshness.py",
+          "sha256": "08c06cfc23880b62b55a6d575c491bed5b1918f0dc7bfe596ebc9d1ccfc4e80f"
+        },
+        {
+          "path": "tools/console_freshness_hero.py",
+          "sha256": "b8c5ed22a6d2fe7bd73bc213cda463738f5492b424872964f4bf98bfa1daef74"
+        },
+        {
+          "path": "tools/h09_passive_candidates.py",
+          "sha256": "a51e8213b6c78a3d6a52e124dfb09eb6cfa2249be5b6a8f2d7ae0af8c6cbcaba"
+        }
+      ],
+      "status": "blocked",
+      "title": "Identity-bound fleet freshness"
+    },
+    {
+      "blocker": "The signed synthetic feedback lanes do not establish a shared H01-H12 identity chain or joint teardown.",
+      "current_joint_receipt": null,
+      "dependency_component_pins": {
+        "tether": "1e8d2091c55dfad47fdc64ec2e73fcd946da9921",
+        "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b"
+      },
+      "fixtures": [
+        {
+          "path": "scenarios/feedback-collection-v1.json",
+          "schema": "runspindle.feedback-hero.v1",
+          "sha256": "edf670b32b213391d4f382b0aae4a6b1701951b34242f8cd631a96c5947b7bc6"
+        },
+        {
+          "path": "scenarios/feedback-collection-current-v1.json",
+          "schema": "runspindle.feedback-hero.v1",
+          "sha256": "3efb21dc53fcbe8f730ee8697b16507220b7ab921fe05c4393b1ac6784360202"
+        }
+      ],
+      "issue": 156,
+      "phase": "H10",
+      "prior_evidence": [
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/FEEDBACK_HERO.md",
+          "sha256": "bfcff3c6c7c2f604d323d2ab415c72fea4f8acff352fb2dbbcb401b66f39aa55"
+        },
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/materialized-feedback-hero-evidence.json",
+          "sha256": "7a7fb20814827bbfda473a152d9c7257a6899b8ea560c31a099e60ae12ae3954"
+        }
+      ],
+      "required_real_pinned_components": [
+        "tether",
+        "refinery"
+      ],
+      "required_scripted_or_simulated_adapters": [
+        "synthetic Slack transport",
+        "synthetic actor/consent authority"
+      ],
+      "source_files": [
+        {
+          "path": "tools/feedback_hero.py",
+          "sha256": "c6265c57f6dd87d786b7e1cad6ba0bd1fc946e46a382a6ddd823d6979c510615"
+        },
+        {
+          "path": "tools/materialized_feedback_hero.py",
+          "sha256": "2bdc47f04e5284fda0afde76cd004b3d1c1eb5ecc38497621936d66dc046e93b"
+        },
+        {
+          "path": "tools/feedback_diagnostic_context.py",
+          "sha256": "53fa29999fcd78bbb28ae34b327e3b40c696537442851aad017e4d0b6af85db9"
+        }
+      ],
+      "status": "blocked",
+      "title": "Signed feedback and locked family split"
+    },
+    {
+      "blocker": "Refinery serving lane exists; Core exact approval and joint durable authority remain unqualified.",
+      "current_joint_receipt": null,
+      "dependency_component_pins": {
+        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+        "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b"
+      },
+      "fixtures": [
+        {
+          "path": "scenarios/refinery-serving-recovery-v1.json",
+          "schema": "runspindle.refinery-serving-recovery.v1",
+          "sha256": "1a246bd6465af355a7d1faf01c6545d0911e3ef7b9473aa19cb2d8b82f28bd86"
+        }
+      ],
+      "issue": 157,
+      "phase": "H11",
+      "prior_evidence": [
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/authority-composition-qualification.json",
+          "sha256": "138eae48a74ba3feee16ea1b5bf90f070ade65ee7bb98351ffb0d9748df90ff4"
+        }
+      ],
+      "required_real_pinned_components": [
+        "core",
+        "refinery"
+      ],
+      "required_scripted_or_simulated_adapters": [
+        "synthetic approval authority",
+        "local serving runtime"
+      ],
+      "source_files": [
+        {
+          "path": "tools/serving_hero.py",
+          "sha256": "db339f7fc50115733bbb7886dfe65229f28c71f38403a96156bf02cd06d521ad"
+        }
+      ],
+      "status": "blocked",
+      "title": "Exact candidate approval, serving and rollback"
+    },
+    {
+      "blocker": "Prior offline bundle evidence is for older pins and Linux arm64; current full bundle/host target remains unqualified.",
+      "current_joint_receipt": null,
+      "dependency_component_pins": {
+        "core": "18b5d65392b176e1ab6c4b65ac27e941f530956c",
+        "platform": "398c74766b9ec9f7203256e17dea34f1b15cac4c",
+        "refinery": "d86a720b0a41bbc8e2dfefb773348aaaa563961b"
+      },
+      "fixtures": [
+        {
+          "path": "specs/maintained-scenarios-v1.json",
+          "schema": "runspindle.maintained-scenarios.v1",
+          "sha256": "90a36d71338abb4b353dacbe86af195f701a49a47bbcece3684bccbf70cee254"
+        }
+      ],
+      "issue": 162,
+      "phase": "H12",
+      "prior_evidence": [
+        {
+          "evidence_role": "historical_or_component_only",
+          "path": "docs/maintained-scenario-evidence.json",
+          "sha256": "e0e40cc5f8f5bc6f534f4a006c3b404422c25a307d4842b172433c93b5d65a60"
+        }
+      ],
+      "required_real_pinned_components": [
+        "core",
+        "platform",
+        "refinery"
+      ],
+      "required_scripted_or_simulated_adapters": [
+        "disposable service manager",
+        "native peer"
+      ],
+      "source_files": [
+        {
+          "path": "tools/run_saved_offline_bundle.py",
+          "sha256": "b050a183ec0fab5fb01e311c1ae110360fae0fa4bbd8d783667a027eab86ff0a"
+        }
+      ],
+      "status": "blocked",
+      "title": "Full service install, upgrade and rollback"
+    }
+  ],
+  "restart_checkpoints": [
+    "after_ingress_before_ack",
+    "after_native_start_ack_loss",
+    "after_uncertain_external_effect",
+    "after_artifact_acceptance_before_delivery",
+    "after_feedback_materialization",
+    "after_candidate_load_before_registry_ack",
+    "after_upgrade_before_readiness",
+    "before_teardown"
+  ],
+  "schema": "runspindle.composition-evidence-matrix.v1",
+  "status_scope": "Current composition checkout; component-only and older-composition receipts are not promoted to joint acceptance."
+}

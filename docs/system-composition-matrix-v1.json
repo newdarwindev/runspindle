@@ -318,7 +318,7 @@
       "id": "cross_boundary_restart",
       "source_digests": {
         "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
-        "specs/runtime-integration-v1.md": "013b9491a332e2f1c85426bd8e08e219f908de0ca2c6629db2f03d0f652084ae"
+        "specs/runtime-integration-v1.md": "539bcd320822a3879b7eba9856bbf57c9c779a57a56be37c17423dd067ac0a65"
       },
       "status": "not_run"
     },
