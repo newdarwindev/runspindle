@@ -4,7 +4,7 @@ Every workflow uses isolated local self-hosted capacity. Enabled does not mean r
 
 | Repository | Workflow | Planned contents | Current implementation |
 |---|---|---|---|
-| runspindle | `contracts.yml` | Check specification inventory, source provenance and pinned submodule identities. | Scaffold structure only |
+| runspindle | `validation.yml` | Check specification inventory, source provenance and pinned submodule identities in `validation / quality`. | Scaffold structure required by the Strix validation aggregate |
 | runspindle | `system-test.yml` | Cross-component synthetic acceptance stories; not implemented. | Fails closed: blocked |
 | runspindle | `distribution.yml` | Assemble verified pinned binaries/images, checksums, SBOM and install bundles; not implemented. | Fails closed: blocked |
 | runspindle-core | `rust-ci.yml` | Structural checks, Rust fmt, offline unit/contract tests and offline clippy with warnings denied. | Configured for the in-memory contract model; GitHub execution not established |
@@ -23,6 +23,10 @@ Every workflow uses isolated local self-hosted capacity. Enabled does not mean r
 | runspindle-platform | `platform-ci.yml` | Manifest, dependency digest, license and install validation; not implemented. | Scaffold structure only |
 | runspindle-platform | `dev-smoke.yml` | Disposable integrated local development smoke; not implemented. | Fails closed: blocked |
 | runspindle-platform | `deploy.yml` | Manual target-specific deployment and rollback after independent acceptance; blocked. | Fails closed: blocked |
+
+For a standalone structural check, run `python3 tools/check_scaffold.py` from a
+Git checkout. The required quality partition runs the same command, so there
+is no separate scaffold workflow. This check does not establish product acceptance.
 
 Initial lane: `self-hosted, linux, x64, runspindle-isolated`. Native macOS checks require a separately qualified isolated macOS lane and are not silently represented by Linux checks.
 

@@ -11,14 +11,136 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
-from contextlib import ExitStack, closing
+from collections.abc import Iterator
+from contextlib import ExitStack, closing, contextmanager
+from enum import StrEnum
 from pathlib import Path
 from typing import Any, cast
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools import feedback_diagnostics
+from tools.feedback_diagnostic_context import FEEDBACK_FAILURE as _failure
+
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
 MANIFEST = ROOT / "scenarios/feedback-collection-current-v1.json"
+
+
+class FeedbackStage(StrEnum):
+    ENTRY = "h10_entry"
+    SOURCE = "h10_source"
+    LEGACY_PREPARE = "h10_legacy_prepare"
+    LEGACY_COLLECT = "h10_legacy_collect"
+    LEGACY_READBACK = "h10_legacy_readback"
+    LEGACY_FOLLOWUP = "h10_legacy_followup"
+    LEGACY_REPEAT_CHECK = "h10_legacy_repeat_check"
+    LEGACY_RECOVERY_CHECK = "h10_legacy_recovery_check"
+    LEGACY_SCHEMA_CHECK = "h10_legacy_schema_check"
+    LEGACY_OUTCOME_CHECK = "h10_legacy_outcome_check"
+    TETHER_ONLY = "h10_tether_only"
+    FAMILY_SPLIT = "h10_family_split"
+    BATCH_PREPARE = "h10_batch_prepare"
+    BATCH_MATERIALIZE = "h10_batch_materialize"
+    BATCH_CRASH = "h10_batch_crash"
+    BATCH_DUPLICATE_ADD = "h10_batch_duplicate_add"
+    BATCH_REPLAY = "h10_batch_replay"
+    BATCH_WRONG_PURPOSE = "h10_batch_wrong_purpose"
+    BATCH_DENIED_CONSENT = "h10_batch_denied_consent"
+    BATCH_REMOVE = "h10_batch_remove"
+    BATCH_DUPLICATE_REMOVE = "h10_batch_duplicate_remove"
+    BATCH_DELAYED_ADD = "h10_batch_delayed_add"
+    BATCH_SOURCE_REVOKED = "h10_batch_source_revoked"
+    BATCH_WITHDRAW = "h10_batch_withdraw"
+    BATCH_WITHDRAWN = "h10_batch_withdrawn"
+    BATCH_MUTANT = "h10_batch_mutant"
+    BATCH_READBACK = "h10_batch_readback"
+    BATCH_FOLLOWUP = "h10_batch_followup"
+    WORKER = "h10_worker"
+
+
+class FeedbackCode(StrEnum):
+    FAILED = "failed"
+    VALIDATION = "validation"
+    WORKER_UNEXPECTED_SUCCESS = "worker_unexpected_success"
+    WORKER_EXIT_1 = "worker_exit_1"
+    WORKER_EXIT_2 = "worker_exit_2"
+    WORKER_SIGNALLED = "worker_signalled"
+    WORKER_EXIT_OTHER = "worker_exit_other"
+    WORKER_TIMEOUT = "worker_timeout"
+    WORKER_START_FAILED = "worker_start_failed"
+    TIMEOUT = "timeout"
+    IO = "io"
+
+
+def _code(error: Exception) -> FeedbackCode:
+    if isinstance(error, (TimeoutError, subprocess.TimeoutExpired)):
+        return FeedbackCode.TIMEOUT
+    if isinstance(error, OSError):
+        return FeedbackCode.IO
+    if isinstance(error, (AssertionError, ValueError)):
+        return FeedbackCode.VALIDATION
+    return FeedbackCode.FAILED
+
+
+def note_feedback_failure(stage: FeedbackStage, code: FeedbackCode) -> None:
+    if _failure.get() is None:
+        _failure.set((stage, code))
+
+
+@contextmanager
+def feedback_diagnostic_scope() -> Iterator[None]:
+    token = _failure.set(None)
+    try:
+        yield
+    finally:
+        _failure.reset(token)
+
+
+@contextmanager
+def feedback_stage(stage: FeedbackStage) -> Iterator[None]:
+    try:
+        yield
+    except Exception as error:
+        note_feedback_failure(stage, _code(error))
+        raise
+
+
+def run_feedback_worker(
+    command: list[str],
+    *,
+    stage: FeedbackStage,
+    expected: int,
+    timeout: int,
+    environment: dict[str, str] | None = None,
+) -> None:
+    """Retain the exact #175 phase and the fixed #195 worker exit category."""
+    with feedback_stage(stage):
+        try:
+            feedback_diagnostics.run_feedback_worker(
+                command,
+                stage=stage,
+                expected=expected,
+                timeout=timeout,
+                environment=environment,
+            )
+        except feedback_diagnostics.FeedbackDiagnostic as error:
+            note_feedback_failure(stage, FeedbackCode(error.code))
+            raise ValueError("feedback worker failed") from None
+
+
+def report_feedback_failure(error: Exception) -> None:
+    stage, code = _failure.get() or (FeedbackStage.ENTRY, _code(error))
+    print(
+        json.dumps(
+            {
+                "type": "verification_diagnostic",
+                "version": 1,
+                "stage": stage,
+                "code": code,
+            }
+        ),
+        file=sys.stderr,
+    )
 
 
 def require(value: object) -> None:
@@ -36,6 +158,7 @@ def git(root: Path, *args: str) -> str:
     ).strip()
 
 
+@feedback_stage(FeedbackStage.SOURCE)
 def verify_sources(tether: Path, refinery: Path) -> dict[str, Any]:
     manifest = json.loads(MANIFEST.read_bytes())
     require(manifest["version"] == "runspindle.feedback-hero.v1")
@@ -302,6 +425,7 @@ def fixture(
     return locals()
 
 
+@feedback_stage(FeedbackStage.WORKER)
 def worker(root: Path, tether: Path, refinery: Path, mode: str) -> None:
     verify_sources(tether, refinery)
     with ExitStack() as stack:
@@ -537,6 +661,7 @@ def verify_retained_identity(
     return values
 
 
+@feedback_stage(FeedbackStage.LEGACY_READBACK)
 def observe(root: Path) -> dict[str, Any]:
     for table in ("budgets", "experiments", "attempts", "environments", "activations"):
         require(
@@ -570,6 +695,7 @@ def observe(root: Path) -> dict[str, Any]:
     }
 
 
+@feedback_stage(FeedbackStage.LEGACY_FOLLOWUP)
 def run(tether: Path, refinery: Path) -> dict[str, Any]:
     tether, refinery = tether.absolute(), refinery.absolute()
     manifest = verify_sources(tether, refinery)
@@ -597,52 +723,64 @@ def run(tether: Path, refinery: Path) -> dict[str, Any]:
                 "--refinery",
                 str(refinery),
             ]
-            completed = subprocess.run(
-                command, env=environment, capture_output=True, timeout=40
+            stage = {
+                "prepare": FeedbackStage.LEGACY_PREPARE,
+                "collect": FeedbackStage.LEGACY_COLLECT,
+            }.get(mode, FeedbackStage.LEGACY_FOLLOWUP)
+            expected = (
+                expected_exit
+                if expected_exit is not None
+                else (70 if mode == "crash" else 0)
             )
-            require(
-                completed.returncode
-                == (
-                    expected_exit
-                    if expected_exit is not None
-                    else (70 if mode == "crash" else 0)
-                )
+            run_feedback_worker(
+                command,
+                stage=stage,
+                expected=expected,
+                timeout=40,
+                environment=environment,
             )
 
         for repeat in range(2):
             case = root / f"positive-{repeat}"
             invoke(case, "prepare")
-            require(
-                rows(case / "refinery.sqlite", "SELECT count(*) FROM objects")[0][0]
-                == 0
-            )
+            with feedback_stage(FeedbackStage.LEGACY_REPEAT_CHECK):
+                require(
+                    rows(case / "refinery.sqlite", "SELECT count(*) FROM objects")[0][0]
+                    == 0
+                )
             invoke(case, "collect")
             first = observe(case)
-            require(
-                not first["result"]["denied"]
-                and len(first["lineage"]["dataset"]["examples"]) == 1
-            )
-            require(
-                first["receipt"]["batch_sha256"]
-                == json.loads((case / "prepared.json").read_bytes())["batch"]
-            )
-            require(
-                first["receipt"]["dependency_commit"]
-                == manifest["sources"]["tether"]["commit"]
-            )
-            require(first["retained_revisions"] == 1)
+            with feedback_stage(FeedbackStage.LEGACY_REPEAT_CHECK):
+                require(
+                    not first["result"]["denied"]
+                    and len(first["lineage"]["dataset"]["examples"]) == 1
+                )
+                require(
+                    first["receipt"]["batch_sha256"]
+                    == json.loads((case / "prepared.json").read_bytes())["batch"]
+                )
+                require(
+                    first["receipt"]["dependency_commit"]
+                    == manifest["sources"]["tether"]["commit"]
+                )
+                require(first["retained_revisions"] == 1)
             invoke(case, "collect")
-            require(first == observe(case))
+            with feedback_stage(FeedbackStage.LEGACY_REPEAT_CHECK):
+                require(first == observe(case))
             outcomes.append(first["object_digest"])
-        require(outcomes[0] == outcomes[1])
+        with feedback_stage(FeedbackStage.LEGACY_REPEAT_CHECK):
+            require(outcomes[0] == outcomes[1])
         crash = root / "crash"
         invoke(crash, "prepare")
         invoke(crash, "crash")
-        require(
-            rows(crash / "refinery.sqlite", "SELECT count(*) FROM objects")[0][0] == 0
-        )
+        with feedback_stage(FeedbackStage.LEGACY_RECOVERY_CHECK):
+            require(
+                rows(crash / "refinery.sqlite", "SELECT count(*) FROM objects")[0][0]
+                == 0
+            )
         invoke(crash, "collect")
-        require(observe(crash)["object_digest"] == outcomes[0])
+        with feedback_stage(FeedbackStage.LEGACY_RECOVERY_CHECK):
+            require(observe(crash)["object_digest"] == outcomes[0])
         for filename, table in (
             ("admission.sqlite", "mirrors"),
             ("journal.sqlite", "provider_attempts"),
@@ -656,29 +794,31 @@ def run(tether: Path, refinery: Path) -> dict[str, Any]:
                 db.execute(f'DROP TABLE "{table}"')
                 db.commit()
             invoke(case, "collect", expected_exit=2)
-            require(
-                rows(case / "refinery.sqlite", "SELECT count(*) FROM objects")[0][0]
-                == 0
-            )
-            require(
-                rows(
-                    case / filename,
-                    f"SELECT count(*) FROM sqlite_master WHERE name='{table}'",
-                )[0][0]
-                == 0
-            )
-            require(not (case / "result.json").exists())
+            with feedback_stage(FeedbackStage.LEGACY_SCHEMA_CHECK):
+                require(
+                    rows(case / "refinery.sqlite", "SELECT count(*) FROM objects")[0][0]
+                    == 0
+                )
+                require(
+                    rows(
+                        case / filename,
+                        f"SELECT count(*) FROM sqlite_master WHERE name='{table}'",
+                    )[0][0]
+                    == 0
+                )
+                require(not (case / "result.json").exists())
         for mode in ("duplicate", "revoked", "stale", "mutant"):
             case = root / mode
             invoke(case, "prepare")
             invoke(case, mode)
             found = observe(case)
-            if mode == "mutant":
-                # Independent SQL catches an actual unauthorized commit when the
-                # exact final guard is deliberately removed in a throwaway module.
-                require(found["objects"] > 0 and not found["result"]["denied"])
-            else:
-                require(found["objects"] == 0 and found["result"]["denied"])
+            with feedback_stage(FeedbackStage.LEGACY_OUTCOME_CHECK):
+                if mode == "mutant":
+                    # Independent SQL catches an actual unauthorized commit when the
+                    # exact final guard is deliberately removed in a throwaway module.
+                    require(found["objects"] > 0 and not found["result"]["denied"])
+                else:
+                    require(found["objects"] == 0 and found["result"]["denied"])
     from tools import materialized_feedback_hero
 
     materialized = materialized_feedback_hero.run(tether, refinery)
@@ -698,6 +838,7 @@ def run(tether: Path, refinery: Path) -> dict[str, Any]:
     }
 
 
+@feedback_diagnostic_scope()
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tether", type=Path, default=ROOT / "components/tether")
@@ -723,7 +864,8 @@ def main() -> int:
         else:
             print(json.dumps(run(args.tether, args.refinery), sort_keys=True))
         return 0
-    except Exception:
+    except Exception as error:
+        report_feedback_failure(error)
         print(
             json.dumps(
                 {

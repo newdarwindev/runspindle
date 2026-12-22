@@ -15,6 +15,19 @@ REQUIRED_PHASES = tuple(f"H{i:02}" for i in range(1, 13)) + (
     "identity_chain",
     "teardown",
 )
+H09_SOURCES = {
+    "scenarios/host-session-freshness-v1.json",
+    "scenarios/platform-fleet-freshness-v1.json",
+    "scenarios/console-freshness-v1.json",
+    "scenarios/h09-passive-candidates-v1.json",
+    "tools/console_freshness_hero.py",
+    "tools/platform_fleet_freshness.py",
+    "tools/host_session_freshness.py",
+    "tools/host_session_freshness.rs",
+    "tools/h09_passive_candidates.py",
+    "tools/h09_passive_browser_worker.py",
+    "tools/h09_passive_core_worker.rs",
+}
 RESTART_CHECKPOINTS = (
     "after_admission",
     "after_effect",
@@ -61,6 +74,7 @@ PHASE_RECEIPT_CONTRACT: PhaseReceiptContract = {
         "identity_chain",
         "restart_checkpoints",
         "effects",
+        "deliberately_broken_case_detected",
         "teardown",
     ],
 }
@@ -100,13 +114,16 @@ def read_matrix(path: Path = MATRIX) -> dict[str, Any]:
         raise Blocked(
             "matrix phase set or order differs from required H01-H12 lifecycle"
         )
+    if matrix.get("composition_lock_sha256") != sha(ROOT / "composition.lock.json"):
+        raise Blocked("composition lock digest mismatch")
     seen: dict[str, str] = {}
     for row in phases:
         if type(row.get("source_digests")) is not dict:
             raise Blocked("phase source manifest missing")
         if (
             not row.get("adapter")
-            or not row.get("fixture_schema")
+            or type(row.get("fixture_schema")) is not str
+            or not row["fixture_schema"]
             or not row.get("dependency")
             or type(row.get("adapters")) is not list
             or not row["adapters"]
@@ -118,6 +135,12 @@ def read_matrix(path: Path = MATRIX) -> dict[str, Any]:
             )
         ):
             raise Blocked("phase adapter, fixture or dependency mapping missing")
+        required = {"composition.lock.json", row["fixture_schema"]}
+        if row["id"] == "H09":
+            required.update(H09_SOURCES)
+        missing = required.difference(row["source_digests"])
+        if missing:
+            raise Blocked(f"{row['id']} missing source bindings: {sorted(missing)}")
         for relative, expected in row["source_digests"].items():
             if (
                 type(relative) is not str
@@ -175,6 +198,20 @@ def evaluate(matrix: dict[str, Any], evidence: dict[str, Any]) -> dict[str, Any]
     matrix_digest = sha(MATRIX)
     if type(evidence.get("joint_run_id")) is not str or not evidence["joint_run_id"]:
         return {"aggregate": "blocked", "reason": "joint run id missing"}
+    if evidence.get("deliberately_broken_case_detected") is not True:
+        return {"aggregate": "blocked", "reason": "joint negative control unverified"}
+    effects = evidence.get("effects")
+    if type(effects) is not dict or any(
+        type(effects.get(key)) is not int
+        for key in (
+            "permitted_writes",
+            "forbidden_effects",
+            "unknown_count",
+            "completed_count",
+        )
+    ):
+        return {"aggregate": "failed", "reason": "invalid effect counters"}
+    joint_run_ids: list[str] | None = None
     for phase in REQUIRED_PHASES:
         envelope = receipts[phase]
         if (
@@ -200,7 +237,8 @@ def evaluate(matrix: dict[str, Any], evidence: dict[str, Any]) -> dict[str, Any]
                 "reason": "phase receipt pin or outcome mismatch: " + phase,
             }
         if any(
-            report.get(field) != evidence.get(field)
+            field not in evidence
+            or digest_json(report.get(field)) != digest_json(evidence[field])
             for field in PHASE_RECEIPT_CONTRACT["joint_run_fields"]
         ):
             return {
@@ -221,6 +259,13 @@ def evaluate(matrix: dict[str, Any], evidence: dict[str, Any]) -> dict[str, Any]
             return {
                 "aggregate": "failed",
                 "reason": "phase receipt run identities invalid: " + phase,
+            }
+        if joint_run_ids is None:
+            joint_run_ids = run_ids
+        elif run_ids != joint_run_ids:
+            return {
+                "aggregate": "blocked",
+                "reason": "joint repeat IDs differ: " + phase,
             }
         if any(
             type(rows) is not list
@@ -275,9 +320,12 @@ def evaluate(matrix: dict[str, Any], evidence: dict[str, Any]) -> dict[str, Any]
         observations = observation_runs[0]["observations"]
         if (
             any(
-                set(item)
+                type(item) is not dict
+                or item.get("independent") is not True
+                or set(item)
                 != set(PHASE_RECEIPT_CONTRACT["normalized_observation_fields"])
-                for item in observations
+                for run in observation_runs
+                for item in run["observations"]
             )
             or [item.get("name") for item in observations]
             != PHASE_RECEIPT_CONTRACT["required_observations"]
@@ -295,7 +343,11 @@ def evaluate(matrix: dict[str, Any], evidence: dict[str, Any]) -> dict[str, Any]
             "identity_chain": evidence["identity_chain"],
             "teardown": evidence["teardown"],
         }
-        if any(item["value"] != expected_values[item["name"]] for item in observations):
+        if any(
+            digest_json(item["value"]) != digest_json(expected_values[item["name"]])
+            for run in observation_runs
+            for item in run["observations"]
+        ):
             return {
                 "aggregate": "failed",
                 "reason": "phase receipt observation value mismatch: " + phase,
@@ -303,7 +355,7 @@ def evaluate(matrix: dict[str, Any], evidence: dict[str, Any]) -> dict[str, Any]
         if (
             any(
                 any(
-                    set(adapter) != {"boundary", "status"}
+                    type(adapter) is not dict or set(adapter) != {"boundary", "status"}
                     for adapter in item["adapters"]
                 )
                 for item in component_runs
@@ -356,16 +408,10 @@ def evaluate(matrix: dict[str, Any], evidence: dict[str, Any]) -> dict[str, Any]
             "aggregate": "blocked",
             "reason": "restart checkpoint evidence incomplete",
         }
-    effects = evidence.get("effects")
     if (
-        type(effects) is not dict
-        or type(effects.get("permitted_writes")) is not int
-        or effects["permitted_writes"] < 1
-        or type(effects.get("forbidden_effects")) is not int
-        or effects.get("forbidden_effects") != 0
-        or type(effects.get("unknown_count")) is not int
-        or effects.get("unknown_count") != 0
-        or type(effects.get("completed_count")) is not int
+        effects["permitted_writes"] < 1
+        or effects["forbidden_effects"] != 0
+        or effects["unknown_count"] != 0
         or effects["completed_count"] < 1
         or effects.get("independent_observation") is not True
     ):

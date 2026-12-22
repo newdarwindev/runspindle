@@ -69,7 +69,7 @@ class Peers:
             clock=lambda: self.peer.now,
         )
         if mode == "rotated_version":
-            self.peer.current_version = 2
+            self.peer.current = 2
         if mode == "provider_timeout":
             self.peer.response = TimeoutError(self.canaries[0])
         if mode == "provider_redirect":
@@ -252,10 +252,7 @@ def scenario(source: Path, data: Path, mode: str) -> dict[str, object]:
     outcome, expected = CASES[mode]
     ledger = data / "effects"
     calls = ledger.read_text().splitlines() if ledger.exists() else []
-    require(
-        calls == expected,
-        f"unexpected effect ledger for {mode}; expected={expected!r}; actual={calls!r}",
-    )
+    require(calls == expected, "unexpected effect ledger for " + mode)
     require(
         json.loads(result.stdout)
         == {
@@ -282,7 +279,7 @@ def detect_mutation(source: Path, scratch: Path) -> str:
         scenario(clone, result, "stale_observation")
     except AssertionError as error:
         require(
-            str(error).startswith("unexpected effect ledger for stale_observation;"),
+            str(error) == "unexpected effect ledger for stale_observation",
             "mutation failed outside the effect oracle",
         )
         require(

@@ -123,7 +123,13 @@ fixture schema and digest, source digests, dependency pins, prior evidence and
 current joint receipt. Component-only or historical receipts remain separate
 from current joint qualification.
 
-The aggregate is failed if any phase failed. It is passed only when every
+This inventory supplements the system gate in
+`docs/system-composition-matrix-v1.json`. Its result alone cannot establish
+system acceptance. Browser and freshness fixture pins must match the lock
+even after a fixture digest refresh. The separate Core candidate in the
+Tether delivery scenario does not replace the composition Core pin.
+
+The inventory fails if any phase or the joint run failed. It is passed only when every
 phase has a current receipt whose schema, phase, composition-lock digest,
 component pins, fixture hashes, source hashes, two repeated runs and independent
 observation digest all match the matrix. A separate two-run joint receipt must
@@ -131,8 +137,10 @@ bind one task/session/artifact/trace identity chain, every required restart
 checkpoint, independent observations of permitted writes, forbidden effects,
 unknown versus completed states and teardown, plus a detected deliberately
 broken case. Missing, blocked, not-run or stale evidence leaves the aggregate
-blocked. The checked-in matrix currently records all twelve phases as blocked;
-the earlier H02/H07 receipts use a different composition and cannot satisfy it.
+blocked. All twelve phases lack current joint receipts. The archived H02/H07
+reports describe earlier runs.
+
+## H02 independent observations
 
 The composition H02 observer reads the scripted peer's durable operation key and
 terminal observation directly. For the cancellation race, the peer observation

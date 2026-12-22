@@ -2,9 +2,11 @@
 
 import json
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 from tools import feedback_hero, hygiene
@@ -86,3 +88,58 @@ class FeedbackInventoryTests(unittest.TestCase):
             self.assertIn("RUNSPINDLE_FEEDBACK_HERO_REFINERY:", section)
             self.assertIn("MYPYPATH:", section)
             self.assertNotIn("continue-on-error", section)
+
+    def test_tether_only_and_six_family_materialized_lanes(self) -> None:
+        tether = ROOT / "components/tether"
+        refinery = ROOT / "components/refinery"
+
+        def run_lane(mode: str) -> dict[str, Any]:
+            child = subprocess.run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    *(["-O"] if sys.flags.optimize else []),
+                    str(ROOT / "tools/materialized_feedback_hero.py"),
+                    "--mode",
+                    mode,
+                    "--tether",
+                    str(tether),
+                    *(["--refinery", str(refinery)] if mode == "joint" else []),
+                ],
+                cwd=ROOT,
+                stdout=subprocess.PIPE,
+                check=True,
+                timeout=180,
+            )
+            result = json.loads(child.stdout)
+            if not isinstance(result, dict):
+                self.fail(f"Invalid {mode} output")
+            return result
+
+        isolated = run_lane("tether-only")
+        self.assertEqual(isolated["status"], "passed")
+        self.assertIs(isolated["refinery_imported"], False)
+        self.assertEqual(isolated["collection_authority"], "denied")
+        self.assertEqual(isolated["training_authority"], "denied")
+        self.assertEqual(isolated["replay"]["provider_attempts"], 1)
+        self.assertEqual(isolated["replay"]["retained_revisions"], 1)
+        self.assertEqual(isolated["repeat_runs"], 2)
+        self.assertEqual(isolated["replay"]["duplicate_callback"], "unchanged")
+        self.assertEqual(isolated["replay"]["conflict"], "quarantined")
+        joint = run_lane("joint")
+        split = joint["family_split"]
+        self.assertEqual(split["status"], "passed")
+        self.assertEqual(split["family_count"], 6)
+        self.assertEqual(split["cross_family_leakage"], "none")
+        self.assertEqual(split["missing_context"], "quarantined")
+        self.assertTrue(split["input_order_stable"])
+        self.assertTrue(split["mutation_detected"])
+        self.assertEqual(joint["status"], "passed")
+        self.assertEqual(joint["repeat_runs"], 2)
+        self.assertEqual(joint["materialized_dataset_items"], 6)
+        self.assertEqual(joint["materialized_families"], 6)
+        self.assertEqual(joint["replay"]["heldout_families"], 1)
+        self.assertEqual(joint["replay"]["train_families"], 5)
+        self.assertEqual(joint["materialized_cross_family_leakage"], "none")
+        self.assertEqual(joint["system_acceptance"], "blocked")
