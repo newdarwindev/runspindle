@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 import tempfile
 import unittest
@@ -54,6 +55,7 @@ class SystemCompositionGateTests(unittest.TestCase):
                 "matrix_sha256": matrix_sha256,
                 "source_digests": phase["source_digests"],
                 "joint_run_id": "joint-synthetic",
+                "deliberately_broken_case_detected": True,
                 "run_ids": run_ids,
                 "identity_chain": identity_chain,
                 "restart_checkpoints": restart_checkpoints,
@@ -94,11 +96,91 @@ class SystemCompositionGateTests(unittest.TestCase):
             "phases": {phase: "passed" for phase in gate.REQUIRED_PHASES},
             "phase_receipts": phase_receipts,
             "joint_run_id": "joint-synthetic",
+            "deliberately_broken_case_detected": True,
             "identity_chain": identity_chain,
             "restart_checkpoints": restart_checkpoints,
             "effects": effects,
             "teardown": True,
         }
+
+    def test_unrelated_repeats_cannot_be_combined_into_one_joint_run(self) -> None:
+        envelope = self.evidence["phase_receipts"]["H09"]
+        report = envelope["report"]
+        report["run_ids"] = ["different-1", "different-2"]
+        for key in gate.PHASE_RECEIPT_CONTRACT["repeated_fields"]:
+            for record, run_id in zip(report[key], report["run_ids"], strict=True):
+                record["run_id"] = run_id
+        envelope["report_sha256"] = gate.digest_json(report)
+        result = gate.evaluate(self.matrix, self.evidence)
+        self.assertEqual(result["aggregate"], "blocked")
+        self.assertIn("repeat IDs", result["reason"])
+
+    def test_negative_control_required_in_joint_evidence_and_every_receipt(
+        self,
+    ) -> None:
+        field = "deliberately_broken_case_detected"
+        for value in (None, False, 1):
+            with self.subTest(value=value):
+                altered = copy.deepcopy(self.evidence)
+                envelope = altered["phase_receipts"]["H09"]
+                if value is None:
+                    del envelope["report"][field]
+                else:
+                    envelope["report"][field] = value
+                envelope["report_sha256"] = gate.digest_json(envelope["report"])
+                self.assertEqual(
+                    gate.evaluate(self.matrix, altered)["aggregate"], "blocked"
+                )
+                altered[field] = value
+                self.assertEqual(
+                    gate.evaluate(self.matrix, altered)["aggregate"], "blocked"
+                )
+
+    def test_each_nested_observation_must_be_independent_and_exactly_typed(
+        self,
+    ) -> None:
+        for key, value in (("independent", False), ("independent", 1), ("value", True)):
+            with self.subTest(key=key, value=value):
+                altered = copy.deepcopy(self.evidence)
+                envelope = altered["phase_receipts"]["H09"]
+                runs = json.loads(
+                    json.dumps(envelope["report"]["normalized_observations"])
+                )
+                runs[1]["observations"][0][key] = value
+                if value is False:
+                    runs[0]["observations"][0][key] = value
+                envelope["report"]["normalized_observations"] = runs
+                envelope["report_sha256"] = gate.digest_json(envelope["report"])
+                self.assertEqual(
+                    gate.evaluate(self.matrix, altered)["aggregate"], "failed"
+                )
+
+    def test_matrix_requires_lock_fixture_and_h09_sources(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "matrix.json"
+            path.write_text(
+                json.dumps(dict(self.matrix, composition_lock_sha256="0" * 64))
+            )
+            with self.assertRaisesRegex(gate.Blocked, "lock digest mismatch"):
+                gate.read_matrix(path)
+            for row in self.matrix["phases"]:
+                required = {"composition.lock.json", row["fixture_schema"]}
+                if row["id"] == "H09":
+                    required.update(gate.H09_SOURCES)
+                for key in required:
+                    with self.subTest(phase=row["id"], key=key):
+                        altered = copy.deepcopy(self.matrix)
+                        phase = next(
+                            item
+                            for item in altered["phases"]
+                            if item["id"] == row["id"]
+                        )
+                        del phase["source_digests"][key]
+                        path.write_text(json.dumps(altered))
+                        with self.assertRaisesRegex(
+                            gate.Blocked, "missing source bindings"
+                        ):
+                            gate.read_matrix(path)
 
     def test_exact_complete_matrix_evidence_can_pass(self) -> None:
         self.assertEqual(
@@ -345,6 +427,7 @@ class SystemCompositionGateTests(unittest.TestCase):
         current = json.loads(
             (gate.ROOT / "docs/system-composition-current-evidence.json").read_bytes()
         )
+        self.assertEqual(current["matrix_sha256"], gate.sha(gate.MATRIX))
         result = gate.evaluate(self.matrix, current)
         self.assertEqual(result["aggregate"], "blocked")
         self.assertIn("not run", result["reason"])

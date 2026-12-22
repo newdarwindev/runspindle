@@ -60,3 +60,18 @@ The system aggregate remains blocked. The exact candidate pair provides
 offline evidence for the passive seam. Actual desktop streaming, a real
 Console client, authenticated native adapters, and full integration at the
 composition gitlinks still require separate verification.
+
+## Replay at composition pins
+
+Run from the root with the locked component checkouts.
+
+```sh
+python3 tools/h09_passive_candidates.py --current-pins --core components/core --browser components/browser
+```
+
+The harness checks all seven fixture pins against the lock and Git tree, then
+archives the selected revisions. The current Core and Browser pins lack the
+passive modules. The report lists the missing files and exits 78 before
+compilation with zero repeats, no observations and no mutation result.
+A checkout mismatch or build failure exits 1. The default mode uses only
+the separately named candidate pair. Neither mode qualifies the joint system.

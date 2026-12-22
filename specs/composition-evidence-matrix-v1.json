@@ -521,7 +521,7 @@
         {
           "evidence_role": "historical_or_component_only",
           "path": "docs/H09_PASSIVE_CANDIDATES.md",
-          "sha256": "362c69be20e976ef21dbfbe1c78446f902a4b172fc7876485618a04263a3c53b"
+          "sha256": "447d7d79781fe19e4e1b1b517c760c285b6916ae2c7301ac305c4b276b10ba86"
         }
       ],
       "required_real_pinned_components": [
@@ -550,7 +550,7 @@
         },
         {
           "path": "tools/h09_passive_candidates.py",
-          "sha256": "a51e8213b6c78a3d6a52e124dfb09eb6cfa2249be5b6a8f2d7ae0af8c6cbcaba"
+          "sha256": "7104cc90290b561ceb2e1c23ccdefa68ebbeefbb34a0579dd8e9290213288f42"
         }
       ],
       "status": "blocked",

@@ -1,5 +1,5 @@
 {
-  "aggregate_rule": "pass only when every required phase has a matching two-run pin-bound receipt, exact matrix/source digests, independent effect observations, and verified restart/identity/teardown evidence; blocked, not_run, absent or mismatched evidence never passes",
+  "aggregate_rule": "Every required phase must bind the same two runs, exact matrix and source digests, independent effect observations, a detected negative control and verified restart, identity and teardown evidence. Blocked, missing, unrun or mismatched evidence never passes.",
   "composition_lock_sha256": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
   "evidence_class": "requirements_and_source_bindings",
   "joint_run_status": "not_run",
@@ -229,8 +229,17 @@
       "id": "H09",
       "source_digests": {
         "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+        "scenarios/console-freshness-v1.json": "1dfe4ae491e4286f45e4a83ea06f4315b0217212e7fd66468673770a43da10f9",
+        "scenarios/h09-passive-candidates-v1.json": "26cca98378aae4115bd1474bc549d10f43f54df6c52f137831819601072abfb3",
         "scenarios/host-session-freshness-v1.json": "c06a5ae908e0f51f9cd714967bc6105034a5488fb7e85f1d2ec72dacee85ba9c",
-        "tools/console_freshness_hero.py": "b8c5ed22a6d2fe7bd73bc213cda463738f5492b424872964f4bf98bfa1daef74"
+        "scenarios/platform-fleet-freshness-v1.json": "285142fe890f78fd3de9b61912f5cc9fa301679b7703f6ab98fc4ce87f5f5a07",
+        "tools/console_freshness_hero.py": "b8c5ed22a6d2fe7bd73bc213cda463738f5492b424872964f4bf98bfa1daef74",
+        "tools/h09_passive_browser_worker.py": "4b6d24c4b4673fb6eaf1ecebe2efbf4bf1d7d70a69ff6181225288f1384ec3a2",
+        "tools/h09_passive_candidates.py": "7104cc90290b561ceb2e1c23ccdefa68ebbeefbb34a0579dd8e9290213288f42",
+        "tools/h09_passive_core_worker.rs": "a4b1a31ab5aa38a323843fc00e38ad7785fd54d35542b13b1d1fc33bbd49a41b",
+        "tools/host_session_freshness.py": "412b2d36623512298db4bc8c5ba62df80fb33a261b37378112c00cb5c366b66d",
+        "tools/host_session_freshness.rs": "8e02238ac283636a48d2929ee3f6d32f712adfed10a9c1643191260bf66b0ecb",
+        "tools/platform_fleet_freshness.py": "08c06cfc23880b62b55a6d575c491bed5b1918f0dc7bfe596ebc9d1ccfc4e80f"
       },
       "status": "not_run"
     },
@@ -388,6 +397,7 @@
       "identity_chain",
       "restart_checkpoints",
       "effects",
+      "deliberately_broken_case_detected",
       "teardown"
     ]
   },

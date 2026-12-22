@@ -28,3 +28,13 @@ The validator's synthetic complete-receipt tests exercise gate logic only. They
 do not stand in for pinned adapters or runtime evidence. Current machine-readable
 state is in `system-composition-current-evidence.json`; the all-component
 aggregate remains blocked.
+
+Each phase must bind the composition lock and its fixture. H09 also binds
+the Host, Platform and Console freshness inputs and the passive Core and
+Browser replay sources. Source hashes identify inputs only.
+
+All fifteen receipts must carry the same ordered pair of distinct run IDs.
+Each observation in both repeats must independently match the joint values,
+including JSON types. The joint evidence and every hashed report must set
+`deliberately_broken_case_detected` to true for the joint negative control.
+A mutation caught by a standalone component replay cannot fill that field.
