@@ -182,7 +182,7 @@
       "source_digests": {
         "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
         "specs/tether-delivery-scenario-v1.json": "ed22628f3617e58bab8bdcdec605084187e47690dc32db642c37a97217e94061",
-        "tools/tether_delivery_scenario.py": "6fec8d4a6032a1a1011405b322abd83ddcd09abe56ddda03d90d1c45c5b2bae8"
+        "tools/tether_delivery_scenario.py": "f6f87ca8382400777dacdfb3143d75379355ffbecf652ea7563492b341e30e91"
       },
       "status": "not_run"
     },
@@ -252,7 +252,8 @@
       "source_digests": {
         "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
         "scenarios/feedback-collection-current-v1.json": "3efb21dc53fcbe8f730ee8697b16507220b7ab921fe05c4393b1ac6784360202",
-        "tools/feedback_hero.py": "6286b3cee6afeb1513938e0627e72e08dc30023526be4e2b62305b50e396082f"
+        "tools/feedback_diagnostic_context.py": "53fa29999fcd78bbb28ae34b327e3b40c696537442851aad017e4d0b6af85db9",
+        "tools/feedback_hero.py": "c6265c57f6dd87d786b7e1cad6ba0bd1fc946e46a382a6ddd823d6979c510615"
       },
       "status": "not_run"
     },
@@ -273,8 +274,8 @@
       "id": "H11",
       "source_digests": {
         "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
-        "scenarios/refinery-serving-recovery-v1.json": "1f22561b132825302374b009812fa1af2292f69c18a51e1d294605640c5bfeef",
-        "tools/serving_hero.py": "cf44147b58b81e55bf97a7d698da42edcfecb76fb3f9e98da72c1a8bac81997a"
+        "scenarios/refinery-serving-recovery-v1.json": "1a246bd6465af355a7d1faf01c6545d0911e3ef7b9473aa19cb2d8b82f28bd86",
+        "tools/serving_hero.py": "db339f7fc50115733bbb7886dfe65229f28c71f38403a96156bf02cd06d521ad"
       },
       "status": "not_run"
     },
@@ -317,7 +318,7 @@
       "id": "cross_boundary_restart",
       "source_digests": {
         "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
-        "specs/runtime-integration-v1.md": "013b9491a332e2f1c85426bd8e08e219f908de0ca2c6629db2f03d0f652084ae"
+        "specs/runtime-integration-v1.md": "539bcd320822a3879b7eba9856bbf57c9c779a57a56be37c17423dd067ac0a65"
       },
       "status": "not_run"
     },

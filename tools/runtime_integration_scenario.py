@@ -82,16 +82,10 @@ def validate_manifest(value):
     return value
 
 
-def matrix_status(phases: dict[str, Any] | list[dict[str, str]]) -> str:
-    if type(phases) is dict:
-        matrix = phases
-        rows = matrix.get("phases", [])
-        joint_status = matrix.get("joint_run_status")
-        joint_receipt = matrix.get("joint_run_receipt")
-    else:
-        rows = phases
-        joint_status = None
-        joint_receipt = None
+def matrix_status(matrix: dict[str, Any]) -> str:
+    rows = matrix.get("phases", [])
+    joint_status = matrix.get("joint_run_status")
+    joint_receipt = matrix.get("joint_run_receipt")
     statuses = {row.get("phase"): row.get("status") for row in rows}
     if joint_status == "failed" or any(
         status == "failed" for status in statuses.values()
@@ -108,14 +102,11 @@ def matrix_status(phases: dict[str, Any] | list[dict[str, str]]) -> str:
     )
 
 
-def aggregate(
-    lane: str | None, phases: dict[str, Any] | list[dict[str, str]] | None = None
-) -> str:
-    if lane == "failed":
+def aggregate(lane: str | None, inventory_status: str = "blocked") -> str:
+    # An isolated lane cannot establish system acceptance.
+    if lane == "failed" or inventory_status == "failed":
         return "failed"
-    if lane != "passed" or phases is None:
-        return "blocked"
-    return matrix_status(phases)
+    return "blocked"
 
 
 def validate_evidence_matrix(
@@ -199,12 +190,15 @@ def validate_evidence_matrix(
                 or not resolved.is_file()
             ):
                 raise Blocked(label + " digest mismatch")
+            if relative in bound:
+                raise Blocked("duplicate " + label + " binding")
             data = resolved.read_bytes()
             if entry.get("sha256") != sha(data):
                 raise Blocked(label + " digest mismatch")
             bound[relative] = dict(entry, verified_bytes=data)
         return bound
 
+    lock_pins = {name: item["commit"] for name, item in expected_components.items()}
     seen = set()
     phase_identity_digests = {}
     for row in value["phases"]:
@@ -238,8 +232,29 @@ def validate_evidence_matrix(
         sources = bound_files(row.get("source_files"), "source")
         if not fixtures or not sources:
             raise Blocked("phase fixture or source binding is empty")
-        for entry in fixtures.values():
+        for fixture_path, entry in fixtures.items():
             manifest = json.loads(entry["verified_bytes"])
+            if (
+                fixture_path
+                in {
+                    "scenarios/host-session-freshness-v1.json",
+                    "scenarios/platform-fleet-freshness-v1.json",
+                }
+                and manifest.get("components") != lock_pins
+            ):
+                raise Blocked("freshness fixture pins differ from composition lock")
+            if fixture_path == "scenarios/h09-passive-candidates-v1.json" and (
+                manifest.get("composition_pins") != lock_pins
+            ):
+                raise Blocked("passive fixture pins differ from composition lock")
+            if fixture_path == "scenarios/console-freshness-v1.json" and (
+                manifest.get("console_commit") != lock_pins["console"]
+            ):
+                raise Blocked("Console fixture pin differs from composition lock")
+            if fixture_path.startswith("scenarios/browser-") and (
+                manifest.get("browser_commit") != lock_pins["browser"]
+            ):
+                raise Blocked("Browser fixture pin differs from composition lock")
             schema = (
                 manifest.get("version")
                 or manifest.get("schema_version")
@@ -363,7 +378,7 @@ def validate_evidence_matrix(
                 or report_repeat_hashes != repeat_hashes
                 or report_outcome_digest is None
                 or repeat_hashes[0] != report_outcome_digest
-                or report.get("aggregate") not in {"blocked", "failed", "passed"}
+                or report.get("aggregate") not in {"blocked", "passed"}
                 or report_components
                 != {
                     name: {"commit": item["commit"], "path": item["path"]}
@@ -468,10 +483,11 @@ def load_evidence_matrix(root: pathlib.Path = ROOT) -> dict[str, Any]:
 
 
 def evidence_matrix_summary(root: pathlib.Path = ROOT) -> dict[str, Any]:
-    matrix = load_evidence_matrix(root)
+    data = (root / EVIDENCE_MATRIX.relative_to(ROOT)).read_bytes()
+    matrix = validate_evidence_matrix(json.loads(data), root)
     return {
         "path": "specs/composition-evidence-matrix-v1.json",
-        "sha256": sha((root / EVIDENCE_MATRIX.relative_to(ROOT)).read_bytes()),
+        "sha256": sha(data),
         "aggregate": matrix_status(matrix),
         "phases": {row["phase"]: row["status"] for row in matrix["phases"]},
         "joint_run_status": matrix["joint_run_status"],
@@ -904,7 +920,7 @@ def run(lane, platform_prepared, core_prepared, root=ROOT):
         json.loads((root / "specs/runtime-integration-scenarios-v1.json").read_text())
     )
     sources = inventory(root)
-    evidence_matrix = load_evidence_matrix(root)
+    summary = evidence_matrix_summary(root)
     if lane not in LANES:
         raise Blocked("unsupported lane")
     core = root / "components/core"
@@ -916,19 +932,9 @@ def run(lane, platform_prepared, core_prepared, root=ROOT):
         if prepared.get("features") != declared.get("features"):
             raise ValueError("prepared feature binding mismatch")
         allowed = (
-            (
-                "delivery-runtime",
-                "verified-authority",
-                "verified-authority,authenticated-artifacts",
-            )
+            ("delivery-runtime",)
             if lane == "H07"
-            else (
-                "host-runtime",
-                "host-runtime,artifact-store",
-                "delivery-runtime",
-                "verified-authority",
-                "verified-authority,authenticated-artifacts",
-            )
+            else ("host-runtime", "host-runtime,artifact-store", "delivery-runtime")
         )
         if prepared.get("features") not in allowed:
             raise ValueError("required runtime feature absent")
@@ -997,13 +1003,14 @@ def run(lane, platform_prepared, core_prepared, root=ROOT):
     )
     check(all(o == component[0] for o in component), "component seeded outcomes differ")
     check(len(independent) == config["repeat_runs"], "wrong integration repeat count")
+    check(summary == evidence_matrix_summary(root), "matrix changed during run")
     repeat_hashes = repeated_outcome_digests(independent, component)
     return {
         "schema_version": "runspindle.integration-scenario-report.v1",
         "lane": lane,
         "lane_status": "passed",
-        "aggregate": aggregate("passed", evidence_matrix),
-        "evidence_matrix": evidence_matrix_summary(root),
+        "aggregate": aggregate("passed", summary["aggregate"]),
+        "evidence_matrix": summary,
         "evidence_class": "isolated_integration",
         "sources": sources,
         "repeat_runs": config["repeat_runs"],
@@ -1090,15 +1097,9 @@ def main():
                 "aggregate": "blocked",
                 "phases": {},
             }
-    report["aggregate"] = aggregate(
-        report.get("lane_status"),
-        [
-            {"phase": phase, "status": status}
-            for phase, status in report["evidence_matrix"].get("phases", {}).items()
-        ]
-        if report.get("evidence_matrix", {}).get("aggregate") == "passed"
-        else None,
-    )
+        report["aggregate"] = aggregate(
+            report["lane_status"], report["evidence_matrix"]["aggregate"]
+        )
     pathlib.Path(a.report).write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n"
     )

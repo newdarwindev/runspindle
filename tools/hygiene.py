@@ -175,11 +175,92 @@ DIAGNOSTIC_CODES = {
     "compilation": frozenset({"failed"}),
     "mutation": frozenset({"not_detected", "anchor_drift"}),
     "dependency_preparation": frozenset({"unavailable"}),
+    **{
+        stage: frozenset(
+            {
+                "worker_timeout",
+                "worker_start_failed",
+                "worker_exit_1",
+                "worker_exit_2",
+                "worker_signalled",
+                "worker_unexpected_success",
+                "worker_exit_other",
+            }
+        )
+        for stage in (
+            "h10_retained_worker",
+            "h10_followup_prepare",
+            "h10_followup_materialize",
+            "h10_followup_replay",
+            "h10_followup_other_worker",
+        )
+    },
+    "h10_source_setup": frozenset({"boundary_failed"}),
+    "h10_retained_observation": frozenset({"boundary_failed"}),
+    "h10_followup_setup": frozenset({"boundary_failed"}),
+    "h10_followup_observation": frozenset({"boundary_failed"}),
 }
+H10_STAGES = frozenset(
+    {
+        "h10_entry",
+        "h10_source",
+        "h10_legacy_prepare",
+        "h10_legacy_collect",
+        "h10_legacy_readback",
+        "h10_legacy_followup",
+        "h10_legacy_repeat_check",
+        "h10_legacy_recovery_check",
+        "h10_legacy_schema_check",
+        "h10_legacy_outcome_check",
+        "h10_tether_only",
+        "h10_family_split",
+        "h10_batch_prepare",
+        "h10_batch_materialize",
+        "h10_batch_crash",
+        "h10_batch_duplicate_add",
+        "h10_batch_replay",
+        "h10_batch_wrong_purpose",
+        "h10_batch_denied_consent",
+        "h10_batch_remove",
+        "h10_batch_duplicate_remove",
+        "h10_batch_delayed_add",
+        "h10_batch_source_revoked",
+        "h10_batch_withdraw",
+        "h10_batch_withdrawn",
+        "h10_batch_mutant",
+        "h10_batch_readback",
+        "h10_batch_followup",
+        "h10_worker",
+    }
+)
+H10_CODES = frozenset(
+    {
+        "failed",
+        "validation",
+        "worker_exit",
+        "timeout",
+        "io",
+        "worker_unexpected_success",
+        "worker_exit_1",
+        "worker_exit_2",
+        "worker_signalled",
+        "worker_exit_other",
+        "worker_timeout",
+        "worker_start_failed",
+    }
+)
 REPORTED_PROVENANCE = "child_output_unverified"
 
 
-def reported_failure(output: str) -> dict[str, str]:
+def diagnostic_allowed(stage: object, code: object, check_id: object) -> bool:
+    if not isinstance(stage, str) or not isinstance(code, str):
+        return False
+    if stage in H10_STAGES:
+        return check_id == "feedback-hero" and code in H10_CODES
+    return stage in DIAGNOSTIC_CODES and code in DIAGNOSTIC_CODES[stage]
+
+
+def reported_failure(output: str, *, check_id: str | None = None) -> dict[str, str]:
     """Extract only finite vocabulary; never retain raw child text or paths.
 
     Even a well-formed envelope can be forged by child output. It is a reported
@@ -216,10 +297,9 @@ def reported_failure(output: str) -> dict[str, str]:
             value["type"] == "verification_diagnostic"
             and type(value["version"]) is int
             and value["version"] == 1
+            and diagnostic_allowed(stage, code, check_id)
             and isinstance(stage, str)
-            and stage in DIAGNOSTIC_CODES
             and isinstance(code, str)
-            and code in DIAGNOSTIC_CODES[stage]
         ):
             reports.append(
                 {
@@ -264,12 +344,7 @@ def diagnostic_summary(entry: dict[str, Any]) -> str:
         return "reported=unclassified (unverified)"
     if category == "checker_report":
         stage, code = value.get("stage"), value.get("code")
-        if (
-            not isinstance(stage, str)
-            or stage not in DIAGNOSTIC_CODES
-            or not isinstance(code, str)
-            or code not in DIAGNOSTIC_CODES[stage]
-        ):
+        if not diagnostic_allowed(stage, code, entry.get("id")):
             return "reported=unclassified (unverified)"
         return f"reported={stage}/{code} (unverified)"
     return f"reported={category} (unverified)"
@@ -505,7 +580,9 @@ def run_entry(root: Path, entry: dict[str, Any]) -> dict[str, Any]:
         receipt.update(outcome)
         code = receipt.get("exit_code")
         if receipt["status"] == "failed":
-            receipt["reported_diagnostic"] = reported_failure(output)
+            receipt["reported_diagnostic"] = reported_failure(
+                output, check_id=entry["id"]
+            )
         if entry["id"] == "static-quality" and code is not None and code != 0:
             receipt.update(quality_tool_failure(output))
         if "unittest" in entry["command"]:

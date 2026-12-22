@@ -87,8 +87,10 @@
       "evidence": "docs/TETHER_SLACK_HERO.md",
       "system_aggregate": "blocked"
     },
-    "H02": "passed_real_core_host_library_Temporal_scripted_native_peer",
-    "H07": "passed_real_acceptance_outbox_Temporal_scripted_destination",
+    "H02": "historical_pass_real_core_host_library_Temporal_scripted_native_peer",
+    "H07": "historical_pass_real_acceptance_outbox_Temporal_scripted_destination",
+    "current_pin_runs": {"H02": "not_run", "H07": "not_run"},
+    "phase_inventory": "specs/composition-evidence-matrix-v1.json",
     "Tether_source_transport": "blocked",
     "contract": "runspindle.integration.v1",
     "evidence": "docs/runtime-integration-evidence.json",

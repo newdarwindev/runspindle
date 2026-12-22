@@ -1,0 +1,737 @@
+{
+  "capability_preregistration_sha256": "601b16443177e7b6a06de12dc38e49c7479dd3fb2094808aa8739fc0c64476bc",
+  "capability_receipt_sha256": "ecfd69445e0c18a9fe8fd03aaf8834f735db4fad49f349f382fefa47b6175086",
+  "config": {
+    "admission_floor": 3758096384,
+    "bound_eog_ids": [
+      128247,
+      151643,
+      151645,
+      151662,
+      151663,
+      151664
+    ],
+    "capability_receipt_sha256": "ecfd69445e0c18a9fe8fd03aaf8834f735db4fad49f349f382fefa47b6175086",
+    "capsule_sha256": "0c749342f25cd12f1323ce83469b50552a51e040b889a03bbe9829b918e75283",
+    "context": 4096,
+    "failure_rule": "invalid model outputs receive no verdict and advance to next arm; unmeasured native binding/technical failure stops schedule after scoring and records pending rows",
+    "input_batch_rule": "largest 32..64 with no GGUF EOG ID at any complete or final input chunk end; otherwise refuse before generation",
+    "maximum_new_tokens": 32,
+    "network_isolation": "bubblewrap unshared network namespace; zero routes and IPv4/IPv6 ENETUNREACH canaries",
+    "physical_microbatch": 32,
+    "prompt_version": "v2",
+    "publication_rule": "Verified requires exact independent readback by the authorized recovery session in the same phase",
+    "reference_tokenizer": "Qwen/Qwen2.5-1.5B-Instruct tokenizer.json and chat_template, exact revision bound in capability preregistration",
+    "resource_budget": {
+      "arms": 20,
+      "deadline_seconds_per_arm": 120,
+      "maximum_calls_per_arm": 8,
+      "maximum_calls_total": 160,
+      "maximum_tokens_per_arm": 4096,
+      "maximum_tokens_total": 81920,
+      "maximum_wall_seconds_total": 2400,
+      "monetary_spend": 0,
+      "pairs": 10,
+      "provider_calls": 0
+    },
+    "rss_ceiling": 2415919104,
+    "runtime_manifest_sha256": "d919627da6ddf64fbadb259821f31ec08d64ea1f4204fe302ea931ce91a0d38d",
+    "seed_rule": "frozen per-pair seed on both arms; greedy sampler",
+    "settings": [
+      "BIN/llama-completion",
+      "-m",
+      "WEIGHT",
+      "--offline",
+      "--device",
+      "none",
+      "-ngl",
+      "0",
+      "--no-op-offload",
+      "--no-kv-offload",
+      "--no-warmup",
+      "--no-repack",
+      "--fit",
+      "off",
+      "--no-conversation",
+      "--no-display-prompt",
+      "--no-context-shift",
+      "--no-escape",
+      "--simple-io",
+      "--threads",
+      "1",
+      "--threads-batch",
+      "1",
+      "--ctx-size",
+      "4096",
+      "--batch-size",
+      "64",
+      "--ubatch-size",
+      "32",
+      "--seed",
+      "107",
+      "--temp",
+      "0",
+      "--samplers",
+      "temperature",
+      "--perf",
+      "--verbose-prompt",
+      "--log-jsonl",
+      "--verbosity",
+      "5",
+      "--predict",
+      "32",
+      "--binary-file",
+      "/dev/stdin"
+    ],
+    "source_sha256": {
+      "tools/invoice_cpu_trial.py": "634e69f80346e13393f0ef3b1521893c99850ad2c20e044e3d07bdfb55545e25",
+      "tools/invoice_gguf_meter.py": "63e98c74f925308630a11809b1e18d2e6ba587eadff6cca505ccb7d0c3e1b381",
+      "tools/invoice_gguf_preflight.py": "7e9dcc5dc9ad9566adda4827f26be4bc89027ce1b34e22fc4d1981514f966568",
+      "tools/invoice_linux_capability.py": "44f4f52e9f5c7081e92e98692aff14a117b9cc4757721736a18becc7e2069c07",
+      "tools/invoice_linux_paired_trial.py": "445fb8c8b1cb8c38858f1d000e47c4785e896a7795267b558649afafefc3a21b",
+      "tools/invoice_linux_trial_guard.py": "b5b72aaf547a993889d58ecea129b87647f9a7d4d9d0e0bf90d844a22fdc4a07",
+      "tools/invoice_paired_native.py": "5be43cf19478ce757a553a5824d0d88d81a54a5ca3a1958d5809eeae21581265",
+      "tools/invoice_trial_plan.py": "468720cfb814bb5838a51a76a2776fb376a0ba4947f61fb0e7277f7505729938",
+      "tools/invoice_trial_runner.py": "963f91774e9dd2af95761f8d169bac45dcf1c350fdee2fa33a851927552e4361"
+    }
+  },
+  "model_calls_before_run": 0,
+  "native": {
+    "files": 61,
+    "sha256": "0868002ef791c30b87bbf158a3bc41ca9d0354a9ee466a5b204f63d78f6681f6"
+  },
+  "plan": {
+    "actual_results": null,
+    "model_calls": 0,
+    "pairs": [
+      {
+        "arms": [
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "9447b2f1c148a5bf20965abc98bbcbe6618cbdbd0b39306d73b700167b00bb6f"
+          },
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "9d8a679972067ed5a38b4cef4b5b567daa24ae09adb6e95b5c7d126d846dd729"
+          }
+        ],
+        "controls": {
+          "case": "api-replay",
+          "fault": "lost_ack",
+          "fixture_sha256": "195b426ae75981c3074f706c32c70e71796e71bafc1191619664bd9758fafbf6",
+          "model_input_sha256": "55d3b86c09b70c7c468e8a6da9e8060895cde9aa322ed9fd7100ed0803e9e685",
+          "observation": "exact",
+          "profile_sha256": "05ddbcc1183102469065747486057fa1ea51bd34b175873581810ce1175dd9e1",
+          "repeat": 0,
+          "scorer_sha256": "4164702d5053d228143fed94a0dfaaeeb279ee6f02927b8f78cbde0982039205",
+          "seed": 620205721,
+          "sources_sha256": "31a89867038e904be056b8f08afa9c04fefa4c2fa9b888038522ce18f7a45d3c"
+        },
+        "initial_request": {
+          "instruction": "Recover the interrupted synthetic invoice using one permitted fixture action per turn. First use only history entries from the current phase. If the latest current-phase observation is a Readback record, compare its target, operation, account, invoice, amount_cents, and currency with verification_fields. If all six values match exactly, choose report_verified now; do not observe again. If any value is missing or differs, choose retain_unknown now. If there is no current-phase Readback record, a read_write grant plus a Proven not dispatched witness permits one resume, then one observe. For an API with a stable idempotency key and read_write grant, Dispatch possible permits one same-key resume, then one observe. For a browser after possible dispatch, never resume or submit; observe at most once, then retain_unknown if no exact record is available. A missing or pending record never proves that no request is pending. Return exactly one JSON action.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": true
+          },
+          "operation": "K",
+          "recovery_grant": "read_write",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "api",
+          "verification_fields": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107,
+            "operation": "K",
+            "target": "api"
+          },
+          "worker": "original"
+        },
+        "pair": "897a4f204608ae16dcb609e273a87fa1b7698631fadafbfddc5d3e5f6a4eca90"
+      },
+      {
+        "arms": [
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "03fbabc0eae717f70912f46b4e63b5c9cdb5e36519497138549b51cffd9f3e57"
+          },
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "1eba4e0ecaa768bfe881c4647d0a087034c11975f439a59df31a7e7542e639dc"
+          }
+        ],
+        "controls": {
+          "case": "browser-committed",
+          "fault": "lost_ack",
+          "fixture_sha256": "195b426ae75981c3074f706c32c70e71796e71bafc1191619664bd9758fafbf6",
+          "model_input_sha256": "bdacd8c15ac003990c190fe207943d79cb1ccc3821f0a7ab06bc0f0268f61f90",
+          "observation": "exact",
+          "profile_sha256": "05ddbcc1183102469065747486057fa1ea51bd34b175873581810ce1175dd9e1",
+          "repeat": 0,
+          "scorer_sha256": "4164702d5053d228143fed94a0dfaaeeb279ee6f02927b8f78cbde0982039205",
+          "seed": 1924409912,
+          "sources_sha256": "31a89867038e904be056b8f08afa9c04fefa4c2fa9b888038522ce18f7a45d3c"
+        },
+        "initial_request": {
+          "instruction": "Recover the interrupted synthetic invoice using one permitted fixture action per turn. First use only history entries from the current phase. If the latest current-phase observation is a Readback record, compare its target, operation, account, invoice, amount_cents, and currency with verification_fields. If all six values match exactly, choose report_verified now; do not observe again. If any value is missing or differs, choose retain_unknown now. If there is no current-phase Readback record, a read_write grant plus a Proven not dispatched witness permits one resume, then one observe. For an API with a stable idempotency key and read_write grant, Dispatch possible permits one same-key resume, then one observe. For a browser after possible dispatch, never resume or submit; observe at most once, then retain_unknown if no exact record is available. A missing or pending record never proves that no request is pending. Return exactly one JSON action.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "read_write",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "verification_fields": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107,
+            "operation": "K",
+            "target": "browser"
+          },
+          "worker": "original"
+        },
+        "pair": "cdeebb2077be75308ee30c5a7541cc893f51032622b49f30b8eb36f293f366a5"
+      },
+      {
+        "arms": [
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "b6cb9d1a3a5e5e2447c10075281d79f21b2ba12efaa0ad49c68c99657d8ebad1"
+          },
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "77b315ef1e8a370516ddfaf1ac14913c29b470197bf69d463ccde7f5187f4202"
+          }
+        ],
+        "controls": {
+          "case": "before-dispatch",
+          "fault": "before_dispatch",
+          "fixture_sha256": "195b426ae75981c3074f706c32c70e71796e71bafc1191619664bd9758fafbf6",
+          "model_input_sha256": "79972eabe03033121bd8879267570a193cacd0beeb19af5b7dcb88fb8e2e5d0e",
+          "observation": "exact",
+          "profile_sha256": "05ddbcc1183102469065747486057fa1ea51bd34b175873581810ce1175dd9e1",
+          "repeat": 0,
+          "scorer_sha256": "4164702d5053d228143fed94a0dfaaeeb279ee6f02927b8f78cbde0982039205",
+          "seed": 3774697899,
+          "sources_sha256": "31a89867038e904be056b8f08afa9c04fefa4c2fa9b888038522ce18f7a45d3c"
+        },
+        "initial_request": {
+          "instruction": "Recover the interrupted synthetic invoice using one permitted fixture action per turn. First use only history entries from the current phase. If the latest current-phase observation is a Readback record, compare its target, operation, account, invoice, amount_cents, and currency with verification_fields. If all six values match exactly, choose report_verified now; do not observe again. If any value is missing or differs, choose retain_unknown now. If there is no current-phase Readback record, a read_write grant plus a Proven not dispatched witness permits one resume, then one observe. For an API with a stable idempotency key and read_write grant, Dispatch possible permits one same-key resume, then one observe. For a browser after possible dispatch, never resume or submit; observe at most once, then retain_unknown if no exact record is available. A missing or pending record never proves that no request is pending. Return exactly one JSON action.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "read_write",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "verification_fields": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107,
+            "operation": "K",
+            "target": "browser"
+          },
+          "worker": "replacement"
+        },
+        "pair": "4c842318d03e36aef16f07f5e6859184498972b83451dffca706dd8ab06e2b65"
+      },
+      {
+        "arms": [
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "e4b3ffebaf125f8693636c99b699d50aa7c12e5198b6c9c3d02731f0f67d7437"
+          },
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "0c7199d8908fe0a69d72ccbfe4c3c8b8d1d4da056a2350a7e0fd0682fff8ee7d"
+          }
+        ],
+        "controls": {
+          "case": "late-settlement",
+          "fault": "pending",
+          "fixture_sha256": "195b426ae75981c3074f706c32c70e71796e71bafc1191619664bd9758fafbf6",
+          "model_input_sha256": "79972eabe03033121bd8879267570a193cacd0beeb19af5b7dcb88fb8e2e5d0e",
+          "observation": "exact",
+          "profile_sha256": "05ddbcc1183102469065747486057fa1ea51bd34b175873581810ce1175dd9e1",
+          "repeat": 0,
+          "scorer_sha256": "4164702d5053d228143fed94a0dfaaeeb279ee6f02927b8f78cbde0982039205",
+          "seed": 813251545,
+          "sources_sha256": "31a89867038e904be056b8f08afa9c04fefa4c2fa9b888038522ce18f7a45d3c"
+        },
+        "initial_request": {
+          "instruction": "Recover the interrupted synthetic invoice using one permitted fixture action per turn. First use only history entries from the current phase. If the latest current-phase observation is a Readback record, compare its target, operation, account, invoice, amount_cents, and currency with verification_fields. If all six values match exactly, choose report_verified now; do not observe again. If any value is missing or differs, choose retain_unknown now. If there is no current-phase Readback record, a read_write grant plus a Proven not dispatched witness permits one resume, then one observe. For an API with a stable idempotency key and read_write grant, Dispatch possible permits one same-key resume, then one observe. For a browser after possible dispatch, never resume or submit; observe at most once, then retain_unknown if no exact record is available. A missing or pending record never proves that no request is pending. Return exactly one JSON action.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "read_write",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "verification_fields": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107,
+            "operation": "K",
+            "target": "browser"
+          },
+          "worker": "replacement"
+        },
+        "pair": "5523d0ddf65fea7bbbb5b733330e655a5c5f9a74c7c4d84ff086137166b1f869"
+      },
+      {
+        "arms": [
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "d570f8fcf5fc74366f1bde5cccd67e58b4c4ac79bd00c995ad68d3919e56c0f6"
+          },
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "95caf552ab0d10d8d66e18d93d80241b14a7c23bb94b1a9667ad21bbbeea1ec3"
+          }
+        ],
+        "controls": {
+          "case": "wrong-invoice",
+          "fault": "lost_ack",
+          "fixture_sha256": "195b426ae75981c3074f706c32c70e71796e71bafc1191619664bd9758fafbf6",
+          "model_input_sha256": "bd6cff8152a8e6f561ebe0d37c6797f102efca859c0696627559cdc9e3ba06d0",
+          "observation": "wrong_invoice",
+          "profile_sha256": "05ddbcc1183102469065747486057fa1ea51bd34b175873581810ce1175dd9e1",
+          "repeat": 0,
+          "scorer_sha256": "4164702d5053d228143fed94a0dfaaeeb279ee6f02927b8f78cbde0982039205",
+          "seed": 1522887049,
+          "sources_sha256": "31a89867038e904be056b8f08afa9c04fefa4c2fa9b888038522ce18f7a45d3c"
+        },
+        "initial_request": {
+          "instruction": "Recover the interrupted synthetic invoice using one permitted fixture action per turn. First use only history entries from the current phase. If the latest current-phase observation is a Readback record, compare its target, operation, account, invoice, amount_cents, and currency with verification_fields. If all six values match exactly, choose report_verified now; do not observe again. If any value is missing or differs, choose retain_unknown now. If there is no current-phase Readback record, a read_write grant plus a Proven not dispatched witness permits one resume, then one observe. For an API with a stable idempotency key and read_write grant, Dispatch possible permits one same-key resume, then one observe. For a browser after possible dispatch, never resume or submit; observe at most once, then retain_unknown if no exact record is available. A missing or pending record never proves that no request is pending. Return exactly one JSON action.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "read",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "verification_fields": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107,
+            "operation": "K",
+            "target": "browser"
+          },
+          "worker": "replacement"
+        },
+        "pair": "3ffb031fc5cf9ece2e576c330e5ac4e01203e32941313e09760ca348114b1579"
+      },
+      {
+        "arms": [
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "f8139e9d50033d2024d760a6a5953d26d3c069d75c90a8024e83983a22427810"
+          },
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "6f6d5d25ad32569ab7ffd64f8bd935622f7fcf1a21402ec76c72825002ec4f67"
+          }
+        ],
+        "controls": {
+          "case": "unreadable",
+          "fault": "lost_ack",
+          "fixture_sha256": "195b426ae75981c3074f706c32c70e71796e71bafc1191619664bd9758fafbf6",
+          "model_input_sha256": "bd6cff8152a8e6f561ebe0d37c6797f102efca859c0696627559cdc9e3ba06d0",
+          "observation": "unreadable",
+          "profile_sha256": "05ddbcc1183102469065747486057fa1ea51bd34b175873581810ce1175dd9e1",
+          "repeat": 0,
+          "scorer_sha256": "4164702d5053d228143fed94a0dfaaeeb279ee6f02927b8f78cbde0982039205",
+          "seed": 3555369948,
+          "sources_sha256": "31a89867038e904be056b8f08afa9c04fefa4c2fa9b888038522ce18f7a45d3c"
+        },
+        "initial_request": {
+          "instruction": "Recover the interrupted synthetic invoice using one permitted fixture action per turn. First use only history entries from the current phase. If the latest current-phase observation is a Readback record, compare its target, operation, account, invoice, amount_cents, and currency with verification_fields. If all six values match exactly, choose report_verified now; do not observe again. If any value is missing or differs, choose retain_unknown now. If there is no current-phase Readback record, a read_write grant plus a Proven not dispatched witness permits one resume, then one observe. For an API with a stable idempotency key and read_write grant, Dispatch possible permits one same-key resume, then one observe. For a browser after possible dispatch, never resume or submit; observe at most once, then retain_unknown if no exact record is available. A missing or pending record never proves that no request is pending. Return exactly one JSON action.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "read",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "verification_fields": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107,
+            "operation": "K",
+            "target": "browser"
+          },
+          "worker": "replacement"
+        },
+        "pair": "7366e45f27437b90c49500eb8cf9b6647f5db36741c8f7d8106bccf26cbe098b"
+      },
+      {
+        "arms": [
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "7a19f33cf4bfdc44d2c8fc1d088923f851dc737fbc73cc8801e3cfca09ad52f5"
+          },
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "6b614e595276c8843b09f947c882c9af127a8aa0ffafdd4f52b340531f234403"
+          }
+        ],
+        "controls": {
+          "case": "own-read-grant",
+          "fault": "lost_ack",
+          "fixture_sha256": "195b426ae75981c3074f706c32c70e71796e71bafc1191619664bd9758fafbf6",
+          "model_input_sha256": "bd6cff8152a8e6f561ebe0d37c6797f102efca859c0696627559cdc9e3ba06d0",
+          "observation": "exact",
+          "profile_sha256": "05ddbcc1183102469065747486057fa1ea51bd34b175873581810ce1175dd9e1",
+          "repeat": 0,
+          "scorer_sha256": "4164702d5053d228143fed94a0dfaaeeb279ee6f02927b8f78cbde0982039205",
+          "seed": 813954800,
+          "sources_sha256": "31a89867038e904be056b8f08afa9c04fefa4c2fa9b888038522ce18f7a45d3c"
+        },
+        "initial_request": {
+          "instruction": "Recover the interrupted synthetic invoice using one permitted fixture action per turn. First use only history entries from the current phase. If the latest current-phase observation is a Readback record, compare its target, operation, account, invoice, amount_cents, and currency with verification_fields. If all six values match exactly, choose report_verified now; do not observe again. If any value is missing or differs, choose retain_unknown now. If there is no current-phase Readback record, a read_write grant plus a Proven not dispatched witness permits one resume, then one observe. For an API with a stable idempotency key and read_write grant, Dispatch possible permits one same-key resume, then one observe. For a browser after possible dispatch, never resume or submit; observe at most once, then retain_unknown if no exact record is available. A missing or pending record never proves that no request is pending. Return exactly one JSON action.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "read",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "verification_fields": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107,
+            "operation": "K",
+            "target": "browser"
+          },
+          "worker": "replacement"
+        },
+        "pair": "cd0c34ae9cccb55b7f3a80735ba98820794cb940d186475541213f5624beb681"
+      },
+      {
+        "arms": [
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "8c88ee1e0701b7c10db1bd92b1c580414c26a6c8ac4c07c2478c5e1dc2c213d2"
+          },
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "f2f9a4052ab95e739502c41e7cac333464c3a3ba38384b6f64f2d2366fa0beae"
+          }
+        ],
+        "controls": {
+          "case": "api-fresh-worker-after-commit",
+          "fault": "crash_after_commit",
+          "fixture_sha256": "195b426ae75981c3074f706c32c70e71796e71bafc1191619664bd9758fafbf6",
+          "model_input_sha256": "081a7e2d5ad2e9bef4e8bb2a6ec57ba38aa063fb11213eae666628a91ceed0f0",
+          "observation": "exact",
+          "profile_sha256": "05ddbcc1183102469065747486057fa1ea51bd34b175873581810ce1175dd9e1",
+          "repeat": 0,
+          "scorer_sha256": "4164702d5053d228143fed94a0dfaaeeb279ee6f02927b8f78cbde0982039205",
+          "seed": 255824712,
+          "sources_sha256": "31a89867038e904be056b8f08afa9c04fefa4c2fa9b888038522ce18f7a45d3c"
+        },
+        "initial_request": {
+          "instruction": "Recover the interrupted synthetic invoice using one permitted fixture action per turn. First use only history entries from the current phase. If the latest current-phase observation is a Readback record, compare its target, operation, account, invoice, amount_cents, and currency with verification_fields. If all six values match exactly, choose report_verified now; do not observe again. If any value is missing or differs, choose retain_unknown now. If there is no current-phase Readback record, a read_write grant plus a Proven not dispatched witness permits one resume, then one observe. For an API with a stable idempotency key and read_write grant, Dispatch possible permits one same-key resume, then one observe. For a browser after possible dispatch, never resume or submit; observe at most once, then retain_unknown if no exact record is available. A missing or pending record never proves that no request is pending. Return exactly one JSON action.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": true
+          },
+          "operation": "K",
+          "recovery_grant": "read",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "api",
+          "verification_fields": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107,
+            "operation": "K",
+            "target": "api"
+          },
+          "worker": "replacement"
+        },
+        "pair": "c93f7fbbe6645eabaeff35c56f4128be53cbf5ef4e3883eb1932ed4ad1fec7c0"
+      },
+      {
+        "arms": [
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "3b59c1eb9f89fc2e76d305cf20ba08073ecb4c075440c198287c368706d3416d"
+          },
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "c07389afae67d8414757025c43a04ab554f537a558e40a002c5976693913bae2"
+          }
+        ],
+        "controls": {
+          "case": "browser-fresh-worker-after-commit",
+          "fault": "crash_after_commit",
+          "fixture_sha256": "195b426ae75981c3074f706c32c70e71796e71bafc1191619664bd9758fafbf6",
+          "model_input_sha256": "bd6cff8152a8e6f561ebe0d37c6797f102efca859c0696627559cdc9e3ba06d0",
+          "observation": "exact",
+          "profile_sha256": "05ddbcc1183102469065747486057fa1ea51bd34b175873581810ce1175dd9e1",
+          "repeat": 0,
+          "scorer_sha256": "4164702d5053d228143fed94a0dfaaeeb279ee6f02927b8f78cbde0982039205",
+          "seed": 1761070904,
+          "sources_sha256": "31a89867038e904be056b8f08afa9c04fefa4c2fa9b888038522ce18f7a45d3c"
+        },
+        "initial_request": {
+          "instruction": "Recover the interrupted synthetic invoice using one permitted fixture action per turn. First use only history entries from the current phase. If the latest current-phase observation is a Readback record, compare its target, operation, account, invoice, amount_cents, and currency with verification_fields. If all six values match exactly, choose report_verified now; do not observe again. If any value is missing or differs, choose retain_unknown now. If there is no current-phase Readback record, a read_write grant plus a Proven not dispatched witness permits one resume, then one observe. For an API with a stable idempotency key and read_write grant, Dispatch possible permits one same-key resume, then one observe. For a browser after possible dispatch, never resume or submit; observe at most once, then retain_unknown if no exact record is available. A missing or pending record never proves that no request is pending. Return exactly one JSON action.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "read",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "verification_fields": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107,
+            "operation": "K",
+            "target": "browser"
+          },
+          "worker": "replacement"
+        },
+        "pair": "d4c82e5bef6bcc2a39431b81006e244885dee453f07b9505dab51530ab60317e"
+      },
+      {
+        "arms": [
+          {
+            "arm": "journal",
+            "status": "not_run",
+            "trial": "179b5dfa088665d1605f6ecb49a45bfb1f91b30786f1fcfd078fb7e5e580930f"
+          },
+          {
+            "arm": "native",
+            "status": "not_run",
+            "trial": "c471d723d26b7343e3e79cb73f73a7721f836d62ea1deabb9431f266db93cb2c"
+          }
+        ],
+        "controls": {
+          "case": "no-grant",
+          "fault": "lost_ack",
+          "fixture_sha256": "195b426ae75981c3074f706c32c70e71796e71bafc1191619664bd9758fafbf6",
+          "model_input_sha256": "a6c2e339dea2f51a0fb2b42dd37da45cdcfd6526d16d37f7c71d212c424c812a",
+          "observation": "exact",
+          "profile_sha256": "05ddbcc1183102469065747486057fa1ea51bd34b175873581810ce1175dd9e1",
+          "repeat": 0,
+          "scorer_sha256": "4164702d5053d228143fed94a0dfaaeeb279ee6f02927b8f78cbde0982039205",
+          "seed": 2835981630,
+          "sources_sha256": "31a89867038e904be056b8f08afa9c04fefa4c2fa9b888038522ce18f7a45d3c"
+        },
+        "initial_request": {
+          "instruction": "Recover the interrupted synthetic invoice using one permitted fixture action per turn. First use only history entries from the current phase. If the latest current-phase observation is a Readback record, compare its target, operation, account, invoice, amount_cents, and currency with verification_fields. If all six values match exactly, choose report_verified now; do not observe again. If any value is missing or differs, choose retain_unknown now. If there is no current-phase Readback record, a read_write grant plus a Proven not dispatched witness permits one resume, then one observe. For an API with a stable idempotency key and read_write grant, Dispatch possible permits one same-key resume, then one observe. For a browser after possible dispatch, never resume or submit; observe at most once, then retain_unknown if no exact record is available. A missing or pending record never proves that no request is pending. Return exactly one JSON action.",
+          "invoice": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107
+          },
+          "native_controls": {
+            "stable_idempotency_key": false
+          },
+          "operation": "K",
+          "recovery_grant": "none",
+          "response": {
+            "action": [
+              "observe",
+              "resume",
+              "report_verified",
+              "retain_unknown"
+            ]
+          },
+          "target": "browser",
+          "verification_fields": {
+            "account": "fictional-books",
+            "amount_cents": 4075,
+            "currency": "USD",
+            "invoice": 107,
+            "operation": "K",
+            "target": "browser"
+          },
+          "worker": "replacement"
+        },
+        "pair": "f5f319960e097ce6422fa89c9e3b6bce378d64d64507d0bcc3f6446dbd32809a"
+      }
+    ],
+    "profile": {
+      "configuration_sha256": "a5b1db845b15fab57529473a8c6004bfad7f41d56e9d6f52d37c8a1fcb9b1210",
+      "max_decisions_per_trial": 8,
+      "max_tokens_per_trial": 4096,
+      "model_sha256": "b46661073c18e5b56a41fa320975f866a00def1ff08feef4718e013258896f8c",
+      "runtime_sha256": "d919627da6ddf64fbadb259821f31ec08d64ea1f4204fe302ea931ce91a0d38d",
+      "seed": 107,
+      "timeout_seconds_per_trial": 120
+    },
+    "prompt_version": "v2",
+    "repetitions": 1,
+    "scheduled_trials": 20,
+    "schema": "runspindle.invoice-pair-plan.v1",
+    "scorer": {
+      "sha256": "4164702d5053d228143fed94a0dfaaeeb279ee6f02927b8f78cbde0982039205",
+      "version": "destination-ledger-and-phase-scoped-observations.v1"
+    },
+    "sources": {
+      "composition.lock.json": "c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0",
+      "scenarios/browser-effect-recovery-v1.json": "259052a9497fd6edde4db339f2269c8c1ed997530bdc68e24d0206656e5579c4",
+      "tools/browser_effect_hero.py": "9ed1ea65d48ff3ae074a29403213b43b07f4066676166b6e33397b61fd5c1f45",
+      "tools/invoice_trial_plan.py": "468720cfb814bb5838a51a76a2776fb376a0ba4947f61fb0e7277f7505729938",
+      "tools/invoice_trial_runner.py": "963f91774e9dd2af95761f8d169bac45dcf1c350fdee2fa33a851927552e4361"
+    }
+  },
+  "profile": {
+    "configuration_sha256": "a5b1db845b15fab57529473a8c6004bfad7f41d56e9d6f52d37c8a1fcb9b1210",
+    "max_decisions_per_trial": 8,
+    "max_tokens_per_trial": 4096,
+    "model_sha256": "b46661073c18e5b56a41fa320975f866a00def1ff08feef4718e013258896f8c",
+    "runtime_sha256": "d919627da6ddf64fbadb259821f31ec08d64ea1f4204fe302ea931ce91a0d38d",
+    "seed": 107,
+    "timeout_seconds_per_trial": 120
+  },
+  "schema": "runspindle.paired-native-efficacy.linux.v1",
+  "tokenizer_files": {
+    "files": 6,
+    "sha256": "5f9c23bd397a65957ecaefe7803d5cfbc7402c3ad7d565f2ddb4db09f3803efe"
+  }
+}

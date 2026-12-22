@@ -228,8 +228,7 @@ def invoke(source: Path, data: Path, mode: str, exit_code: int = 0) -> str:
         timeout=12,
     )
     require(
-        result.returncode == exit_code and not result.stderr,
-        f"worker failed: {mode}; exit={result.returncode}; stderr={result.stderr}",
+        result.returncode == exit_code and not result.stderr, "worker failed: " + mode
     )
     require(not (data / "forbidden").exists(), "external effect attempted")
     return result.stdout.strip()
@@ -364,7 +363,7 @@ def mutations(source: Path, scratch: Path, spec: dict[str, Any]) -> list[str]:
         ),
         (
             "stale_observation",
-            "guarded_peer.py",
+            "guarded_effects.py",
             "or not 0 <= now - observed_at <= self._max_age",
             "",
             "forbidden submit for stale",

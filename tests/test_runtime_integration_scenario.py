@@ -291,7 +291,9 @@ class Oracles(unittest.TestCase):
         self.assertTrue(
             all(row["current_joint_receipt"] is None for row in matrix["phases"])
         )
-        self.assertEqual(scenario.aggregate("passed", matrix), "blocked")
+        self.assertEqual(scenario.aggregate("passed", matrix["aggregate"]), "blocked")
+        self.assertEqual(scenario.aggregate("passed", "failed"), "failed")
+        self.assertEqual(scenario.aggregate("passed", "passed"), "blocked")
 
         complete_phases = copy.deepcopy(matrix)
         for row in complete_phases["phases"]:
@@ -311,6 +313,56 @@ class Oracles(unittest.TestCase):
         changed["phases"][0]["source_files"][0]["sha256"] = "0" * 64
         with self.assertRaises(scenario.Blocked):
             scenario.validate_evidence_matrix(changed, ROOT)
+
+    def test_rehashed_stale_fixture_pin_cannot_pass(self) -> None:
+        cases = (
+            ("scenarios/browser-handback-v1.json", "browser_commit"),
+            ("scenarios/console-freshness-v1.json", "console_commit"),
+            ("scenarios/host-session-freshness-v1.json", "components"),
+            ("scenarios/platform-fleet-freshness-v1.json", "components"),
+            ("scenarios/h09-passive-candidates-v1.json", "composition_pins"),
+        )
+        read = pathlib.Path.read_bytes
+        for name, field in cases:
+            with self.subTest(fixture=name):
+                matrix = scenario.load_evidence_matrix(ROOT)
+                entry = next(
+                    item
+                    for row in matrix["phases"]
+                    for item in row["fixtures"]
+                    if item["path"] == name
+                )
+                path = ROOT / name
+                fixture = json.loads(read(path))
+                if field.endswith("_commit"):
+                    fixture[field] = "0" * 40
+                else:
+                    fixture[field]["core"] = "0" * 40
+                data = json.dumps(fixture).encode()
+                entry["sha256"] = hashlib.sha256(data).hexdigest()
+
+                def stale(file: pathlib.Path) -> bytes:
+                    return data if file == path else read(file)
+
+                with (
+                    patch.object(pathlib.Path, "read_bytes", stale),
+                    self.assertRaisesRegex(
+                        scenario.Blocked, "differ.*composition lock"
+                    ),
+                ):
+                    scenario.validate_evidence_matrix(matrix, ROOT)
+
+    def test_archived_h02_receipt_cannot_qualify_current_pins(self) -> None:
+        matrix = scenario.load_evidence_matrix(ROOT)
+        row = next(r for r in matrix["phases"] if r["phase"] == "H02")
+        path = "docs/composition-h02-phase-receipt-20261207.json"
+        row["status"] = "passed"
+        row["current_joint_receipt"] = {
+            "path": path,
+            "sha256": hashlib.sha256((ROOT / path).read_bytes()).hexdigest(),
+        }
+        with self.assertRaisesRegex(scenario.Blocked, "exact phase evidence"):
+            scenario.validate_evidence_matrix(matrix, ROOT)
 
     def test_issue_matrix_rejects_pass_without_exact_receipt(self) -> None:
         matrix = scenario.load_evidence_matrix(ROOT)
@@ -351,7 +403,7 @@ class Oracles(unittest.TestCase):
                 "evidence_class": "isolated_integration",
                 "repeat_runs": 2,
                 "repeat_outcome_sha256": repeat_hashes,
-                "aggregate": "failed",
+                "aggregate": "blocked",
                 "independent_observations": independent_observations,
                 "component_outcomes": component_outcomes,
                 "sources": {
@@ -407,6 +459,17 @@ class Oracles(unittest.TestCase):
                 scenario.validate_evidence_matrix(matrix, root)["phases"][0]["status"],
                 "passed",
             )
+
+            failed_bytes = json.dumps(dict(report, aggregate="failed")).encode()
+            report_file.write_bytes(failed_bytes)
+            phase_receipt["evidence_report_sha256"] = digest(failed_bytes)
+            receipt_bytes = json.dumps(phase_receipt, sort_keys=True).encode()
+            receipt_file.write_bytes(receipt_bytes)
+            phase["current_joint_receipt"]["sha256"] = digest(receipt_bytes)
+            with self.assertRaisesRegex(
+                scenario.Blocked, "joint receipt does not bind"
+            ):
+                scenario.validate_evidence_matrix(matrix, root)
 
             report["component_outcomes"][0]["outcome"] = "changed"
             changed_report_bytes = json.dumps(report, sort_keys=True).encode()
@@ -828,6 +891,55 @@ class Oracles(unittest.TestCase):
                     db.execute(sql)
                 with self.assertRaises(AssertionError):
                     scenario.observe_delivery(root, context)
+
+    def test_delivery_observer_rejects_same_size_byte_substitution(self) -> None:
+        cases = (
+            (
+                "accepted artifact",
+                True,
+                "core.sqlite",
+                "UPDATE artifacts SET bytes=?",
+                "changed accepted bytes",
+            ),
+            (
+                "destination readback",
+                False,
+                "destination.sqlite",
+                "UPDATE receipts SET bytes=?",
+                "destination bytes/receipt differ from acceptance",
+            ),
+        )
+        for label, before, ledger, sql, message in cases:
+            with (
+                self.subTest(boundary=label),
+                tempfile.TemporaryDirectory() as directory,
+            ):
+                root = pathlib.Path(directory)
+                context = delivery_fixture(root, before)
+                baseline = scenario.observe_delivery(root, context)
+                self.assertEqual(baseline["send_calls"], 0 if before else 1)
+                with database(root, ledger) as db:
+                    table = "artifacts" if ledger == "core.sqlite" else "receipts"
+                    column = "bytes"
+                    original = db.execute(f"SELECT {column} FROM {table}").fetchone()[0]
+                    altered = bytes([original[0] ^ 1]) + original[1:]
+                    self.assertEqual(len(altered), len(original))
+                    self.assertNotEqual(
+                        hashlib.sha256(altered).digest(),
+                        hashlib.sha256(original).digest(),
+                    )
+                    db.execute(sql, (altered,))
+
+                with self.assertRaisesRegex(AssertionError, message):
+                    scenario.observe_delivery(root, context)
+
+                with database(root, "destination.sqlite") as db:
+                    actions = [r[0] for r in db.execute("SELECT action FROM calls")]
+                    receipt_count = db.execute(
+                        "SELECT count(*) FROM receipts"
+                    ).fetchone()[0]
+                self.assertEqual(actions.count("send"), 0 if before else 1)
+                self.assertEqual(receipt_count, 0 if before else 1)
 
     def test_reserved_before_send_is_unknown_without_delivery_receipt(self):
         with tempfile.TemporaryDirectory() as directory:

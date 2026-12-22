@@ -36,28 +36,19 @@ incomplete closure activates the lease. The original checkout remains clean.
 The JSON receipt records the exact composition revision, seven component pins,
 fixture digest and per-lane result. Its system acceptance field remains blocked.
 
+The [2026-12-08 Linux replay](h06-browser-handback-run-20261208.json) repeated
+normal and optimized Python 3.14.8 execution at composition
+`1522ad73cf97f9a4f087aaae56dd52e5d749040c`; both receipts were identical and
+the incomplete-closure mutation was detected. The three focused unit tests
+also passed. This confirms the Browser-only lane for that recorded composition;
+it does not add the missing Console, Core, viewer, or native desktop evidence.
+
 Local verification used Python 3.13.18 on macOS arm64, based on composition
 `fc68cb72528922217d50663c6761a148e1a3cb35`. The Browser pin was
 `595dd6e75b85ce2069e8aa8a8adb5a9271ab67e3`. The three focused tests passed in
 normal and optimized Python. Static quality, scaffold and library pin alignment
 passed. Physical overlap prevention, authenticated issuer and real viewer
 closure still require separate evidence.
-
-## Current-main Browser pin: 2026-12-08
-
-At Browser `7434d5a0422bb169ea5be17b45657679a82e4791`, the normal and optimized
-H06 runs passed with matching observations. Each detected the incomplete-closure
-mutation; three focused tests passed. The receipt is in
-[the current-pin report](h06-browser-handback-current-pins-20261208.json)
-for composition `4b6dc2e61e7c1dee87b68fee6c70f0c88fefb902`.
-Console viewer closure, Core ownership, physical overlap prevention, authenticated
-issuer and real desktop input remain unqualified; system acceptance remains
-blocked.
-
-The four hashes below match the earlier inputs at
-`776e9f1051a9982dc5d9a238d14c9e283e9b850d`. The December 8 replay
-used a different lockfile, scenario and runner. Only the test file
-retained the same digest.
 
 ```text
 c42564215bfa5a8eab659c01196a3727e30787355dadd593f3f9a3b6f69ea1b0  composition.lock.json
@@ -66,7 +57,7 @@ fe5374f4bd24b616e5b6464a78abbfe8ad34c17cce3e2f4527f9f38f227025ff  scenarios/brow
 67300ecea7bc16ea8eea6d43ce849728626dfe0e798c5caf025df51ca5fc9223  tests/test_browser_handback_hero.py
 ```
 
-## Current pinned run
+## Recorded pinned run: 2026-12-07
 
 The [2026-12-07 execution report](h06-browser-handback-run-20261207.json) binds
 the clean composition main commit `776e9f1051a9982dc5d9a238d14c9e283e9b850d`

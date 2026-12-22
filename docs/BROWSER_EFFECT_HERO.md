@@ -70,15 +70,10 @@ This is the Browser component lane for composition issues #12 and #45. Core and
 Host recovery, native browser fencing, actual site/vault adapters, and
 full-system and live acceptance remain open.
 
-## Current-main Browser pin: 2026-12-08
+## Recorded pinned run: 2026-12-07
 
-The current-main Browser pin `7434d5a0422bb169ea5be17b45657679a82e4791`
-passed the normal and optimized H05 runs with two repeats each. The runner now
-stages the exact additional `telemetry.py` and `guarded_peer.py` imports used by
-that pin, and all three mutations (duplicate submit, stale observation, and
-readback digest) were detected. Two focused tests passed. The exact receipts
-are in [the current-pin report](H05-browser-effect-current-pins-20261208.json).
-
-This remains a Browser-only component result with synthetic site, authority,
-and clock. Core/Host recovery, native browser fencing, real site/vault adapters,
-and full-system and live acceptance remain open.
+The Browser pin recorded in the receipt passed normal and optimized execution with two
+repeats per mode, and both focused unit tests passed. The receipt binds this
+result to the clean main composition commit, lock, manifest, and all seven
+component pins: [H05 run receipt](h05-browser-effect-run-20261207.json).
+Core/Host joint reconciliation and live site acceptance remain blocked.

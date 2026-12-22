@@ -14,9 +14,15 @@ committed Browser files from the clean pinned checkout.
 | Ticket and trusted runtime observations | Synthetic one-shot ticket, guard, and fixed clock |
 | OpenBao transport | Pinned Browser test peer with synthetic token and KV response |
 | Website field injection | Synthetic guarded sink with an independent effect ledger |
-| Core-only and Host-only lanes | Not run |
+| Core-only and Host-only signed-scope conformance | Passed locally; a separate synthetic fixture confirms a signed Browser target digest can be checked by Core and carried through the pinned Host lifecycle adapter. It uses generic Core `Dispatch` authority and does not authorize credential use. |
 | Joint integration, real browser, and actual OpenBao service | Blocked for this lane |
 | Live or production execution | Not run |
+
+The supplemental [Core/Host signed-scope fixture](../conformance/core-host-credential/README.md)
+tests the pinned Core and Host APIs against the exact Browser target data shape.
+It is source-bound in
+[`evidence.json`](../conformance/core-host-credential/evidence.json). It does
+not call the Browser resolver or establish credential-specific authority.
 
 A fixed clock and the pin's fixture load a single scoped account at synthetic
 intent revision 2. The authorized attempt observes exactly one data request,
@@ -54,13 +60,12 @@ Browser check exits nonzero. The aggregate H03 acceptance remains blocked.
 The all-fake model lane, replay across processes with real Core admission,
 and actual website credential injection require separate qualification.
 
-## Current-main Browser pin: 2026-12-08
+## Recorded run: 2026-12-07
 
-The H03 source manifest now binds Browser
-`7434d5a0422bb169ea5be17b45657679a82e4791` and includes its `telemetry.py`
-dependency. Normal and optimized runs passed the full credential matrix with
-two campaigns each, and the stale-observation mutation reached and failed the
-independent effect oracle. Two focused tests passed. See
-[the current-pin receipt](h03-browser-credential-current-pins-20261208.json).
-Core-only, Host-only, joint integration, actual browser injection, and live
-acceptance remain blocked or not run.
+The pinned Browser lane passed normal and optimized execution with two repeats
+per mode, and its two focused unit tests passed. The receipt records the seven
+composition pins, input digests, all 16 fault cases, and detection of the
+`ignore_observation_age` mutation in
+[h03-browser-credential-run-20261207.json](h03-browser-credential-run-20261207.json).
+The synthetic lane passed; H03 aggregate acceptance remains blocked because
+Core-only, Host-only, joint, and live runs were not performed.
