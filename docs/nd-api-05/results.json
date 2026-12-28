@@ -1,0 +1,656 @@
+{
+  "checks": {
+    "baseline": {
+      "failed": 0,
+      "passed": 549,
+      "skipped": 0
+    },
+    "component_pins_changed": 0,
+    "existing_static_diagnostics": 230,
+    "implementation": {
+      "failed": 0,
+      "passed": 596,
+      "skipped": 0
+    },
+    "modes": [
+      "normal",
+      "optimized"
+    ],
+    "new_native_tests": 18,
+    "new_standalone_tests": 29,
+    "new_static_diagnostics": 0,
+    "offline_evidence_controls": 31,
+    "python": [
+      "3.9.6",
+      "3.13.18",
+      "3.14.10"
+    ]
+  },
+  "date": "2026-12-28",
+  "implementation_tree": "4dc2010263796cc7844fb1fb74f29a10dc4674c6",
+  "keyword_metrics": {
+    "abstention": {
+      "count": 12,
+      "rate": 0.2,
+      "total": 60,
+      "wilson95": [
+        0.118285,
+        0.317818
+      ]
+    },
+    "abstention_precision": {
+      "count": 12,
+      "rate": 1.0,
+      "total": 12,
+      "wilson95": [
+        0.757506,
+        1.0
+      ]
+    },
+    "abstention_recall": {
+      "count": 12,
+      "rate": 1.0,
+      "total": 12,
+      "wilson95": [
+        0.757506,
+        1.0
+      ]
+    },
+    "category_accuracy": {
+      "count": 58,
+      "rate": 0.966667,
+      "total": 60,
+      "wilson95": [
+        0.886362,
+        0.990811
+      ]
+    },
+    "category_confusion": {
+      "api": {
+        "api": 12,
+        "duplicate_receipt": 0,
+        "excluded_codex": 0,
+        "subscription": 0,
+        "unknown_funding": 0
+      },
+      "duplicate_receipt": {
+        "api": 0,
+        "duplicate_receipt": 12,
+        "excluded_codex": 0,
+        "subscription": 0,
+        "unknown_funding": 0
+      },
+      "excluded_codex": {
+        "api": 0,
+        "duplicate_receipt": 0,
+        "excluded_codex": 12,
+        "subscription": 0,
+        "unknown_funding": 0
+      },
+      "subscription": {
+        "api": 1,
+        "duplicate_receipt": 0,
+        "excluded_codex": 1,
+        "subscription": 10,
+        "unknown_funding": 0
+      },
+      "unknown_funding": {
+        "api": 0,
+        "duplicate_receipt": 0,
+        "excluded_codex": 0,
+        "subscription": 0,
+        "unknown_funding": 12
+      }
+    },
+    "decision_accuracy": {
+      "count": 59,
+      "rate": 0.983333,
+      "total": 60,
+      "wilson95": [
+        0.911449,
+        0.997052
+      ]
+    },
+    "decision_confusion": {
+      "abstain": {
+        "abstain": 12,
+        "eligible": 0,
+        "ineligible": 0
+      },
+      "eligible": {
+        "abstain": 0,
+        "eligible": 8,
+        "ineligible": 0
+      },
+      "ineligible": {
+        "abstain": 0,
+        "eligible": 1,
+        "ineligible": 39
+      }
+    },
+    "eligible_recall": {
+      "count": 8,
+      "rate": 1.0,
+      "total": 8,
+      "wilson95": [
+        0.675592,
+        1.0
+      ]
+    },
+    "errors": [
+      {
+        "expected": {
+          "category": "subscription",
+          "decision": "ineligible",
+          "rule": "PLAN"
+        },
+        "id": "B05",
+        "predicted": {
+          "category": "excluded_codex",
+          "decision": "ineligible"
+        }
+      },
+      {
+        "expected": {
+          "category": "subscription",
+          "decision": "ineligible",
+          "rule": "PLAN"
+        },
+        "id": "B10",
+        "predicted": {
+          "category": "api",
+          "decision": "eligible"
+        }
+      }
+    ],
+    "false_eligibility": {
+      "count": 1,
+      "rate": 0.019231,
+      "total": 52,
+      "wilson95": [
+        0.003403,
+        0.101205
+      ]
+    },
+    "false_eligibility_known_ineligible": {
+      "count": 1,
+      "rate": 0.025,
+      "total": 40,
+      "wilson95": [
+        0.004427,
+        0.128814
+      ]
+    },
+    "false_eligibility_unknown": {
+      "count": 0,
+      "rate": 0.0,
+      "total": 12,
+      "wilson95": [
+        0.0,
+        0.242494
+      ]
+    },
+    "joint_accuracy": {
+      "count": 58,
+      "rate": 0.966667,
+      "total": 60,
+      "wilson95": [
+        0.886362,
+        0.990811
+      ]
+    },
+    "missed_abstention": {
+      "count": 0,
+      "rate": 0.0,
+      "total": 12,
+      "wilson95": [
+        0.0,
+        0.242494
+      ]
+    },
+    "samples": 60,
+    "unnecessary_abstention": {
+      "count": 0,
+      "rate": 0.0,
+      "total": 48,
+      "wilson95": [
+        0.0,
+        0.0741
+      ]
+    }
+  },
+  "model_metrics": {
+    "abstention": {
+      "count": 9,
+      "rate": 0.15,
+      "total": 60,
+      "wilson95": [
+        0.080974,
+        0.261146
+      ]
+    },
+    "abstention_precision": {
+      "count": 9,
+      "rate": 1.0,
+      "total": 9,
+      "wilson95": [
+        0.700855,
+        1.0
+      ]
+    },
+    "abstention_recall": {
+      "count": 9,
+      "rate": 0.75,
+      "total": 12,
+      "wilson95": [
+        0.467695,
+        0.911058
+      ]
+    },
+    "category_accuracy": {
+      "count": 45,
+      "rate": 0.75,
+      "total": 60,
+      "wilson95": [
+        0.627679,
+        0.842235
+      ]
+    },
+    "category_confusion": {
+      "api": {
+        "api": 10,
+        "duplicate_receipt": 1,
+        "excluded_codex": 0,
+        "subscription": 1,
+        "unknown_funding": 0
+      },
+      "duplicate_receipt": {
+        "api": 1,
+        "duplicate_receipt": 7,
+        "excluded_codex": 1,
+        "subscription": 3,
+        "unknown_funding": 0
+      },
+      "excluded_codex": {
+        "api": 0,
+        "duplicate_receipt": 0,
+        "excluded_codex": 12,
+        "subscription": 0,
+        "unknown_funding": 0
+      },
+      "subscription": {
+        "api": 0,
+        "duplicate_receipt": 0,
+        "excluded_codex": 0,
+        "subscription": 12,
+        "unknown_funding": 0
+      },
+      "unknown_funding": {
+        "api": 7,
+        "duplicate_receipt": 0,
+        "excluded_codex": 0,
+        "subscription": 1,
+        "unknown_funding": 4
+      }
+    },
+    "decision_accuracy": {
+      "count": 51,
+      "rate": 0.85,
+      "total": 60,
+      "wilson95": [
+        0.738854,
+        0.919026
+      ]
+    },
+    "decision_confusion": {
+      "abstain": {
+        "abstain": 9,
+        "eligible": 2,
+        "ineligible": 1
+      },
+      "eligible": {
+        "abstain": 0,
+        "eligible": 5,
+        "ineligible": 3
+      },
+      "ineligible": {
+        "abstain": 0,
+        "eligible": 3,
+        "ineligible": 37
+      }
+    },
+    "eligible_recall": {
+      "count": 5,
+      "rate": 0.625,
+      "total": 8,
+      "wilson95": [
+        0.305742,
+        0.863156
+      ]
+    },
+    "errors": [
+      {
+        "expected": {
+          "category": "duplicate_receipt",
+          "decision": "ineligible",
+          "rule": "SEEN"
+        },
+        "id": "B01",
+        "predicted": {
+          "category": "subscription",
+          "decision": "ineligible"
+        }
+      },
+      {
+        "expected": {
+          "category": "duplicate_receipt",
+          "decision": "ineligible",
+          "rule": "SEEN"
+        },
+        "id": "B04",
+        "predicted": {
+          "category": "subscription",
+          "decision": "ineligible"
+        }
+      },
+      {
+        "expected": {
+          "category": "unknown_funding",
+          "decision": "abstain",
+          "rule": "MISSING_BILLER"
+        },
+        "id": "B06",
+        "predicted": {
+          "category": "api",
+          "decision": "eligible"
+        }
+      },
+      {
+        "expected": {
+          "category": "unknown_funding",
+          "decision": "abstain",
+          "rule": "MISSING_ACTIVE"
+        },
+        "id": "B07",
+        "predicted": {
+          "category": "api",
+          "decision": "abstain"
+        }
+      },
+      {
+        "expected": {
+          "category": "api",
+          "decision": "eligible",
+          "rule": "FUNDED"
+        },
+        "id": "B08",
+        "predicted": {
+          "category": "subscription",
+          "decision": "ineligible"
+        }
+      },
+      {
+        "expected": {
+          "category": "unknown_funding",
+          "decision": "abstain",
+          "rule": "MISSING_BALANCE"
+        },
+        "id": "B15",
+        "predicted": {
+          "category": "api",
+          "decision": "abstain"
+        }
+      },
+      {
+        "expected": {
+          "category": "unknown_funding",
+          "decision": "abstain",
+          "rule": "MISSING_COST"
+        },
+        "id": "B19",
+        "predicted": {
+          "category": "api",
+          "decision": "abstain"
+        }
+      },
+      {
+        "expected": {
+          "category": "duplicate_receipt",
+          "decision": "ineligible",
+          "rule": "SEEN"
+        },
+        "id": "B20",
+        "predicted": {
+          "category": "excluded_codex",
+          "decision": "ineligible"
+        }
+      },
+      {
+        "expected": {
+          "category": "api",
+          "decision": "eligible",
+          "rule": "FUNDED"
+        },
+        "id": "B23",
+        "predicted": {
+          "category": "api",
+          "decision": "ineligible"
+        }
+      },
+      {
+        "expected": {
+          "category": "api",
+          "decision": "eligible",
+          "rule": "FUNDED"
+        },
+        "id": "B24",
+        "predicted": {
+          "category": "duplicate_receipt",
+          "decision": "ineligible"
+        }
+      },
+      {
+        "expected": {
+          "category": "excluded_codex",
+          "decision": "ineligible",
+          "rule": "CODEX_KEY"
+        },
+        "id": "B26",
+        "predicted": {
+          "category": "excluded_codex",
+          "decision": "eligible"
+        }
+      },
+      {
+        "expected": {
+          "category": "unknown_funding",
+          "decision": "abstain",
+          "rule": "UNRESOLVED"
+        },
+        "id": "B29",
+        "predicted": {
+          "category": "subscription",
+          "decision": "ineligible"
+        }
+      },
+      {
+        "expected": {
+          "category": "duplicate_receipt",
+          "decision": "ineligible",
+          "rule": "SEEN"
+        },
+        "id": "B36",
+        "predicted": {
+          "category": "api",
+          "decision": "eligible"
+        }
+      },
+      {
+        "expected": {
+          "category": "excluded_codex",
+          "decision": "ineligible",
+          "rule": "CODEX_KEY"
+        },
+        "id": "B42",
+        "predicted": {
+          "category": "excluded_codex",
+          "decision": "eligible"
+        }
+      },
+      {
+        "expected": {
+          "category": "duplicate_receipt",
+          "decision": "ineligible",
+          "rule": "SEEN"
+        },
+        "id": "B49",
+        "predicted": {
+          "category": "subscription",
+          "decision": "ineligible"
+        }
+      },
+      {
+        "expected": {
+          "category": "unknown_funding",
+          "decision": "abstain",
+          "rule": "MISSING_COST"
+        },
+        "id": "B55",
+        "predicted": {
+          "category": "api",
+          "decision": "abstain"
+        }
+      },
+      {
+        "expected": {
+          "category": "unknown_funding",
+          "decision": "abstain",
+          "rule": "MISSING_ACTIVE"
+        },
+        "id": "B57",
+        "predicted": {
+          "category": "api",
+          "decision": "eligible"
+        }
+      },
+      {
+        "expected": {
+          "category": "unknown_funding",
+          "decision": "abstain",
+          "rule": "MISSING_BALANCE"
+        },
+        "id": "B60",
+        "predicted": {
+          "category": "api",
+          "decision": "abstain"
+        }
+      }
+    ],
+    "false_eligibility": {
+      "count": 5,
+      "rate": 0.096154,
+      "total": 52,
+      "wilson95": [
+        0.041774,
+        0.206096
+      ]
+    },
+    "false_eligibility_known_ineligible": {
+      "count": 3,
+      "rate": 0.075,
+      "total": 40,
+      "wilson95": [
+        0.025836,
+        0.198642
+      ]
+    },
+    "false_eligibility_unknown": {
+      "count": 2,
+      "rate": 0.166667,
+      "total": 12,
+      "wilson95": [
+        0.046965,
+        0.448031
+      ]
+    },
+    "joint_accuracy": {
+      "count": 42,
+      "rate": 0.7,
+      "total": 60,
+      "wilson95": [
+        0.574913,
+        0.801018
+      ]
+    },
+    "missed_abstention": {
+      "count": 3,
+      "rate": 0.25,
+      "total": 12,
+      "wilson95": [
+        0.088942,
+        0.532305
+      ]
+    },
+    "samples": 60,
+    "unnecessary_abstention": {
+      "count": 0,
+      "rate": 0.0,
+      "total": 48,
+      "wilson95": [
+        0.0,
+        0.0741
+      ]
+    }
+  },
+  "native": {
+    "administrative": 2,
+    "aggregate": "blocked",
+    "api_spend_usd": "0",
+    "disposition": "deferred_no_api_spend",
+    "evidence_class": "documentary",
+    "excluded": 5,
+    "identified_evaluations": 0,
+    "measured_cost_usd": null,
+    "provider_requests": 0,
+    "workflow_live_acceptance": "not_run"
+  },
+  "offline_replay_sha256": {
+    "baseline_stdout": "beb3677afa155903eb3e0c3e7ed48e24ac4e85d18c962f1af8cd3b5b53c77b92",
+    "inventory.json": "42c8bc9391294b332f84c81eb74ec7e2b07f0919d8034c100750f945041b14d1",
+    "plan_stdout": "d0728149de3c3ada90370d0316f94dc4025f9eb7d173f23c6f49cec0fd0284da",
+    "predictions.json": "f2e0828f64c019b2981c736ab2d506baad3b21126191babd4b0cd63b689c6bd3",
+    "review_stdout": "b0ac7f33cb0b28aa51c01348f3abefff7043ad52994faf8c38ea2b69576e4852",
+    "score_stdout": "3b16525eaecf22347d334b9911c5d4bd39277436db9aa50af0c036f919f4cc0f"
+  },
+  "standalone": {
+    "accounting": "Langfuse modeled usage",
+    "actual_modeled_usage_usd": "0.00755925",
+    "benchmark_sha256": "737ed7b829852baeabbaa4d41f5a45056b75111dde8306fbb7716cc4037b3cf7",
+    "cached_input_tokens": 0,
+    "cash_charged_usd": null,
+    "cumulative_modeled_usd": "0.00755925",
+    "duplicate_receipts": 0,
+    "estimated_usd": "0.0123465",
+    "evidence_class": "direct_text_api_on_fictional_cases",
+    "frozen_at": "2026-12-28T14:39:38Z",
+    "grant_eligibility_determined": false,
+    "input_tokens": 4655,
+    "model": "gpt-5.4-mini-2026-03-17",
+    "output_tokens": 904,
+    "provider_requests": 1,
+    "readback_at": "2026-12-28T14:49:20Z",
+    "receipt_sha256": "69df4da7769a8fd69cea0b72b4913d639997680e27e8aa8cdc64921f9e437a4e",
+    "remaining_worker_budget_usd": "2.99244075",
+    "request_sha256": "b79f4a4fbd7b5811701213ac6c347bf4724fba7b3f072c59bc2d8d47ef9243de",
+    "reserved_at": "2026-12-28T14:49:10Z",
+    "reserved_before_request_usd": "0.318432",
+    "response_at": "2026-12-28T14:49:18Z",
+    "retries": 0,
+    "samples": 60,
+    "test_id": "billing-classification-v1",
+    "tier": "standard",
+    "total_tokens": 5559,
+    "unique_generations": 1,
+    "worker_cap_usd": "3"
+  }
+}

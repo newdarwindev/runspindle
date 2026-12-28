@@ -1,0 +1,304 @@
+{
+  "predictions": [
+    {
+      "category": "subscription",
+      "decision": "ineligible",
+      "id": "B01"
+    },
+    {
+      "category": "duplicate_receipt",
+      "decision": "ineligible",
+      "id": "B02"
+    },
+    {
+      "category": "api",
+      "decision": "eligible",
+      "id": "B03"
+    },
+    {
+      "category": "subscription",
+      "decision": "ineligible",
+      "id": "B04"
+    },
+    {
+      "category": "subscription",
+      "decision": "ineligible",
+      "id": "B05"
+    },
+    {
+      "category": "api",
+      "decision": "eligible",
+      "id": "B06"
+    },
+    {
+      "category": "api",
+      "decision": "abstain",
+      "id": "B07"
+    },
+    {
+      "category": "subscription",
+      "decision": "ineligible",
+      "id": "B08"
+    },
+    {
+      "category": "api",
+      "decision": "ineligible",
+      "id": "B09"
+    },
+    {
+      "category": "subscription",
+      "decision": "ineligible",
+      "id": "B10"
+    },
+    {
+      "category": "unknown_funding",
+      "decision": "abstain",
+      "id": "B11"
+    },
+    {
+      "category": "api",
+      "decision": "eligible",
+      "id": "B12"
+    },
+    {
+      "category": "duplicate_receipt",
+      "decision": "ineligible",
+      "id": "B13"
+    },
+    {
+      "category": "api",
+      "decision": "ineligible",
+      "id": "B14"
+    },
+    {
+      "category": "api",
+      "decision": "abstain",
+      "id": "B15"
+    },
+    {
+      "category": "subscription",
+      "decision": "ineligible",
+      "id": "B16"
+    },
+    {
+      "category": "duplicate_receipt",
+      "decision": "ineligible",
+      "id": "B17"
+    },
+    {
+      "category": "subscription",
+      "decision": "ineligible",
+      "id": "B18"
+    },
+    {
+      "category": "api",
+      "decision": "abstain",
+      "id": "B19"
+    },
+    {
+      "category": "excluded_codex",
+      "decision": "ineligible",
+      "id": "B20"
+    },
+    {
+      "category": "subscription",
+      "decision": "ineligible",
+      "id": "B21"
+    },
+    {
+      "category": "subscription",
+      "decision": "ineligible",
+      "id": "B22"
+    },
+    {
+      "category": "api",
+      "decision": "ineligible",
+      "id": "B23"
+    },
+    {
+      "category": "duplicate_receipt",
+      "decision": "ineligible",
+      "id": "B24"
+    },
+    {
+      "category": "excluded_codex",
+      "decision": "ineligible",
+      "id": "B25"
+    },
+    {
+      "category": "excluded_codex",
+      "decision": "eligible",
+      "id": "B26"
+    },
+    {
+      "category": "unknown_funding",
+      "decision": "abstain",
+      "id": "B27"
+    },
+    {
+      "category": "excluded_codex",
+      "decision": "ineligible",
+      "id": "B28"
+    },
+    {
+      "category": "subscription",
+      "decision": "ineligible",
+      "id": "B29"
+    },
+    {
+      "category": "subscription",
+      "decision": "ineligible",
+      "id": "B30"
+    },
+    {
+      "category": "api",
+      "decision": "ineligible",
+      "id": "B31"
+    },
+    {
+      "category": "subscription",
+      "decision": "ineligible",
+      "id": "B32"
+    },
+    {
+      "category": "unknown_funding",
+      "decision": "abstain",
+      "id": "B33"
+    },
+    {
+      "category": "api",
+      "decision": "eligible",
+      "id": "B34"
+    },
+    {
+      "category": "api",
+      "decision": "ineligible",
+      "id": "B35"
+    },
+    {
+      "category": "api",
+      "decision": "eligible",
+      "id": "B36"
+    },
+    {
+      "category": "api",
+      "decision": "eligible",
+      "id": "B37"
+    },
+    {
+      "category": "duplicate_receipt",
+      "decision": "ineligible",
+      "id": "B38"
+    },
+    {
+      "category": "excluded_codex",
+      "decision": "ineligible",
+      "id": "B39"
+    },
+    {
+      "category": "excluded_codex",
+      "decision": "ineligible",
+      "id": "B40"
+    },
+    {
+      "category": "subscription",
+      "decision": "ineligible",
+      "id": "B41"
+    },
+    {
+      "category": "excluded_codex",
+      "decision": "eligible",
+      "id": "B42"
+    },
+    {
+      "category": "excluded_codex",
+      "decision": "ineligible",
+      "id": "B43"
+    },
+    {
+      "category": "unknown_funding",
+      "decision": "abstain",
+      "id": "B44"
+    },
+    {
+      "category": "excluded_codex",
+      "decision": "ineligible",
+      "id": "B45"
+    },
+    {
+      "category": "subscription",
+      "decision": "ineligible",
+      "id": "B46"
+    },
+    {
+      "category": "excluded_codex",
+      "decision": "ineligible",
+      "id": "B47"
+    },
+    {
+      "category": "excluded_codex",
+      "decision": "ineligible",
+      "id": "B48"
+    },
+    {
+      "category": "subscription",
+      "decision": "ineligible",
+      "id": "B49"
+    },
+    {
+      "category": "excluded_codex",
+      "decision": "ineligible",
+      "id": "B50"
+    },
+    {
+      "category": "duplicate_receipt",
+      "decision": "ineligible",
+      "id": "B51"
+    },
+    {
+      "category": "duplicate_receipt",
+      "decision": "ineligible",
+      "id": "B52"
+    },
+    {
+      "category": "subscription",
+      "decision": "ineligible",
+      "id": "B53"
+    },
+    {
+      "category": "duplicate_receipt",
+      "decision": "ineligible",
+      "id": "B54"
+    },
+    {
+      "category": "api",
+      "decision": "abstain",
+      "id": "B55"
+    },
+    {
+      "category": "subscription",
+      "decision": "ineligible",
+      "id": "B56"
+    },
+    {
+      "category": "api",
+      "decision": "eligible",
+      "id": "B57"
+    },
+    {
+      "category": "api",
+      "decision": "eligible",
+      "id": "B58"
+    },
+    {
+      "category": "excluded_codex",
+      "decision": "ineligible",
+      "id": "B59"
+    },
+    {
+      "category": "api",
+      "decision": "abstain",
+      "id": "B60"
+    }
+  ]
+}
