@@ -1,0 +1,123 @@
+{
+  "schema": "runspindle.native-credit-review.v1",
+  "evidence_class": "synthetic",
+  "as_of": "2000-01-02T00:00:00Z",
+  "limits": {
+    "api_usd_nanos": 0,
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "retries": 0,
+    "seconds": 0
+  },
+  "faq": {
+    "url": "https://help.openai.com/en/articles/20001626-api-credits-benefit-for-eligible-chatgpt-subscriptions",
+    "checked_on": "2000-01-02",
+    "covers_api_key_codex": false,
+    "increases_signed_in_codex_allowance": false
+  },
+  "tickets": {
+    "runspindle#22": {
+      "issue": {
+        "url": "https://github.com/newdarwindev/runspindle/issues/22",
+        "state": "open",
+        "updated_at": "2000-01-01T00:00:00Z",
+        "body_sha256": "bf90d926ff44d6398d65562f53e30d6518c0413f4dcd71a25e876d763b8019e5"
+      },
+      "scope": "api_key_codex",
+      "offline_issue": {
+        "url": "https://github.com/newdarwindev/runspindle/issues/8",
+        "state": "open",
+        "updated_at": "2000-01-01T00:00:00Z",
+        "body_sha256": "48146eacfe27427d303a002b674a17be4d450c8f903d4213d268f790b2acfae8"
+      }
+    },
+    "runspindle#23": {
+      "issue": {
+        "url": "https://github.com/newdarwindev/runspindle/issues/23",
+        "state": "open",
+        "updated_at": "2000-01-01T00:00:00Z",
+        "body_sha256": "4504273a90ca163154940d0b3f5bdf6c59e344a8c1f2aa9ae8a9df01c2d63ad1"
+      },
+      "scope": "api_key_codex",
+      "offline_issue": {
+        "url": "https://github.com/newdarwindev/runspindle/issues/9",
+        "state": "open",
+        "updated_at": "2000-01-01T00:00:00Z",
+        "body_sha256": "76560e18836f596a03ce48a7017aa9de7caa35a8200ab534b66778c8456ae47f"
+      }
+    },
+    "runspindle#24": {
+      "issue": {
+        "url": "https://github.com/newdarwindev/runspindle/issues/24",
+        "state": "open",
+        "updated_at": "2000-01-01T00:00:00Z",
+        "body_sha256": "93a1b6b287d621b9636ed8b32d3df1ec06a1d6dcc36358e055a8b7e75d0f8a73"
+      },
+      "scope": "api_key_codex",
+      "offline_issue": {
+        "url": "https://github.com/newdarwindev/runspindle/issues/15",
+        "state": "open",
+        "updated_at": "2000-01-01T00:00:00Z",
+        "body_sha256": "fd7da448e05aab896f449f1535523ade393522baf17a78bf258a959d94ebf9f1"
+      }
+    },
+    "runspindle#26": {
+      "issue": {
+        "url": "https://github.com/newdarwindev/runspindle/issues/26",
+        "state": "open",
+        "updated_at": "2000-01-01T00:00:00Z",
+        "body_sha256": "47df0d203774aff1ba34f416276696509660df76c1cda1c0d9a8940a3788de49"
+      },
+      "scope": "shared_approval_gate",
+      "offline_issue": {
+        "url": "https://github.com/newdarwindev/runspindle/issues/2",
+        "state": "open",
+        "updated_at": "2000-01-01T00:00:00Z",
+        "body_sha256": "dff4d820d5b4cfc42c6579dafb61ad037ab21144708769c26a0c6f389c644bb2"
+      }
+    },
+    "runspindle#145": {
+      "issue": {
+        "url": "https://github.com/newdarwindev/runspindle/issues/145",
+        "state": "open",
+        "updated_at": "2000-01-01T00:00:00Z",
+        "body_sha256": "af9abc6d626f7ad4af4babc6a8d04dd8c6079682d09754a018bc6efd43fa3da0"
+      },
+      "scope": "credential_readiness",
+      "offline_issue": null
+    },
+    "runspindle-core#8": {
+      "issue": {
+        "url": "https://github.com/newdarwindev/runspindle-core/issues/8",
+        "state": "open",
+        "updated_at": "2000-01-01T00:00:00Z",
+        "body_sha256": "e20d1df383dd397cd1e1739877622b8c8f388cf51e73b2bf596a5ba4f5c8110a"
+      },
+      "scope": "api_key_codex",
+      "offline_issue": {
+        "url": "https://github.com/newdarwindev/runspindle-core/issues/3",
+        "state": "open",
+        "updated_at": "2000-01-01T00:00:00Z",
+        "body_sha256": "b416d43e4e91fed4d87ab56360898adad046d3f898bfdbc3e561d37e09b97c03"
+      }
+    },
+    "runspindle-host#4": {
+      "issue": {
+        "url": "https://github.com/newdarwindev/runspindle-host/issues/4",
+        "state": "open",
+        "updated_at": "2000-01-01T00:00:00Z",
+        "body_sha256": "4e04a207174af7ebf52461111c7607dd2c6a860da7eaeb4c8e57f185fb4b1f54"
+      },
+      "scope": "api_key_codex",
+      "offline_issue": {
+        "url": "https://github.com/newdarwindev/runspindle-host/issues/2",
+        "state": "open",
+        "updated_at": "2000-01-01T00:00:00Z",
+        "body_sha256": "dbacfb21438d771968761855859d772aad8b930020a2852023d2eca5b59e20e7"
+      }
+    }
+  },
+  "evaluations": [],
+  "receipts": []
+}

@@ -6,6 +6,10 @@ The [runtime.v1 contract](../specs/runtime-v1.md) is specified independently of 
 [test-only fixture format](FIXTURE_KIT.md). No operational acceptance gate is
 changed to unconditional success.
 
+The [native credit review](NATIVE_CREDIT_REVIEW.md) checks seven ticket
+relationships, current composition evidence and historical receipt accounting.
+It preserves the live hold and separates grant eligibility from credential readiness.
+
 ## Component slices
 
 - **Core:** bounded Temporal admission now has a separately versioned real host
