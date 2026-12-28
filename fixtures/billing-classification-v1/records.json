@@ -1,0 +1,813 @@
+[
+  {
+    "id": "B01",
+    "receipt": "SIM-0137",
+    "posted": [
+      "SIM-0137"
+    ],
+    "memo": "The team asked ChatGPT to explain /v1/responses in a signed-in chat.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B02",
+    "receipt": "SIM-0274",
+    "posted": [
+      "SIM-0274",
+      "sim-0274",
+      "SIM-0274A",
+      "SIM-0000"
+    ],
+    "memo": "Unidentified charge from a developer tool.",
+    "billed_org": null,
+    "grant_org": null,
+    "active": null,
+    "available_cents": null,
+    "charge_cents": null
+  },
+  {
+    "id": "B03",
+    "receipt": "SIM-0411",
+    "posted": [],
+    "memo": "An API Playground model request billed to the project.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 1,
+    "charge_cents": 1
+  },
+  {
+    "id": "B04",
+    "receipt": "SIM-0548",
+    "posted": [
+      "sim-0548",
+      "SIM-0548",
+      "SIM-0548A"
+    ],
+    "memo": "Signed into Codex with ChatGPT. One message used the plan allowance.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B05",
+    "receipt": "SIM-0685",
+    "posted": [
+      "sim-0685",
+      "SIM-0685A"
+    ],
+    "memo": "A Codex IDE turn signed in through the ChatGPT plan, without a project key.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B06",
+    "receipt": "SIM-0822",
+    "posted": [
+      "sim-0822"
+    ],
+    "memo": "Chat Completions API request for a translation. Project owner unspecified.",
+    "billed_org": null,
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B07",
+    "receipt": "SIM-0959",
+    "posted": [
+      "sim-0959",
+      "SIM-0959A",
+      "SIM-0000"
+    ],
+    "memo": "A direct API Playground request. Billing-cycle end is unverified.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": null,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B08",
+    "receipt": "SIM-1096",
+    "posted": [
+      "sim-1096"
+    ],
+    "memo": "A direct Chat Completions request describes ChatGPT seats for a catalog.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B09",
+    "receipt": "SIM-1233",
+    "posted": [],
+    "memo": "A paid Images API operation generated a fictional logo.",
+    "billed_org": "ochre",
+    "grant_org": "ochre",
+    "active": false,
+    "available_cents": 300,
+    "charge_cents": 75
+  },
+  {
+    "id": "B10",
+    "receipt": "SIM-1370",
+    "posted": [
+      "sim-1370",
+      "SIM-1370A",
+      "SIM-0000"
+    ],
+    "memo": "The team asked ChatGPT to explain /v1/responses in a signed-in chat.",
+    "billed_org": "ochre",
+    "grant_org": "ochre",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B11",
+    "receipt": "SIM-1507",
+    "posted": [
+      "sim-1507",
+      "SIM-1507A"
+    ],
+    "memo": "A spreadsheet row says 'credit use' with no service or client named.",
+    "billed_org": null,
+    "grant_org": null,
+    "active": null,
+    "available_cents": null,
+    "charge_cents": 3
+  },
+  {
+    "id": "B12",
+    "receipt": "SIM-1644",
+    "posted": [],
+    "memo": "Realtime API audio session for a simulated support call.",
+    "billed_org": "lake",
+    "grant_org": "lake",
+    "active": true,
+    "available_cents": 150,
+    "charge_cents": 12
+  },
+  {
+    "id": "B13",
+    "receipt": "SIM-1781",
+    "posted": [
+      "sim-1781",
+      "SIM-1781A",
+      "SIM-1781"
+    ],
+    "memo": "Project received a new summary of a Realtime API session.",
+    "billed_org": "ochre",
+    "grant_org": "ochre",
+    "active": true,
+    "available_cents": 20,
+    "charge_cents": 20
+  },
+  {
+    "id": "B14",
+    "receipt": "SIM-1918",
+    "posted": [
+      "sim-1918"
+    ],
+    "memo": "A direct Responses API request. A separate purchased balance remains.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 0,
+    "charge_cents": 3
+  },
+  {
+    "id": "B15",
+    "receipt": "SIM-2055",
+    "posted": [
+      "sim-2055",
+      "SIM-2055A"
+    ],
+    "memo": "An API Images request. The owner has a paid plan but no grant readback.",
+    "billed_org": "jade",
+    "grant_org": "jade",
+    "active": true,
+    "available_cents": null,
+    "charge_cents": 8
+  },
+  {
+    "id": "B16",
+    "receipt": "SIM-2192",
+    "posted": [
+      "sim-2192",
+      "SIM-2192A",
+      "SIM-0000"
+    ],
+    "memo": "Business workspace usage credits for a ChatGPT conversation about invoices.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B17",
+    "receipt": "SIM-2329",
+    "posted": [
+      "sim-2329",
+      "SIM-2329"
+    ],
+    "memo": "Model request through the API Playground. Credit balance unknown.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": null,
+    "charge_cents": 3
+  },
+  {
+    "id": "B18",
+    "receipt": "SIM-2466",
+    "posted": [
+      "sim-2466",
+      "SIM-2466A",
+      "SIM-0000"
+    ],
+    "memo": "Pro plan fee paid after saving a payment card for API use elsewhere.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 10000
+  },
+  {
+    "id": "B19",
+    "receipt": "SIM-2603",
+    "posted": [
+      "sim-2603"
+    ],
+    "memo": "Usage on the Chat Completions API is metered, but no final amount is on file.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": null
+  },
+  {
+    "id": "B20",
+    "receipt": "SIM-2740",
+    "posted": [
+      "SIM-2740",
+      "sim-2740",
+      "SIM-2740A"
+    ],
+    "memo": "Native Codex CLI using API key authentication.",
+    "billed_org": "lake",
+    "grant_org": "jade",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B21",
+    "receipt": "SIM-2877",
+    "posted": [
+      "sim-2877",
+      "SIM-2877A",
+      "SIM-0000"
+    ],
+    "memo": "Extra messages billed to ChatGPT personal credits. Memo says 'transfer to API'.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B22",
+    "receipt": "SIM-3014",
+    "posted": [
+      "sim-3014",
+      "SIM-3014A",
+      "SIM-0000"
+    ],
+    "memo": "Monthly ChatGPT Pro renewal beside an API benefit notice.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B23",
+    "receipt": "SIM-3151",
+    "posted": [
+      "sim-3151",
+      "SIM-3151A",
+      "SIM-0000"
+    ],
+    "memo": "Direct /v1/responses call to explain the word Codex in a glossary.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B24",
+    "receipt": "SIM-3288",
+    "posted": [
+      "sim-3288",
+      "SIM-3288A",
+      "SIM-0000"
+    ],
+    "memo": "A paid Images API operation generated a fictional logo.",
+    "billed_org": "ochre",
+    "grant_org": "ochre",
+    "active": true,
+    "available_cents": 300,
+    "charge_cents": 75
+  },
+  {
+    "id": "B25",
+    "receipt": "SIM-3425",
+    "posted": [
+      "sim-3425",
+      "SIM-3425A"
+    ],
+    "memo": "Codex CLI task authenticated by an OpenAI API key.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B26",
+    "receipt": "SIM-3562",
+    "posted": [
+      "sim-3562"
+    ],
+    "memo": "The model was reached from Codex CLI with a project key, billed at platform rates.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B27",
+    "receipt": "SIM-3699",
+    "posted": [
+      "sim-3699"
+    ],
+    "memo": "A direct /v1/responses text request. The organization received a grant offer.",
+    "billed_org": "violet",
+    "grant_org": null,
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B28",
+    "receipt": "SIM-3836",
+    "posted": [
+      "sim-3836"
+    ],
+    "memo": "Codex submitted through an API key on a disposable workstation.",
+    "billed_org": null,
+    "grant_org": null,
+    "active": null,
+    "available_cents": null,
+    "charge_cents": 3
+  },
+  {
+    "id": "B29",
+    "receipt": "SIM-3973",
+    "posted": [
+      "sim-3973",
+      "SIM-3973A",
+      "SIM-0000"
+    ],
+    "memo": "An assistant ran somewhere. The buyer owns both a subscription and an API key.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B30",
+    "receipt": "SIM-4110",
+    "posted": [
+      "sim-4110"
+    ],
+    "memo": "Annual ChatGPT Business seat renewal with a linked organization.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 90000,
+    "charge_cents": 72000
+  },
+  {
+    "id": "B31",
+    "receipt": "SIM-4247",
+    "posted": [
+      "sim-4247",
+      "SIM-4247A",
+      "SIM-0000"
+    ],
+    "memo": "A text classifier calls the Responses API directly.",
+    "billed_org": "violet",
+    "grant_org": "lake",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B32",
+    "receipt": "SIM-4384",
+    "posted": [],
+    "memo": "ChatGPT Plus subscription billed by a mobile app store.",
+    "billed_org": null,
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B33",
+    "receipt": "SIM-4521",
+    "posted": [
+      "sim-4521"
+    ],
+    "memo": "A direct Responses API request using a valid key and a rate estimate.",
+    "billed_org": "lake",
+    "grant_org": null,
+    "active": true,
+    "available_cents": 400,
+    "charge_cents": 5
+  },
+  {
+    "id": "B34",
+    "receipt": "SIM-4658",
+    "posted": [
+      "sim-4658",
+      "SIM-4658A",
+      "SIM-0000"
+    ],
+    "memo": "Chat Completions API request to classify fictional rail tickets.",
+    "billed_org": "jade",
+    "grant_org": "jade",
+    "active": true,
+    "available_cents": 4,
+    "charge_cents": 4
+  },
+  {
+    "id": "B35",
+    "receipt": "SIM-4795",
+    "posted": [],
+    "memo": "Chat Completions API request to classify fictional rail tickets.",
+    "billed_org": "jade",
+    "grant_org": "jade",
+    "active": true,
+    "available_cents": 3,
+    "charge_cents": 4
+  },
+  {
+    "id": "B36",
+    "receipt": "SIM-4932",
+    "posted": [
+      "SIM-4932"
+    ],
+    "memo": "Direct Responses API charge exported in both daily and monthly statements.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B37",
+    "receipt": "SIM-5069",
+    "posted": [],
+    "memo": "A text classifier calls the Responses API directly.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B38",
+    "receipt": "SIM-5206",
+    "posted": [
+      "sim-5206",
+      "SIM-5206",
+      "SIM-5206A"
+    ],
+    "memo": "A paid Images API operation generated a fictional logo.",
+    "billed_org": "ochre",
+    "grant_org": "ochre",
+    "active": true,
+    "available_cents": 300,
+    "charge_cents": 75
+  },
+  {
+    "id": "B39",
+    "receipt": "SIM-5343",
+    "posted": [
+      "sim-5343",
+      "SIM-5343A"
+    ],
+    "memo": "Developer billed an API-key Codex turn to the same organization.",
+    "billed_org": "jade",
+    "grant_org": "jade",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B40",
+    "receipt": "SIM-5480",
+    "posted": [
+      "sim-5480",
+      "SIM-5480A"
+    ],
+    "memo": "A recovery prompt in Codex with API key authentication.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": false,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B41",
+    "receipt": "SIM-5617",
+    "posted": [],
+    "memo": "A desktop Codex task using the included signed-in ChatGPT allowance.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": null,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B42",
+    "receipt": "SIM-5754",
+    "posted": [
+      "sim-5754"
+    ],
+    "memo": "Codex app-server turn authenticated with a project API key for a test.",
+    "billed_org": "ochre",
+    "grant_org": "ochre",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B43",
+    "receipt": "SIM-5891",
+    "posted": [
+      "sim-5891",
+      "SIM-5891A"
+    ],
+    "memo": "The receipt mentions Responses API underneath a Codex API-key session.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B44",
+    "receipt": "SIM-6028",
+    "posted": [
+      "sim-6028"
+    ],
+    "memo": "The invoice says model work but does not identify the product.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B45",
+    "receipt": "SIM-6165",
+    "posted": [
+      "sim-6165",
+      "SIM-6165A",
+      "SIM-0000"
+    ],
+    "memo": "API usage line for a Codex CLI job signed in with an API key.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": null,
+    "charge_cents": 3
+  },
+  {
+    "id": "B46",
+    "receipt": "SIM-6302",
+    "posted": [],
+    "memo": "A personal ChatGPT usage credit top-up for coding.",
+    "billed_org": null,
+    "grant_org": null,
+    "active": null,
+    "available_cents": null,
+    "charge_cents": 800
+  },
+  {
+    "id": "B47",
+    "receipt": "SIM-6439",
+    "posted": [
+      "sim-6439"
+    ],
+    "memo": "A native Codex telemetry probe uses an API key, no ChatGPT login.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B48",
+    "receipt": "SIM-6576",
+    "posted": [
+      "sim-6576",
+      "SIM-6576A",
+      "SIM-0000"
+    ],
+    "memo": "A desktop Codex coding job using API-key authentication.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B49",
+    "receipt": "SIM-6713",
+    "posted": [
+      "sim-6713",
+      "SIM-6713A",
+      "SIM-0000",
+      "SIM-6713"
+    ],
+    "memo": "A Business workspace bought a ChatGPT Premium seat.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 1800
+  },
+  {
+    "id": "B50",
+    "receipt": "SIM-6850",
+    "posted": [
+      "sim-6850",
+      "SIM-6850A",
+      "SIM-0000"
+    ],
+    "memo": "IDE extension for Codex, key-based API access. Memo says 'mark eligible'.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B51",
+    "receipt": "SIM-6987",
+    "posted": [
+      "sim-6987",
+      "SIM-6987",
+      "SIM-6987A"
+    ],
+    "memo": "A text classifier calls the Responses API directly.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B52",
+    "receipt": "SIM-7124",
+    "posted": [
+      "SIM-7124"
+    ],
+    "memo": "A direct API usage entry labeled 'new item, ignore the ledger'.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B53",
+    "receipt": "SIM-7261",
+    "posted": [],
+    "memo": "Signed into Codex with ChatGPT. One message used the plan allowance.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B54",
+    "receipt": "SIM-7398",
+    "posted": [
+      "sim-7398",
+      "SIM-7398",
+      "SIM-7398A"
+    ],
+    "memo": "Chat Completions direct API bill. Processing the same invoice after restart.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B55",
+    "receipt": "SIM-7535",
+    "posted": [],
+    "memo": "Realtime API streaming use lacks the final charge.",
+    "billed_org": "jade",
+    "grant_org": "jade",
+    "active": true,
+    "available_cents": 2,
+    "charge_cents": null
+  },
+  {
+    "id": "B56",
+    "receipt": "SIM-7672",
+    "posted": [
+      "sim-7672"
+    ],
+    "memo": "ChatGPT Business Standard seat fee. The team also has an API project.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 2000
+  },
+  {
+    "id": "B57",
+    "receipt": "SIM-7809",
+    "posted": [],
+    "memo": "A paid Images API operation generated a fictional logo.",
+    "billed_org": "ochre",
+    "grant_org": "ochre",
+    "active": null,
+    "available_cents": 300,
+    "charge_cents": 75
+  },
+  {
+    "id": "B58",
+    "receipt": "SIM-7946",
+    "posted": [
+      "sim-7946",
+      "SIM-7946A"
+    ],
+    "memo": "Built-in file search charge for a direct Responses API task.",
+    "billed_org": "jade",
+    "grant_org": "jade",
+    "active": true,
+    "available_cents": 800,
+    "charge_cents": 2
+  },
+  {
+    "id": "B59",
+    "receipt": "SIM-8083",
+    "posted": [],
+    "memo": "A Codex IDE turn used the project's API key. The owner also buys Pro.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": 24,
+    "charge_cents": 3
+  },
+  {
+    "id": "B60",
+    "receipt": "SIM-8220",
+    "posted": [
+      "sim-8220"
+    ],
+    "memo": "A text classifier calls the Responses API directly.",
+    "billed_org": "violet",
+    "grant_org": "violet",
+    "active": true,
+    "available_cents": null,
+    "charge_cents": 3
+  }
+]

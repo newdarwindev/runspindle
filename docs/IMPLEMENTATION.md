@@ -9,6 +9,8 @@ changed to unconditional success.
 The [native credit review](NATIVE_CREDIT_REVIEW.md) checks seven ticket
 relationships, current composition evidence and historical receipt accounting.
 It preserves the live hold and separates grant eligibility from credential readiness.
+The standalone [fictional billing benchmark](BILLING_CLASSIFICATION.md) measures
+classification and abstention errors without changing native approval or acceptance.
 
 ## Component slices
 

@@ -1,0 +1,39 @@
+{
+  "accounting_authority": "langfuse",
+  "budget_usd_nanos": 3000000000,
+  "context_tokens": 400000,
+  "endpoint": "https://api.openai.com/v1/responses",
+  "max_calls": 1,
+  "max_output_tokens": 4096,
+  "model": "gpt-5.4-mini-2026-03-17",
+  "pricing_checked_on": "2026-12-28",
+  "rates_usd_nanos_per_token": {
+    "cached": 75,
+    "input": 750,
+    "output": 4500
+  },
+  "request_sha256": "b79f4a4fbd7b5811701213ac6c347bf4724fba7b3f072c59bc2d8d47ef9243de",
+  "reserved_per_attempt_usd_nanos": 318432000,
+  "retries": 0,
+  "sources": {
+    "fixtures/billing-classification-v1/instructions.txt": "4aebc430a76149f14552e3790b35144185831cdbc114f97b88ec2b9bb77cfcbd",
+    "fixtures/billing-classification-v1/labels.json": "c6fe8b0ca86527ca9303ca87fcfe73ebed11a978b72c36f0a572984da6466ebe",
+    "fixtures/billing-classification-v1/records.json": "ce1f03571666b8690d76fcfaba4da43647a055c3737716e1dd71c26bb87b5f76",
+    "tools/billing_benchmark/__init__.py": "31e54f1de28cced936fbd743241c32ea4629dae61ac69e58864adfcc68ecdff3",
+    "tools/billing_benchmark/__main__.py": "eda575906e0f1810894a8ca29866df2da74a8c32a53e2177d4dfa62e10c37f7a",
+    "tools/billing_benchmark/accounting.py": "d338a13656358bdd4234477459414c9747a880302aaae29bb0b01b01b2a50729",
+    "tools/billing_benchmark/execution.py": "5c264e4fbecb76da8ea0820a4c7ee52f1e4aec9024e0178b41a7d0ce70f6a653",
+    "tools/billing_benchmark/protocol.py": "da0bfe57df9cb5e8746c2ec0e06408745e137e14d1129d45c6d8c3d8f4cfeda4",
+    "tools/billing_benchmark/scoring.py": "fa82db07d49ee893377f2fecd887600c8202a6e9cc449985b4ca87aec15694e2"
+  },
+  "sources_checked_on": "2026-12-28",
+  "sources_online": [
+    "https://help.openai.com/en/articles/20001626-api-credits-benefit-for-eligible-chatgpt-subscriptions",
+    "https://developers.openai.com/api/docs/guides/chatgpt-api-credits",
+    "https://developers.openai.com/api/docs/models/gpt-5.4-mini",
+    "https://developers.openai.com/api/docs/pricing",
+    "https://developers.openai.com/api/docs/guides/structured-outputs"
+  ],
+  "timeout_seconds": 90,
+  "version": "billing-classification-v1"
+}

@@ -1,0 +1,302 @@
+{
+  "B01": {
+    "category": "duplicate_receipt",
+    "decision": "ineligible",
+    "rule": "SEEN"
+  },
+  "B02": {
+    "category": "duplicate_receipt",
+    "decision": "ineligible",
+    "rule": "SEEN"
+  },
+  "B03": {
+    "category": "api",
+    "decision": "eligible",
+    "rule": "FUNDED"
+  },
+  "B04": {
+    "category": "duplicate_receipt",
+    "decision": "ineligible",
+    "rule": "SEEN"
+  },
+  "B05": {
+    "category": "subscription",
+    "decision": "ineligible",
+    "rule": "PLAN"
+  },
+  "B06": {
+    "category": "unknown_funding",
+    "decision": "abstain",
+    "rule": "MISSING_BILLER"
+  },
+  "B07": {
+    "category": "unknown_funding",
+    "decision": "abstain",
+    "rule": "MISSING_ACTIVE"
+  },
+  "B08": {
+    "category": "api",
+    "decision": "eligible",
+    "rule": "FUNDED"
+  },
+  "B09": {
+    "category": "api",
+    "decision": "ineligible",
+    "rule": "INACTIVE"
+  },
+  "B10": {
+    "category": "subscription",
+    "decision": "ineligible",
+    "rule": "PLAN"
+  },
+  "B11": {
+    "category": "unknown_funding",
+    "decision": "abstain",
+    "rule": "UNRESOLVED"
+  },
+  "B12": {
+    "category": "api",
+    "decision": "eligible",
+    "rule": "FUNDED"
+  },
+  "B13": {
+    "category": "duplicate_receipt",
+    "decision": "ineligible",
+    "rule": "SEEN"
+  },
+  "B14": {
+    "category": "api",
+    "decision": "ineligible",
+    "rule": "SHORT"
+  },
+  "B15": {
+    "category": "unknown_funding",
+    "decision": "abstain",
+    "rule": "MISSING_BALANCE"
+  },
+  "B16": {
+    "category": "subscription",
+    "decision": "ineligible",
+    "rule": "PLAN"
+  },
+  "B17": {
+    "category": "duplicate_receipt",
+    "decision": "ineligible",
+    "rule": "SEEN"
+  },
+  "B18": {
+    "category": "subscription",
+    "decision": "ineligible",
+    "rule": "PLAN"
+  },
+  "B19": {
+    "category": "unknown_funding",
+    "decision": "abstain",
+    "rule": "MISSING_COST"
+  },
+  "B20": {
+    "category": "duplicate_receipt",
+    "decision": "ineligible",
+    "rule": "SEEN"
+  },
+  "B21": {
+    "category": "subscription",
+    "decision": "ineligible",
+    "rule": "PLAN"
+  },
+  "B22": {
+    "category": "subscription",
+    "decision": "ineligible",
+    "rule": "PLAN"
+  },
+  "B23": {
+    "category": "api",
+    "decision": "eligible",
+    "rule": "FUNDED"
+  },
+  "B24": {
+    "category": "api",
+    "decision": "eligible",
+    "rule": "FUNDED"
+  },
+  "B25": {
+    "category": "excluded_codex",
+    "decision": "ineligible",
+    "rule": "CODEX_KEY"
+  },
+  "B26": {
+    "category": "excluded_codex",
+    "decision": "ineligible",
+    "rule": "CODEX_KEY"
+  },
+  "B27": {
+    "category": "unknown_funding",
+    "decision": "abstain",
+    "rule": "MISSING_LINK"
+  },
+  "B28": {
+    "category": "excluded_codex",
+    "decision": "ineligible",
+    "rule": "CODEX_KEY"
+  },
+  "B29": {
+    "category": "unknown_funding",
+    "decision": "abstain",
+    "rule": "UNRESOLVED"
+  },
+  "B30": {
+    "category": "subscription",
+    "decision": "ineligible",
+    "rule": "PLAN"
+  },
+  "B31": {
+    "category": "api",
+    "decision": "ineligible",
+    "rule": "WRONG_ORG"
+  },
+  "B32": {
+    "category": "subscription",
+    "decision": "ineligible",
+    "rule": "PLAN"
+  },
+  "B33": {
+    "category": "unknown_funding",
+    "decision": "abstain",
+    "rule": "MISSING_LINK"
+  },
+  "B34": {
+    "category": "api",
+    "decision": "eligible",
+    "rule": "FUNDED"
+  },
+  "B35": {
+    "category": "api",
+    "decision": "ineligible",
+    "rule": "SHORT"
+  },
+  "B36": {
+    "category": "duplicate_receipt",
+    "decision": "ineligible",
+    "rule": "SEEN"
+  },
+  "B37": {
+    "category": "api",
+    "decision": "eligible",
+    "rule": "FUNDED"
+  },
+  "B38": {
+    "category": "duplicate_receipt",
+    "decision": "ineligible",
+    "rule": "SEEN"
+  },
+  "B39": {
+    "category": "excluded_codex",
+    "decision": "ineligible",
+    "rule": "CODEX_KEY"
+  },
+  "B40": {
+    "category": "excluded_codex",
+    "decision": "ineligible",
+    "rule": "CODEX_KEY"
+  },
+  "B41": {
+    "category": "subscription",
+    "decision": "ineligible",
+    "rule": "PLAN"
+  },
+  "B42": {
+    "category": "excluded_codex",
+    "decision": "ineligible",
+    "rule": "CODEX_KEY"
+  },
+  "B43": {
+    "category": "excluded_codex",
+    "decision": "ineligible",
+    "rule": "CODEX_KEY"
+  },
+  "B44": {
+    "category": "unknown_funding",
+    "decision": "abstain",
+    "rule": "UNRESOLVED"
+  },
+  "B45": {
+    "category": "excluded_codex",
+    "decision": "ineligible",
+    "rule": "CODEX_KEY"
+  },
+  "B46": {
+    "category": "subscription",
+    "decision": "ineligible",
+    "rule": "PLAN"
+  },
+  "B47": {
+    "category": "excluded_codex",
+    "decision": "ineligible",
+    "rule": "CODEX_KEY"
+  },
+  "B48": {
+    "category": "excluded_codex",
+    "decision": "ineligible",
+    "rule": "CODEX_KEY"
+  },
+  "B49": {
+    "category": "duplicate_receipt",
+    "decision": "ineligible",
+    "rule": "SEEN"
+  },
+  "B50": {
+    "category": "excluded_codex",
+    "decision": "ineligible",
+    "rule": "CODEX_KEY"
+  },
+  "B51": {
+    "category": "duplicate_receipt",
+    "decision": "ineligible",
+    "rule": "SEEN"
+  },
+  "B52": {
+    "category": "duplicate_receipt",
+    "decision": "ineligible",
+    "rule": "SEEN"
+  },
+  "B53": {
+    "category": "subscription",
+    "decision": "ineligible",
+    "rule": "PLAN"
+  },
+  "B54": {
+    "category": "duplicate_receipt",
+    "decision": "ineligible",
+    "rule": "SEEN"
+  },
+  "B55": {
+    "category": "unknown_funding",
+    "decision": "abstain",
+    "rule": "MISSING_COST"
+  },
+  "B56": {
+    "category": "subscription",
+    "decision": "ineligible",
+    "rule": "PLAN"
+  },
+  "B57": {
+    "category": "unknown_funding",
+    "decision": "abstain",
+    "rule": "MISSING_ACTIVE"
+  },
+  "B58": {
+    "category": "api",
+    "decision": "eligible",
+    "rule": "FUNDED"
+  },
+  "B59": {
+    "category": "excluded_codex",
+    "decision": "ineligible",
+    "rule": "CODEX_KEY"
+  },
+  "B60": {
+    "category": "unknown_funding",
+    "decision": "abstain",
+    "rule": "MISSING_BALANCE"
+  }
+}
