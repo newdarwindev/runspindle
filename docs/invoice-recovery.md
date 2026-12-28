@@ -1,5 +1,10 @@
 # Recovering invoice 107 after an interrupted write
 
+The [28 December decision for #170](experiments/invoice-comparison-decision.md)
+replays both complete Linux schedules and preserves the partial and negative
+evidence. The [fictional amendment benchmark](../benchmarks/invoice_corrections/README.md)
+is a separate text task with no destination writes.
+
 This offline slice of [#113](https://github.com/newdarwindev/runspindle/issues/113) compares the controls of a fictional keyed API and a duplicate-capable form. Both strategies receive the same invoice, target, grants, interruption schedule and observation behavior. Each trial uses its own temporary SQLite destination.
 
 The following command uses Python 3.13 from the repository root with the Browser submodule at the revision in `composition.lock.json`.

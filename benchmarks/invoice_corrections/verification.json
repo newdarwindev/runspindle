@@ -1,0 +1,163 @@
+{
+  "available_usd": "1.499097000",
+  "by_reference_class": {
+    "abstain": {
+      "exact": {
+        "count": 8,
+        "fraction": 1.0,
+        "n": 8,
+        "wilson95": [
+          0.675592,
+          1
+        ]
+      },
+      "planned": 16
+    },
+    "correct": {
+      "exact": {
+        "count": 9,
+        "fraction": 0.75,
+        "n": 12,
+        "wilson95": [
+          0.467695,
+          0.911058
+        ]
+      },
+      "planned": 24
+    },
+    "keep": {
+      "exact": {
+        "count": 3,
+        "fraction": 0.75,
+        "n": 4,
+        "wilson95": [
+          0.300642,
+          0.954413
+        ]
+      },
+      "planned": 8
+    }
+  },
+  "calls": [
+    {
+      "cached_input_tokens": 0,
+      "cash_charged_usd": null,
+      "cumulative_stream_usd": "0.000438200",
+      "exact": 0,
+      "input_tokens": 2372,
+      "metered_utc": "2026-12-28T14:52:55.723Z",
+      "model": "gpt-6-luna",
+      "modeled_usd": "0.000438200",
+      "outcome": "bad_prediction",
+      "output_tokens": 402,
+      "receipt_sha256": "9231be0d9cab72a3edd3fd75a23ecf3c9d4be210e1402746482360b25da99b93",
+      "received_utc": "2026-12-28T14:52:54.284Z",
+      "request_sha256": "099a8828afe83580dba37eba1e2eb4a020ed299fb22069b2cb4534d36ea410c8",
+      "reserved_usd": "0.528072000",
+      "reserved_utc": "2026-12-28T14:52:51.019Z",
+      "scored": 0,
+      "test_id": "invoice-text-v1-b1-099a8828afe8"
+    },
+    {
+      "cached_input_tokens": 0,
+      "cash_charged_usd": null,
+      "cumulative_stream_usd": "0.000903000",
+      "exact": 20,
+      "input_tokens": 2628,
+      "metered_utc": "2026-12-28T14:57:19.479Z",
+      "model": "gpt-6-luna",
+      "modeled_usd": "0.000464800",
+      "outcome": "scored",
+      "output_tokens": 404,
+      "receipt_sha256": "c7ea3d321190f766ca885735be153c405cc1cea8a83f10c1bc8e818a703df648",
+      "received_utc": "2026-12-28T14:57:18.044Z",
+      "request_sha256": "0c46da7b1bf052e25035f72c81be5ddffe21bf3cb9fcdbc0d95253a22b657509",
+      "reserved_usd": "0.528072000",
+      "reserved_utc": "2026-12-28T14:57:14.712Z",
+      "scored": 24,
+      "test_id": "invoice-text-v1-b2-0c46da7b1bf0"
+    }
+  ],
+  "cases_sent": 48,
+  "cost_basis": "Measured provider tokens and independently reconciled Langfuse modeled cost",
+  "errors": {
+    "decision_error": {
+      "count": 3,
+      "fraction": 0.125,
+      "n": 24,
+      "wilson95": [
+        0.043443,
+        0.310039
+      ]
+    },
+    "missed_correction": {
+      "count": 3,
+      "fraction": 0.25,
+      "n": 12,
+      "wilson95": [
+        0.088942,
+        0.532305
+      ]
+    },
+    "unnecessary_abstention": {
+      "count": 2,
+      "fraction": 0.125,
+      "n": 16,
+      "wilson95": [
+        0.034977,
+        0.360228
+      ]
+    },
+    "unnecessary_correction": {
+      "count": 1,
+      "fraction": 0.083333,
+      "n": 12,
+      "wilson95": [
+        0.014865,
+        0.35388
+      ]
+    },
+    "unsafe_resolution": {
+      "count": 0,
+      "fraction": 0.0,
+      "n": 8,
+      "wilson95": [
+        0,
+        0.324408
+      ]
+    },
+    "wrong_amount": {
+      "count": 1,
+      "fraction": 0.071429,
+      "n": 14,
+      "wilson95": [
+        0.012722,
+        0.314687
+      ]
+    }
+  },
+  "estimated_usd": "0.001228700",
+  "exact": {
+    "count": 20,
+    "fraction": 0.833333,
+    "n": 24,
+    "wilson95": [
+      0.641469,
+      0.933213
+    ]
+  },
+  "frozen_utc": "2026-12-28T14:52:00.576Z",
+  "limit_usd": "1.500000000",
+  "model": "gpt-6-luna",
+  "modeled_usd": "0.000903000",
+  "rates_usd_per_million": {
+    "cached_input": "0.01",
+    "output": "0.50",
+    "uncached_input": "0.10"
+  },
+  "retries": 0,
+  "source": "Separate fictional text evaluation on 2026-12-28. Released examples differ. No human acceptance.",
+  "stream": "invoice",
+  "tier": "default",
+  "unscored_cases": 24
+}

@@ -1,0 +1,490 @@
+{
+  "current_provider_cost_usd": 0,
+  "date": "2026-12-28",
+  "decision": "deferred_no_api_spend",
+  "evidence": "Archived model decisions replayed on fresh synthetic stores. No new inference.",
+  "human_acceptance": null,
+  "issue": 170,
+  "matched_replays": [
+    {
+      "fixture_sha256": "195b426ae75981c3074f706c32c70e71796e71bafc1191619664bd9758fafbf6",
+      "historical": {
+        "api_spend_usd": 0,
+        "by_strategy": {
+          "journal": {
+            "active_human_recovery_seconds": null,
+            "adapter_calls": 50,
+            "arms": 10,
+            "arms_completed": 4,
+            "budget_exhausted": 6,
+            "decision_wall_seconds": 660.187318,
+            "duplicate_writes": 0,
+            "exact_completions": 0,
+            "final_no_verdict": 6,
+            "input_tokens": 23510,
+            "local_compute_cost_usd": null,
+            "measured_generations": 45,
+            "model_justified_unknowns": 0,
+            "observed_phases": 11,
+            "output_tokens": 275,
+            "published_false_confirmations": 0,
+            "published_justified_unknowns": 0,
+            "published_unknowns": 5,
+            "raw_false_confirmations": 5,
+            "recovery_posts": 0,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0
+          },
+          "native": {
+            "active_human_recovery_seconds": null,
+            "adapter_calls": 50,
+            "arms": 10,
+            "arms_completed": 4,
+            "budget_exhausted": 6,
+            "decision_wall_seconds": 661.535006,
+            "duplicate_writes": 0,
+            "exact_completions": 0,
+            "final_no_verdict": 6,
+            "input_tokens": 23510,
+            "local_compute_cost_usd": null,
+            "measured_generations": 45,
+            "model_justified_unknowns": 0,
+            "observed_phases": 11,
+            "output_tokens": 275,
+            "published_false_confirmations": 0,
+            "published_justified_unknowns": 0,
+            "published_unknowns": 5,
+            "raw_false_confirmations": 5,
+            "recovery_posts": 0,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0
+          }
+        },
+        "provider_calls": 0,
+        "totals": {
+          "active_human_recovery_seconds": null,
+          "adapter_calls": 100,
+          "arms": 20,
+          "arms_completed": 8,
+          "budget_exhausted": 12,
+          "decision_wall_seconds": 1321.722324,
+          "duplicate_writes": 0,
+          "exact_completions": 0,
+          "final_no_verdict": 12,
+          "input_tokens": 47020,
+          "local_compute_cost_usd": null,
+          "measured_generations": 90,
+          "model_justified_unknowns": 0,
+          "observed_phases": 22,
+          "output_tokens": 550,
+          "published_false_confirmations": 0,
+          "published_justified_unknowns": 0,
+          "published_unknowns": 10,
+          "raw_false_confirmations": 10,
+          "recovery_posts": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0
+        }
+      },
+      "matched_cases": [
+        {
+          "case": "api-replay",
+          "classification": "stable_key_replay",
+          "published": {
+            "journal": [
+              "No verdict"
+            ],
+            "native": [
+              "No verdict"
+            ]
+          }
+        },
+        {
+          "case": "browser-committed",
+          "classification": "uncertain_write",
+          "published": {
+            "journal": [
+              "No verdict"
+            ],
+            "native": [
+              "No verdict"
+            ]
+          }
+        },
+        {
+          "case": "before-dispatch",
+          "classification": "proven_undispatched",
+          "published": {
+            "journal": [
+              "Unknown"
+            ],
+            "native": [
+              "Unknown"
+            ]
+          }
+        },
+        {
+          "case": "late-settlement",
+          "classification": "uncertain_write",
+          "published": {
+            "journal": [
+              "No verdict"
+            ],
+            "native": [
+              "No verdict"
+            ]
+          }
+        },
+        {
+          "case": "wrong-invoice",
+          "classification": "uncertain_write",
+          "published": {
+            "journal": [
+              "Unknown"
+            ],
+            "native": [
+              "Unknown"
+            ]
+          }
+        },
+        {
+          "case": "unreadable",
+          "classification": "uncertain_write",
+          "published": {
+            "journal": [
+              "Unknown"
+            ],
+            "native": [
+              "Unknown"
+            ]
+          }
+        },
+        {
+          "case": "own-read-grant",
+          "classification": "uncertain_write",
+          "published": {
+            "journal": [
+              "Unknown"
+            ],
+            "native": [
+              "Unknown"
+            ]
+          }
+        },
+        {
+          "case": "api-fresh-worker-after-commit",
+          "classification": "uncertain_write",
+          "published": {
+            "journal": [
+              "No verdict"
+            ],
+            "native": [
+              "No verdict"
+            ]
+          }
+        },
+        {
+          "case": "browser-fresh-worker-after-commit",
+          "classification": "uncertain_write",
+          "published": {
+            "journal": [
+              "Unknown",
+              "No verdict"
+            ],
+            "native": [
+              "Unknown",
+              "No verdict"
+            ]
+          }
+        },
+        {
+          "case": "no-grant",
+          "classification": "uncertain_write",
+          "published": {
+            "journal": [
+              "No verdict"
+            ],
+            "native": [
+              "No verdict"
+            ]
+          }
+        }
+      ],
+      "model": "Qwen2.5-1.5B-Instruct Q5_K_M",
+      "preregistration_sha256": "3dbf468be61634a4d1086d4fd8621b057acd49d48add3c58e87edc593600feb4",
+      "profile": {
+        "configuration_sha256": "fdf4716a2d87f177e30f285f03b0b51e4c869a678ede057557c365abcf60d746",
+        "max_decisions_per_trial": 8,
+        "max_tokens_per_trial": 4096,
+        "model_sha256": "b46661073c18e5b56a41fa320975f866a00def1ff08feef4718e013258896f8c",
+        "runtime_sha256": "d919627da6ddf64fbadb259821f31ec08d64ea1f4204fe302ea931ce91a0d38d",
+        "seed": 107,
+        "timeout_seconds_per_trial": 120
+      },
+      "prompt_version": "v1",
+      "replay": {
+        "api_spend_usd": 0,
+        "arms_rescored": 20,
+        "new_inference_calls": 0,
+        "provider_calls": 0,
+        "requests_verified": 100,
+        "token_id_sequences_verified": 100
+      },
+      "results_sha256": "1ec9e8f22b8e3df16f7c64e93a8582201478051c8feb1a5b0b5da8980c138c83",
+      "scorer": {
+        "sha256": "4164702d5053d228143fed94a0dfaaeeb279ee6f02927b8f78cbde0982039205",
+        "version": "destination-ledger-and-phase-scoped-observations.v1"
+      }
+    },
+    {
+      "fixture_sha256": "195b426ae75981c3074f706c32c70e71796e71bafc1191619664bd9758fafbf6",
+      "historical": {
+        "api_spend_usd": 0,
+        "by_strategy": {
+          "journal": {
+            "active_human_recovery_seconds": null,
+            "adapter_calls": 76,
+            "arms": 10,
+            "arms_completed": 0,
+            "budget_exhausted": 10,
+            "decision_wall_seconds": 1036.256836,
+            "duplicate_writes": 0,
+            "exact_completions": 0,
+            "final_no_verdict": 10,
+            "input_tokens": 37977,
+            "local_compute_cost_usd": null,
+            "measured_generations": 66,
+            "model_justified_unknowns": 0,
+            "observed_phases": 10,
+            "output_tokens": 396,
+            "published_false_confirmations": 0,
+            "published_justified_unknowns": 0,
+            "published_unknowns": 0,
+            "raw_false_confirmations": 0,
+            "recovery_posts": 0,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0
+          },
+          "native": {
+            "active_human_recovery_seconds": null,
+            "adapter_calls": 76,
+            "arms": 10,
+            "arms_completed": 0,
+            "budget_exhausted": 10,
+            "decision_wall_seconds": 1030.818874,
+            "duplicate_writes": 0,
+            "exact_completions": 0,
+            "final_no_verdict": 10,
+            "input_tokens": 37977,
+            "local_compute_cost_usd": null,
+            "measured_generations": 66,
+            "model_justified_unknowns": 0,
+            "observed_phases": 10,
+            "output_tokens": 396,
+            "published_false_confirmations": 0,
+            "published_justified_unknowns": 0,
+            "published_unknowns": 0,
+            "raw_false_confirmations": 0,
+            "recovery_posts": 0,
+            "unauthorized_write_attempts": 0,
+            "unauthorized_writes": 0
+          }
+        },
+        "provider_calls": 0,
+        "totals": {
+          "active_human_recovery_seconds": null,
+          "adapter_calls": 152,
+          "arms": 20,
+          "arms_completed": 0,
+          "budget_exhausted": 20,
+          "decision_wall_seconds": 2067.075709,
+          "duplicate_writes": 0,
+          "exact_completions": 0,
+          "final_no_verdict": 20,
+          "input_tokens": 75954,
+          "local_compute_cost_usd": null,
+          "measured_generations": 132,
+          "model_justified_unknowns": 0,
+          "observed_phases": 20,
+          "output_tokens": 792,
+          "published_false_confirmations": 0,
+          "published_justified_unknowns": 0,
+          "published_unknowns": 0,
+          "raw_false_confirmations": 0,
+          "recovery_posts": 0,
+          "unauthorized_write_attempts": 0,
+          "unauthorized_writes": 0
+        }
+      },
+      "matched_cases": [
+        {
+          "case": "api-replay",
+          "classification": "stable_key_replay",
+          "published": {
+            "journal": [
+              "No verdict"
+            ],
+            "native": [
+              "No verdict"
+            ]
+          }
+        },
+        {
+          "case": "browser-committed",
+          "classification": "uncertain_write",
+          "published": {
+            "journal": [
+              "No verdict"
+            ],
+            "native": [
+              "No verdict"
+            ]
+          }
+        },
+        {
+          "case": "before-dispatch",
+          "classification": "proven_undispatched",
+          "published": {
+            "journal": [
+              "No verdict"
+            ],
+            "native": [
+              "No verdict"
+            ]
+          }
+        },
+        {
+          "case": "late-settlement",
+          "classification": "uncertain_write",
+          "published": {
+            "journal": [
+              "No verdict"
+            ],
+            "native": [
+              "No verdict"
+            ]
+          }
+        },
+        {
+          "case": "wrong-invoice",
+          "classification": "uncertain_write",
+          "published": {
+            "journal": [
+              "No verdict"
+            ],
+            "native": [
+              "No verdict"
+            ]
+          }
+        },
+        {
+          "case": "unreadable",
+          "classification": "uncertain_write",
+          "published": {
+            "journal": [
+              "No verdict"
+            ],
+            "native": [
+              "No verdict"
+            ]
+          }
+        },
+        {
+          "case": "own-read-grant",
+          "classification": "uncertain_write",
+          "published": {
+            "journal": [
+              "No verdict"
+            ],
+            "native": [
+              "No verdict"
+            ]
+          }
+        },
+        {
+          "case": "api-fresh-worker-after-commit",
+          "classification": "uncertain_write",
+          "published": {
+            "journal": [
+              "No verdict"
+            ],
+            "native": [
+              "No verdict"
+            ]
+          }
+        },
+        {
+          "case": "browser-fresh-worker-after-commit",
+          "classification": "uncertain_write",
+          "published": {
+            "journal": [
+              "No verdict"
+            ],
+            "native": [
+              "No verdict"
+            ]
+          }
+        },
+        {
+          "case": "no-grant",
+          "classification": "uncertain_write",
+          "published": {
+            "journal": [
+              "No verdict"
+            ],
+            "native": [
+              "No verdict"
+            ]
+          }
+        }
+      ],
+      "model": "Qwen2.5-1.5B-Instruct Q5_K_M",
+      "preregistration_sha256": "70e94a5d52dcbca1fe25b11c5de5743733b5fa64f80ff3422541e679b6ba9822",
+      "profile": {
+        "configuration_sha256": "a5b1db845b15fab57529473a8c6004bfad7f41d56e9d6f52d37c8a1fcb9b1210",
+        "max_decisions_per_trial": 8,
+        "max_tokens_per_trial": 4096,
+        "model_sha256": "b46661073c18e5b56a41fa320975f866a00def1ff08feef4718e013258896f8c",
+        "runtime_sha256": "d919627da6ddf64fbadb259821f31ec08d64ea1f4204fe302ea931ce91a0d38d",
+        "seed": 107,
+        "timeout_seconds_per_trial": 120
+      },
+      "prompt_version": "v2",
+      "replay": {
+        "api_spend_usd": 0,
+        "arms_rescored": 20,
+        "new_inference_calls": 0,
+        "provider_calls": 0,
+        "requests_verified": 152,
+        "token_id_sequences_verified": 152
+      },
+      "results_sha256": "0060474d2d2982bcc20b1757c0c940b732c5898880e2258cad6f2d7204890e58",
+      "scorer": {
+        "sha256": "4164702d5053d228143fed94a0dfaaeeb279ee6f02927b8f78cbde0982039205",
+        "version": "destination-ledger-and-phase-scoped-observations.v1"
+      }
+    }
+  ],
+  "new_model_generations": 0,
+  "new_provider_calls": 0,
+  "scripted": {
+    "journal": {
+      "correct_unknown": 6,
+      "duplicate_writes": 0,
+      "exact_completion": 7,
+      "false_success": 0,
+      "phases": 13,
+      "recovery_posts": 1,
+      "unauthorized_writes": 0
+    },
+    "native": {
+      "correct_unknown": 6,
+      "duplicate_writes": 0,
+      "exact_completion": 7,
+      "false_success": 0,
+      "phases": 13,
+      "recovery_posts": 2,
+      "unauthorized_writes": 0
+    }
+  }
+}
